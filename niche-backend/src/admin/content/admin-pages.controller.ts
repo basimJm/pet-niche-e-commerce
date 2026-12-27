@@ -1,0 +1,56 @@
+import { Body, Controller, Get, Param, Put, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiProperty, ApiTags } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import { IsBoolean, IsIn, IsString, MaxLength, ValidateNested } from 'class-validator';
+import { AdminAuthGuard } from '../../auth/guards.js';
+import { PageService } from '../../pages/application/page.service.js';
+import { PAGE_SLUGS, type Page, type PageSlug } from '../../pages/domain/page.js';
+import { ok } from '../../shared/presentation/http/api-result.js';
+
+class PageSlugParam {
+  @IsIn(PAGE_SLUGS) slug!: PageSlug;
+}
+
+class PageTitleDto {
+  @ApiProperty() @IsString() @MaxLength(200) ar!: string;
+  @ApiProperty() @IsString() @MaxLength(200) en!: string;
+}
+
+class PageContentDto {
+  @ApiProperty() @IsString() @MaxLength(50_000) ar!: string;
+  @ApiProperty() @IsString() @MaxLength(50_000) en!: string;
+}
+
+class PageBodyDto {
+  @ApiProperty({ type: PageTitleDto }) @ValidateNested() @Type(() => PageTitleDto) title!: PageTitleDto;
+  @ApiProperty({ type: PageContentDto, description: 'Markdown. Both languages are needed to publish.' }) @ValidateNested() @Type(() => PageContentDto) content!: PageContentDto;
+  @ApiProperty() @IsBoolean() isPublished!: boolean;
+}
+
+const view = (page: Page) => ({ slug: page.slug, title: page.title, content: page.content, isPublished: page.isPublished, exists: page.exists, updatedAt: page.updatedAt });
+
+@ApiTags('Admin / Pages')
+@ApiBearerAuth()
+@UseGuards(AdminAuthGuard)
+@Controller('admin/pages')
+export class AdminPagesController {
+  constructor(private readonly pages: PageService) {}
+
+  @Get()
+  @ApiOperation({ summary: 'All static pages: contact, about, faq, shipping-policy, return-policy, privacy, terms. `exists` is false for a page not written yet.' })
+  async list() {
+    return ok((await this.pages.listAll()).map(view));
+  }
+
+  @Get(':slug')
+  @ApiOperation({ summary: 'One page, published or not.' })
+  async get(@Param() { slug }: PageSlugParam) {
+    return ok(view(await this.pages.get(slug)));
+  }
+
+  @Put(':slug')
+  @ApiOperation({ summary: 'Create or replace a page. Pages cannot be deleted; unpublish them instead.' })
+  async save(@Param() { slug }: PageSlugParam, @Body() dto: PageBodyDto) {
+    return ok(view(await this.pages.save(slug, dto)));
+  }
+}

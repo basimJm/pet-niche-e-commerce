@@ -1,0 +1,106 @@
+import { Controller, Get, Param, Query } from '@nestjs/common';
+import { ApiOperation, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import { IsEnum, IsInt, IsMongoId, IsOptional, IsString, Matches, Min } from 'class-validator';
+import { CategoryService } from '../../categories/application/category.service.js';
+import { MediaService } from '../../media/application/media.service.js';
+import { ProductService } from '../../products/application/product.service.js';
+import type { ProductFilter } from '../../products/application/product.repository.js';
+import { parseSort } from '../../shared/application/pagination.js';
+import { PaginationService } from '../../shared/application/pagination.service.js';
+import { ok, paginated } from '../../shared/presentation/http/api-result.js';
+import { PaginationQueryDto } from '../../shared/presentation/http/pagination-query.dto.js';
+import { customerCategoryView, customerProductCard, customerProductView, productMediaIds } from './customer-views.js';
+
+class ProductSlugParam {
+  @IsString() @Matches(/^[A-Za-z0-9-]{1,100}$/) idOrSlug!: string;
+}
+
+class ProductListQuery extends PaginationQueryDto {
+  @ApiPropertyOptional() @IsOptional() @IsMongoId() categoryId?: string;
+  @ApiPropertyOptional({ description: 'Category slug (alternative to categoryId).' }) @IsOptional() @IsString() @Matches(/^[a-z0-9-]{1,100}$/) categorySlug?: string;
+  @ApiPropertyOptional({ description: 'Minimum sale price in fils.' }) @IsOptional() @Type(() => Number) @IsInt() @Min(0) minPrice?: number;
+  @ApiPropertyOptional({ description: 'Maximum sale price in fils.' }) @IsOptional() @Type(() => Number) @IsInt() @Min(0) maxPrice?: number;
+  @ApiPropertyOptional({ enum: ['in_stock', 'out_of_stock'] }) @IsOptional() @IsEnum(['in_stock', 'out_of_stock']) availability?: 'in_stock' | 'out_of_stock';
+}
+
+const SORT_FIELDS = { createdAt: 'createdAt', price: 'salePrice' };
+
+@ApiTags('Customer / Catalog')
+@Controller('customer')
+export class CustomerCatalogController {
+  constructor(
+    private readonly categories: CategoryService,
+    private readonly products: ProductService,
+    private readonly media: MediaService,
+    private readonly pagination: PaginationService,
+  ) {}
+
+  @Get('categories')
+  @ApiOperation({ summary: 'Active categories in display order.' })
+  async listCategories(@Query() q: PaginationQueryDto) {
+    const page = this.pagination.resolve(q);
+    const { items, total } = await this.categories.list({ isActive: true }, page, [
+      { field: 'sortOrder', direction: 1 },
+      { field: 'name.en', direction: 1 },
+    ]);
+    const media = await this.media.views(items.flatMap((c) => (c.imageId ? [c.imageId] : [])));
+    return paginated(items.map((c) => customerCategoryView(c, media)), this.pagination.meta(page, total));
+  }
+
+  @Get('categories/:idOrSlug')
+  @ApiOperation({ summary: 'One active category by id or slug.' })
+  async category(@Param() { idOrSlug }: ProductSlugParam) {
+    const category = await this.categories.getActive(idOrSlug);
+    const media = await this.media.views(category.imageId ? [category.imageId] : []);
+    return ok(customerCategoryView(category, media));
+  }
+
+  private async listProducts(q: ProductListQuery, defaultSort: string) {
+    const page = this.pagination.resolve(q);
+    const sort = parseSort(q.sort, SORT_FIELDS, parseSort(defaultSort, SORT_FIELDS, []));
+    const filter: ProductFilter = {
+      categoryId: q.categoryId,
+      minPrice: q.minPrice,
+      maxPrice: q.maxPrice,
+      availability: q.availability,
+    };
+    if (q.categorySlug) {
+      const category = await this.categories.getActive(q.categorySlug);
+      filter.categoryId = category.id;
+    }
+    const { items, total } = await this.products.listPublic(filter, page, sort);
+    const media = await this.media.views(items.flatMap((p) => p.mediaIds.slice(0, 1)));
+    return paginated(items.map((p) => customerProductCard(p, media)), this.pagination.meta(page, total));
+  }
+
+  @Get('products')
+  @ApiOperation({ summary: 'Product cards with filters (category, price range, availability) and sorting (createdAt, price).' })
+  list(@Query() q: ProductListQuery) {
+    return this.listProducts(q, '-createdAt');
+  }
+
+  @Get('products/new-arrivals')
+  @ApiOperation({ summary: 'Newest products first.' })
+  newArrivals(@Query() q: ProductListQuery) {
+    q.sort = undefined;
+    return this.listProducts(q, '-createdAt');
+  }
+
+  @Get('products/:idOrSlug')
+  @ApiOperation({ summary: 'Product detail. Draft and archived products return 404.' })
+  async product(@Param() { idOrSlug }: ProductSlugParam) {
+    const product = await this.products.getPublic(idOrSlug);
+    const media = await this.media.views(productMediaIds([product]));
+    return ok(customerProductView(product, media));
+  }
+
+  @Get('products/:idOrSlug/related')
+  @ApiOperation({ summary: 'Other products from the same category.' })
+  async related(@Param() { idOrSlug }: ProductSlugParam) {
+    const product = await this.products.getPublic(idOrSlug);
+    const items = await this.products.related(product);
+    const media = await this.media.views(items.flatMap((p) => p.mediaIds.slice(0, 1)));
+    return ok(items.map((p) => customerProductCard(p, media)));
+  }
+}
