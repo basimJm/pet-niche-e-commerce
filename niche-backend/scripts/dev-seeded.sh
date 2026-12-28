@@ -2,7 +2,7 @@
 # Starts a dev backend on its own port and database, seeded with sample data, for frontend integration tests.
 # Usage: scripts/dev-seeded.sh start|stop|status|reseed <name>      (name: customer | admin | any, with PORT and DB set)
 #   customer -> port 3110, db niche_dev_seeded_customer      admin -> port 3111, db niche_dev_seeded_admin
-# Env overrides: PORT, DB, TS_PREFIX, CORS_ORIGINS. Infra must be running (npm run infra:start).
+# Env overrides: PORT, DB, TS_PREFIX, REDIS_DB (own Redis database per instance; customer 1, admin 2, others 3), CORS_ORIGINS. Infra must be running (npm run infra:start).
 # It only ever stops the process whose PID it recorded (.data/dev-seeded-<port>.pid) and that still listens on its port.
 set -euo pipefail
 
@@ -12,12 +12,16 @@ ACTION="${1:?usage: dev-seeded.sh start|stop|status|reseed customer|admin}"
 NAME="${2:-}"
 
 case "$NAME" in
-  customer) PORT="${PORT:-3110}"; DB="${DB:-niche_dev_seeded_customer}"; TS_PREFIX="${TS_PREFIX:-niche_seedcust_}" ;;
-  admin) PORT="${PORT:-3111}"; DB="${DB:-niche_dev_seeded_admin}"; TS_PREFIX="${TS_PREFIX:-niche_seedadmin_}" ;;
+  customer) PORT="${PORT:-3110}"; DB="${DB:-niche_dev_seeded_customer}"; TS_PREFIX="${TS_PREFIX:-niche_seedcust_}"; REDIS_DB="${REDIS_DB:-1}" ;;
+  admin) PORT="${PORT:-3111}"; DB="${DB:-niche_dev_seeded_admin}"; TS_PREFIX="${TS_PREFIX:-niche_seedadmin_}"; REDIS_DB="${REDIS_DB:-2}" ;;
   *) : "${PORT:?set PORT (or use customer|admin)}"; : "${DB:?set DB}"; TS_PREFIX="${TS_PREFIX:-niche_seed${PORT}_}" ;;
 esac
 
 MONGO_PORT="${MONGO_PORT:-27018}"
+# The BullMQ queues have no prefix: instances sharing a Redis database steal each other's search-sync jobs.
+REDIS_DB="${REDIS_DB:-3}"
+REDIS_BASE="${REDIS_URL:-$(grep -E '^REDIS_URL=' .env 2>/dev/null | cut -d= -f2- || true)}"
+REDIS_BASE="${REDIS_BASE:-redis://127.0.0.1:6380}"
 TS_URL="http://127.0.0.1:${TYPESENSE_PORT:-8108}"
 TS_KEY="${TYPESENSE_API_KEY:-$(grep -E '^TYPESENSE_API_KEY=' .env 2>/dev/null | cut -d= -f2- || true)}"
 TS_KEY="${TS_KEY:-dev-typesense-key}"
@@ -31,6 +35,7 @@ mkdir -p .data
 export NODE_ENV=development
 export PORT
 export MONGODB_URI="mongodb://127.0.0.1:${MONGO_PORT}/${DB}?replicaSet=rs0"
+export REDIS_URL="${REDIS_BASE%/}/${REDIS_DB}"
 export TYPESENSE_COLLECTION_PREFIX="$TS_PREFIX"
 export MEDIA_PUBLIC_BASE_URL="${BASE}/media"
 export STORAGE_DRIVER=local
