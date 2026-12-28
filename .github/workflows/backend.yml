@@ -18,6 +18,7 @@ jobs:
           cache: npm
           cache-dependency-path: niche-backend/package-lock.json
       - run: npm ci
+      - run: cp .env.example .env
       - run: npm run lint
       - run: npm run typecheck
       # Unit tests include the docs tests that compare the generated OpenAPI/Postman files with docs/api.
