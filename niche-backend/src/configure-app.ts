@@ -34,7 +34,11 @@ export function configureApp(app: INestApplication): void {
   express.enableShutdownHooks();
   if (config.get('STORAGE_DRIVER') === 'local') {
     const prefix = new URL(config.get('MEDIA_PUBLIC_BASE_URL')).pathname.replace(/\/+$/, '');
-    express.useStaticAssets(resolve(config.get('STORAGE_LOCAL_DIR')), { prefix });
+    // Helmet's same-origin resource policy would stop the frontends (another origin) from displaying local images.
+    express.useStaticAssets(resolve(config.get('STORAGE_LOCAL_DIR')), {
+      prefix,
+      setHeaders: (res) => res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin'),
+    });
   }
   setupSwagger(app);
 }

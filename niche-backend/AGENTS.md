@@ -19,10 +19,23 @@ NestJS 12, TypeScript strict, ESM (relative imports end in `.js`), Node 26 (`.nv
 | `npm run test:e2e` | E2E (needs infra; one file: `npx vitest run --config ./vitest.config.e2e.ts test/<file>`) |
 | `npm run build` | Compile to `dist/` |
 | `npm run docs:generate` | Regenerate OpenAPI and Postman (needs infra) |
-| `npm run seed:admin`, `npm run seed:dev` | First admin; demo data (empty dev DB only, refuses production) |
+| `npm run seed:admin`, `npm run seed:dev-data` (alias `seed:dev`) | First admin; dev sample data (idempotent, refuses production) |
 | `npm run search:reindex` | Rebuild Typesense from MongoDB |
 
 Setup, env variables and the production checklist: [../README.md](../README.md). Run every command from this folder.
+
+## Dev backend with sample data (for the frontends)
+`seed:dev-data` drives the real API in-process and fills the database named in `MONGODB_URI`: 5 cities / 10 areas with fees, 3 suppliers, 2 delivery companies, 4 categories, 17 products (16 published, one draft; variants, stock, sale prices, one sold out), 2 banners, the 7 standard pages, 5 customers (`+962799000001`..`05`, OTP `123456`), 15 orders (one per state), reviews, a cart, a wishlist, and the admin from `ADMIN_SEED_EMAIL`/`ADMIN_SEED_PASSWORD` (dev values only, never real secrets). It refuses `NODE_ENV=production` and a non-fixed OTP; re-running on a seeded database changes nothing (a half-filled one from a failed run is refused: drop it). Run from `niche-backend/`, infra started (`npm run infra:start`):
+```
+export MONGODB_URI='mongodb://127.0.0.1:27018/niche_dev_seeded?replicaSet=rs0' TYPESENSE_COLLECTION_PREFIX=niche_devseed_ PORT=3110 MEDIA_PUBLIC_BASE_URL=http://localhost:3110/media
+npm run seed:dev-data          # once; re-run is a no-op. Reset: mongosh --port 27018 niche_dev_seeded --eval 'db.dropDatabase()'
+# relaxed limits so integration tests can log in repeatedly (OTP is single use, 60 s resend, 5 per hour per phone by default)
+export OTP_RESEND_SECONDS=1 OTP_HOURLY_CAP_PER_PHONE=1000 OTP_HOURLY_CAP_PER_IP=1000 RATE_LIMIT_OTP_LIMIT=1000 RATE_LIMIT_AUTH_LIMIT=1000 RATE_LIMIT_ORDER_LIMIT=1000 RATE_LIMIT_SEARCH_LIMIT=1000 RATE_LIMIT_DEFAULT_LIMIT=10000
+npm run build && node dist/main.js    # API at http://localhost:3110/api/v1 (health: /health)
+```
+`CORS_ORIGINS` (default `http://localhost:3001,http://localhost:3002`) must list the frontend origins. Customers log in with `POST /customer/auth/otp/request` then `/otp/verify` with code `123456` (request again before every login). The admin logs in with `POST /admin/auth/login`.
+
+Images: no R2 is needed. The seed uploads generated 800x800 solid-colour PNGs through the normal media pipeline with `STORAGE_DRIVER=local`; files go to `STORAGE_LOCAL_DIR` (`storage/media`) and are served by the API at `MEDIA_PUBLIC_BASE_URL` (`/media/...`) with `Cross-Origin-Resource-Policy: cross-origin` so other origins can show them. Limitations: placeholder colours only (not real product photos), files live on the machine that ran the seed (a reset database leaves orphan files; delete `storage/media`), and `MEDIA_PUBLIC_BASE_URL` must carry the port the API really uses because image URLs in responses are built from it.
 
 ## Conventions
 - Adding an error code: `error-codes.ts`, `error-http-status.ts`, both message files, and a row in [../docs/api/errors.md](../docs/api/errors.md). `docs.spec.ts` fails otherwise.
