@@ -24,6 +24,7 @@
     "search:reindex": "nest build && node dist/search-reindex.js",
     "seed:admin": "nest build && node dist/seed-admin.js",
     "seed:dev": "nest build && node dist/seed-dev.js",
+    "seed:dev-data": "nest build && node dist/seed-dev.js",
     "docs:generate": "nest build && node scripts/generate-docs.mjs",
     "infra:start": "scripts/dev-infra.sh start",
     "infra:stop": "scripts/dev-infra.sh stop",
