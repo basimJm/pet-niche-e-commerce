@@ -1505,6 +1505,8 @@ export interface components {
             customerId: components["schemas"]["Id"];
             customerName: string | null;
             customerPhone: string | null;
+            deliveryAreaName: components["schemas"]["LocalizedText"] | null;
+            deliveryCityName: components["schemas"]["LocalizedText"] | null;
             /** @enum {string} */
             status: "NEW" | "CONFIRMED" | "SUPPLIER_ASSIGNED" | "SUPPLIER_ACCEPTED" | "PREPARING" | "READY_FOR_PICKUP" | "DELIVERY_ASSIGNED" | "SHIPPED" | "ON_DELIVERY" | "DELIVERED" | "REJECTED" | "CANCELLED" | "DELIVERY_FAILED" | "RETURNED" | "REFUNDED";
             customerStatus: string;
@@ -1611,6 +1613,8 @@ export interface components {
             customerId: components["schemas"]["Id"];
             customerName: string | null;
             customerPhone: string | null;
+            deliveryAreaName: components["schemas"]["LocalizedText"] | null;
+            deliveryCityName: components["schemas"]["LocalizedText"] | null;
             /** @enum {string} */
             status: "NEW" | "CONFIRMED" | "SUPPLIER_ASSIGNED" | "SUPPLIER_ACCEPTED" | "PREPARING" | "READY_FOR_PICKUP" | "DELIVERY_ASSIGNED" | "SHIPPED" | "ON_DELIVERY" | "DELIVERED" | "REJECTED" | "CANCELLED" | "DELIVERY_FAILED" | "RETURNED" | "REFUNDED";
             customerStatus: string;
