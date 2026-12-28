@@ -1,4 +1,4 @@
-import type { Locale } from '@niche/core';
+import { localized, type BrandConfig, type Locale } from '@niche/core';
 import type { Product } from '../domain/types';
 
 export const LOCALES_FOR_SEO = ['ar', 'en'] as const;
@@ -36,3 +36,21 @@ export function productJsonLd(product: Product, locale: Locale, siteUrl: string,
 
 /** JSON for a script tag: `<` is escaped so data can never close the tag. */
 export const jsonLdScript = (data: unknown): string => JSON.stringify(data).replace(/</g, '\\u003c');
+
+export function organizationJsonLd(brand: BrandConfig, locale: Locale, siteUrl: string) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: localized(brand.name, locale),
+    url: `${siteUrl}/${locale}`,
+    logo: `${siteUrl}${brand.logo.src}`,
+  };
+}
+
+export function breadcrumbJsonLd(items: { name: string; url: string }[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: item.name, item: item.url })),
+  };
+}

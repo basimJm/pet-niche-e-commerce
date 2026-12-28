@@ -1,12 +1,25 @@
 'use client';
 
-import { StateMessage, Button } from '@niche/ui';
-import { isLocale, DEFAULT_LOCALE } from '@niche/core';
-import { translate } from '@/i18n';
 import { useParams } from 'next/navigation';
+import { DEFAULT_LOCALE, isLocale } from '@niche/core';
+import { Button, StateMessage } from '@niche/ui';
+import { translate } from '@/i18n';
+import { isUnavailable } from '../../application/errors';
 
-export default function ErrorPage({ reset }: { error: Error; reset: () => void }) {
+export default function ErrorPage({ error, reset }: { error: Error; reset: () => void }) {
   const { locale: raw } = useParams<{ locale: string }>();
   const locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  return <StateMessage kind="error" title={translate(locale, 'common.error')} action={<Button onClick={reset}>{translate(locale, 'common.retry')}</Button>} />;
+  const maintenance = isUnavailable(error);
+  return (
+    <StateMessage
+      kind="error"
+      title={translate(locale, maintenance ? 'states.maintenanceTitle' : 'states.errorTitle')}
+      action={
+        <>
+          <p>{translate(locale, maintenance ? 'states.maintenanceText' : 'states.errorText')}</p>
+          <Button onClick={reset}>{translate(locale, 'common.retry')}</Button>
+        </>
+      }
+    />
+  );
 }

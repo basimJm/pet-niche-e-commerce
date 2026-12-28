@@ -1,4 +1,4 @@
-import { formatMoney, type Locale } from '@niche/core';
+import { formatDate, formatMoney, type Locale } from '@niche/core';
 import { translate } from '@/i18n';
 import type { ProductCardProps } from '@niche/ui';
 import { imageUrl } from '../domain/media';
@@ -7,6 +7,8 @@ import { config } from '../infrastructure/config';
 
 export const money = (fils: number, locale: Locale) =>
   formatMoney(fils, locale, { currency: config.currency, fractionDigits: config.currencyFractionDigits });
+
+export const date = (iso: string, locale: Locale, withTime = false) => formatDate(iso, locale, config.timeZone, withTime);
 
 export const productPath = (locale: Locale, slug: string) => `/${locale}/products/${encodeURIComponent(slug)}`;
 
