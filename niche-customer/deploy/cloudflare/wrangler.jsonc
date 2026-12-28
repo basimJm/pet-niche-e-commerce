@@ -4,5 +4,19 @@
   "main": "../../.open-next/worker.js",
   "compatibility_date": "2025-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-  "assets": { "directory": "../../.open-next/assets", "binding": "ASSETS" }
+  "assets": { "directory": "../../.open-next/assets", "binding": "ASSETS" },
+
+  // Every "replace-with-*" name and the all-zero database_id are placeholders, filled by the person who creates the resource; see niche-customer/STATUS.md "Cloudflare resources".
+  // The worker calls itself to refresh stale pages (queue) and needs this service binding.
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "niche-customer" }],
+
+  // Incremental cache (tagged fetch results and prerendered pages).
+  "r2_buckets": [{ "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "replace-with-r2-bucket-name" }],
+
+  // Queue that de-duplicates time-based revalidations (class is exported by the generated worker).
+  "durable_objects": { "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
+
+  // Tag cache: revalidateTag records the tag's revalidation time here. The `revalidations` table is created by the deploy command.
+  "d1_databases": [{ "binding": "NEXT_TAG_CACHE_D1", "database_name": "replace-with-d1-database-name", "database_id": "00000000-0000-0000-0000-000000000000" }]
 }

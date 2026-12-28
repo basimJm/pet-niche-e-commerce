@@ -88,5 +88,9 @@ None open. Resolved and adopted: ui `LinkComponent`/`cornerAction`, typed `unwra
 - C-22 done: streaming product page with real 404 (verified with curl on the production build, also under `MOCK_SCENARIO=slow`); `pnpm test:perf` (Lighthouse mobile on port 3105 after `pnpm build:mock`): all four pages perf 100, LCP about 0.77 s, CLS 0, TBT 0. Gallery thumbnails are no longer lazy (they became the LCP element at 3.6 s). Axe runs on every screen in `e2e/screens.spec.ts` and `states.spec.ts`; `e2e/security.spec.ts` checks headers, no cost/supplier fields, no tokens in storage.
 - Totals: 231 unit tests at 100% coverage; 266 Playwright tests.
 
+## Cloudflare resources (Task 4)
+`deploy/cloudflare/` only; the Node and mock builds do not import it. OpenNext 1.21.2 setup: R2 incremental cache (`NEXT_INC_CACHE_R2_BUCKET`), Durable Object queue `DOQueueHandler` (`NEXT_CACHE_DO_QUEUE`, class exported by the generated worker), D1 tag cache `d1NextTagCache` (`NEXT_TAG_CACHE_D1`, table `revalidations` created by the deploy command) and the self-reference service binding `WORKER_SELF_REFERENCE`. `revalidateTag(tag, { expire: 0 })` from `POST /api/revalidate` writes to the D1 tag cache and the next request refetches. No regional cache (it could serve a revalidated entry for up to a minute) and no cache purge. Placeholders in `wrangler.jsonc`: `replace-with-r2-bucket-name`, `replace-with-d1-database-name`, database_id all zeros. Nothing was deployed; `cf:build` passes.
+To change: switch the tag cache to `doShardedTagCache` for high load, or add `withRegionalCache` plus cache purge on a zone.
+
 ## Unfinished or untested
 - Perf was measured only on the mock build (no network backend latency).
