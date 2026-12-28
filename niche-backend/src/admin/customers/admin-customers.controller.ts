@@ -78,6 +78,13 @@ export class AdminCustomersController {
     return paginated(items.map(adminCustomerView), this.pagination.meta(page, total));
   }
 
+  @Get('tags')
+  @ApiData(z.array(z.string()))
+  @ApiOperation({ summary: 'Distinct customer tags in use, sorted A to Z, at most 200. For the tag filter of the customer list.' })
+  async tagList() {
+    return ok(await this.customers.distinctTags());
+  }
+
   @Get(':id')
   @ApiData(AdminCustomerDetail)
   @ApiOperation({ summary: 'Customer detail with saved addresses.' })

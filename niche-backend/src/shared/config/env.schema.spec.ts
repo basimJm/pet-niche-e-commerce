@@ -1,4 +1,5 @@
-import { parseEnv } from './env.schema.js';
+import { AppConfig } from './app-config.module.js';
+import { parseEnv, type Env } from './env.schema.js';
 
 const valid = {
   BRAND_NAME_AR: 'متجر',
@@ -103,5 +104,31 @@ describe('parseEnv', () => {
     expect(() =>
       parseEnv({ ...valid, PAGINATION_DEFAULT_LIMIT: '50', PAGINATION_MAX_LIMIT: '10' }),
     ).toThrow(/PAGINATION_DEFAULT_LIMIT/);
+  });
+
+  describe('swagger, trusted proxy and revalidation settings', () => {
+    const production = { ...valid, ...productionStorage, NODE_ENV: 'production', CORS_ORIGINS: 'https://shop.test' };
+    const swagger = (raw: Record<string, unknown>) => new AppConfig({ get: (key: string) => parseEnv(raw)[key as keyof Env] } as never).swaggerEnabled;
+
+    it('turns the API docs off in production unless SWAGGER_ENABLED is set', () => {
+      expect(swagger({ ...valid, NODE_ENV: 'development' })).toBe(true);
+      expect(swagger(production)).toBe(false);
+      expect(swagger({ ...production, SWAGGER_ENABLED: 'true' })).toBe(true);
+      expect(swagger({ ...valid, NODE_ENV: 'development', SWAGGER_ENABLED: 'false' })).toBe(false);
+    });
+
+    it('ignores proxy headers by default and validates the Cloudflare mode', () => {
+      expect(parseEnv(valid).TRUSTED_PROXY_MODE).toBe('none');
+      expect(() => parseEnv({ ...valid, TRUSTED_PROXY_MODE: 'cloudflare' })).toThrow(/TRUSTED_PROXY_CIDRS/);
+      expect(() => parseEnv({ ...valid, TRUSTED_PROXY_MODE: 'cloudflare', TRUSTED_PROXY_CIDRS: '10.0.0.0/99' })).toThrow(/not an IP address or CIDR/);
+      expect(parseEnv({ ...valid, TRUSTED_PROXY_MODE: 'cloudflare', TRUSTED_PROXY_CIDRS: '173.245.48.0/20, 2400:cb00::/32, 127.0.0.1' }).TRUSTED_PROXY_CIDRS).toHaveLength(3);
+    });
+
+    it('needs a secret for REVALIDATE_URL and https in production', () => {
+      expect(parseEnv(valid).REVALIDATE_URL).toBeUndefined();
+      expect(() => parseEnv({ ...valid, REVALIDATE_URL: 'https://store.test/api/revalidate' })).toThrow(/REVALIDATE_SECRET/);
+      expect(() => parseEnv({ ...production, REVALIDATE_URL: 'http://store.test/api/revalidate', REVALIDATE_SECRET: 'x'.repeat(16) })).toThrow(/https/);
+      expect(parseEnv({ ...production, REVALIDATE_URL: 'https://store.test/api/revalidate', REVALIDATE_SECRET: 'x'.repeat(16) }).REVALIDATE_URL).toBe('https://store.test/api/revalidate');
+    });
   });
 });

@@ -67,7 +67,7 @@ export function buildSwaggerDocuments(
 
 export function setupSwagger(app: INestApplication): void {
   const config = app.get(AppConfig);
-  if (!config.get('SWAGGER_ENABLED')) return;
+  if (!config.swaggerEnabled) return;
   const docs = buildSwaggerDocuments(app, config.get('BRAND_NAME_EN'));
   SwaggerModule.setup(SWAGGER_PATHS.customer, app, docs.customer, {
     jsonDocumentUrl: `${SWAGGER_PATHS.customer}.json`,

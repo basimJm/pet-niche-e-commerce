@@ -5,6 +5,7 @@ import { IsBoolean, IsIn, IsString, MaxLength, ValidateBy, ValidateNested } from
 import { AdminAuthGuard } from '../../auth/guards.js';
 import { PageService } from '../../pages/application/page.service.js';
 import { PAGE_SLUGS, isSafeMarkdown, type Page, type PageSlug } from '../../pages/domain/page.js';
+import { AppError } from '../../shared/domain/app-error.js';
 import { ok } from '../../shared/presentation/http/api-result.js';
 import { z } from 'zod';
 import { ApiData } from '../../shared/swagger/api-data.js';
@@ -12,6 +13,11 @@ import { AdminPage } from './admin-content.schemas.js';
 
 class PageSlugParam {
   @ApiProperty({ enum: PAGE_SLUGS }) @IsIn(PAGE_SLUGS) slug!: PageSlug;
+}
+
+/** Reading is lenient so an unknown slug is a 404, while writing keeps strict validation. */
+class PageSlugLookup {
+  @ApiProperty({ enum: PAGE_SLUGS }) @IsString() @MaxLength(60) slug!: string;
 }
 
 class PageTitleDto {
@@ -50,9 +56,10 @@ export class AdminPagesController {
 
   @Get(':slug')
   @ApiData(AdminPage)
-  @ApiOperation({ summary: 'One page, published or not.' })
-  async get(@Param() { slug }: PageSlugParam) {
-    return ok(view(await this.pages.get(slug)));
+  @ApiOperation({ summary: 'One page, published or not. An unknown slug is `404 RESOURCE_NOT_FOUND`.' })
+  async get(@Param() { slug }: PageSlugLookup) {
+    if (!(PAGE_SLUGS as readonly string[]).includes(slug)) throw new AppError('RESOURCE_NOT_FOUND');
+    return ok(view(await this.pages.get(slug as PageSlug)));
   }
 
   @Put(':slug')

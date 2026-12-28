@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { MediaService } from '../../media/application/media.service.js';
 import type { PageRequest, SortSpec } from '../../shared/application/pagination.js';
 import { AppError } from '../../shared/domain/app-error.js';
+import { FrontendRevalidation } from '../../shared/infrastructure/revalidation/frontend-revalidation.js';
 import type { Banner, BannerInput } from '../domain/banner.js';
 import { BannerRepository } from './banner.repository.js';
 
@@ -12,6 +13,7 @@ export class BannerService {
   constructor(
     private readonly repo: BannerRepository,
     private readonly media: MediaService,
+    private readonly revalidation: FrontendRevalidation,
   ) {}
 
   list(filter: { isActive?: boolean }, page: PageRequest, sort: SortSpec[]) {
@@ -40,6 +42,7 @@ export class BannerService {
       await this.repo.delete(banner.id);
       throw error;
     }
+    await this.revalidation.requestSafely('banners');
     return banner;
   }
 
@@ -50,6 +53,7 @@ export class BannerService {
     const updated = await this.repo.update(id, patch);
     if (!updated) throw new AppError('RESOURCE_NOT_FOUND');
     if (patch.imageId && patch.imageId !== current.imageId) await this.media.release([current.imageId], owner(id));
+    await this.revalidation.requestSafely('banners');
     return updated;
   }
 
@@ -57,5 +61,6 @@ export class BannerService {
     const banner = await this.get(id);
     await this.repo.delete(id);
     await this.media.release([banner.imageId], owner(id));
+    await this.revalidation.requestSafely('banners');
   }
 }

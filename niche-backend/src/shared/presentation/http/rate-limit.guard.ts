@@ -15,6 +15,8 @@ import { RATE_LIMITER, type RateLimiter } from '../../application/rate-limiter.j
 
 const PROFILE_KEY = 'rateLimitProfile';
 const SKIP_KEY = 'skipRateLimit';
+/** Login, OTP and order routes protect money and SMS cost: they refuse to serve when the limiter is down. */
+const FAIL_CLOSED_PROFILES: RateLimitProfile[] = ['AUTH', 'OTP', 'ORDER'];
 
 /** Applies a stricter named profile (limits come from env) to a route or controller. */
 export const RateLimit = (profile: RateLimitProfile) => SetMetadata(PROFILE_KEY, profile);
@@ -49,7 +51,7 @@ export class RateLimitGuard implements CanActivate {
         this.config.get(`RATE_LIMIT_${profile}_TTL_SECONDS`),
       );
     } catch (error) {
-      if (this.config.get('RATE_LIMIT_FAIL_OPEN')) {
+      if (!FAIL_CLOSED_PROFILES.includes(profile) && this.config.get('RATE_LIMIT_FAIL_OPEN')) {
         this.logger.warn(`Rate limiter unavailable: ${(error as Error).message}`);
         return true;
       }

@@ -786,6 +786,85 @@
         ]
       }
     },
+    "/api/v1/admin/customers/tags": {
+      "get": {
+        "operationId": "AdminCustomersController_tagList",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ar",
+                "en"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": false
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "meta",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. The code and message are in the error body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Distinct customer tags in use, sorted A to Z, at most 200. For the tag filter of the customer list.",
+        "tags": [
+          "Admin / Customers"
+        ]
+      }
+    },
     "/api/v1/admin/customers/{id}": {
       "get": {
         "operationId": "AdminCustomersController_get",
@@ -5348,7 +5427,7 @@
             "bearer": []
           }
         ],
-        "summary": "One page, published or not.",
+        "summary": "One page, published or not. An unknown slug is `404 RESOURCE_NOT_FOUND`.",
         "tags": [
           "Admin / Pages"
         ]
