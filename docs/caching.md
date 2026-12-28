@@ -6,7 +6,7 @@ One rule per data type. Code that fetches data must follow this table; the custo
 | --- | --- | --- |
 | Hashed assets (`/_next/static/*`) | both apps | `public, max-age=31536000, immutable` (file names change on every build) |
 | HTML documents | both apps | `no-cache` (customer) and `no-store` (admin): the browser always revalidates, so a deployment shows at once and no hard refresh is needed |
-| Banners and categories | customer | Short revalidation: 60 s, tag `catalog`. Revalidate the tag after an admin change |
+| Banners, categories, static pages, sitemap | customer | Short revalidation: 60 s, tag `catalog`. The backend outbox calls `POST /api/revalidate` (header `x-revalidate-secret`; 200 revalidated, 403 wrong secret, 503 not configured) after an admin change |
 | Price, stock, product cards, product detail, search, home | customer | `no-store`, rendered on request. A stale price or stock is never shown |
 | Cart, orders, account, wishlist, notifications | customer | Private, never cached, never prerendered |
 | Everything in the admin | admin | Private, `no-store`, `noindex`. Never cached in the browser, a CDN or Next |
