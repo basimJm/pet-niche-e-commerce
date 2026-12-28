@@ -117,6 +117,7 @@ describe('locations, catalog and media (e2e)', () => {
       const first = await upload(await png('#ff0000'));
       expect(Object.keys(first.urls)).toEqual(['thumb', 'medium', 'large']);
       const thumb = await http().get(new URL(first.urls.thumb!).pathname).expect(200);
+      expect(thumb.headers['cross-origin-resource-policy']).toBe('cross-origin');
       expect(thumb.headers['content-type']).toBe('image/webp');
 
       const replaced = (await admin(http().put(`${A}/media/${first.id}/file`)).attach('file', await png('#00ff00'), 'b.png').expect(200)).body.data;
