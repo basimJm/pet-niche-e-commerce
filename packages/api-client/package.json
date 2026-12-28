@@ -1,0 +1,20 @@
+{
+  "name": "@niche/api-client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./mocks": "./src/mocks/index.ts",
+    "./customer": "./src/generated/customer.ts",
+    "./admin": "./src/generated/admin.ts"
+  },
+  "scripts": {
+    "gen": "openapi-typescript ../../niche-backend/docs/openapi/customer.json -o src/generated/customer.ts && openapi-typescript ../../niche-backend/docs/openapi/admin.json -o src/generated/admin.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --coverage",
+    "build": "echo 'source package, built by the apps'"
+  },
+  "dependencies": { "@niche/core": "workspace:*", "openapi-fetch": "^0.14.0" },
+  "devDependencies": { "@vitest/coverage-v8": "^4.0.0", "openapi-typescript": "7.13.0", "vitest": "^4.0.0" }
+}

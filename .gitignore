@@ -4,9 +4,16 @@ coverage
 .env
 .env.*
 !.env.example
+!.env.*.example
 .data
 *.log
 .DS_Store
 storage
 *.tsbuildinfo
 .next
+next-env.d.ts
+test-results
+playwright-report
+.open-next
+.wrangler
+.worktrees

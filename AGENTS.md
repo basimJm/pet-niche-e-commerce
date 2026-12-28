@@ -3,7 +3,7 @@
 Read this file first. Then read only the files your task needs (see the routing table). Do not read anything outside the route unless the task needs it.
 
 ## Project
-Backend API for a niche brand store in Jordan (cash on delivery, Arabic and English). One NestJS API serves a customer website and an admin panel (both Next.js, not created yet). MongoDB is the source of truth. Money is integer fils. Business rules: [docs/business.md](docs/business.md). Language: talk to the owner in Arabic; write code, comments and docs in English.
+Backend API for a niche brand store in Jordan (cash on delivery, Arabic and English). One NestJS API serves a customer website and an admin panel (both Next.js, in `niche-admin/` and `niche-customer/`, sharing `packages/`). MongoDB is the source of truth. Money is integer fils. Business rules: [docs/business.md](docs/business.md). Language: talk to the owner in Arabic; write code, comments and docs in English.
 
 ## Map
 | Path | What it is |
@@ -14,16 +14,24 @@ Backend API for a niche brand store in Jordan (cash on delivery, Arabic and Engl
 | `docs/business.md` | Business rules, split by numbered section |
 | `docs/architecture.md` | How the apps relate, auth, order flow, ownership, sync, shared rules |
 | `docs/api/` | API contracts by topic; start at `docs/api/index.md` |
-| `docs/apps/{admin,customer}/` | Per-project `AGENTS.md` and `STATUS.md` (apps not created yet; they will get their own folders) |
+| `niche-admin/` | Admin panel (branch `admin`, port 3200): `AGENTS.md`, `STATUS.md` |
+| `niche-customer/` | Customer store (branch `customer`, port 3000): `AGENTS.md`, `STATUS.md` |
+| `packages/` | Shared `core` (config, brand, i18n, formatting), `ui` (tokens, components), `api-client` (typed client, mocks); `STATUS.md` |
+| `docs/DECISIONS.md` | Decisions taken without the owner, with how to change each |
+| `docs/caching.md`, `docs/deployment.md` | Frontend caching rules; Cloudflare and Node deployment, domains, cookies, CORS |
+| `scripts/` | Root checks (`mock-exclusion.test.mjs`, `standalone-assets.mjs`, `secret-scan.mjs`) |
 | `README.md` | Local setup, env variables, seed, deployment, production checklist |
 | `.githooks/` | Git hooks (pre-push blocks pushes to `main`) |
 
-Branches: `main` (protected), `server` (this backend), `admin`, `customer`. The admin and customer apps do not exist yet.
+Branches: `main` (protected), `server` (backend), `admin`, `customer`, plus short-lived branches such as `foundation` for `packages/`. Frontend commands: `pnpm lint|typecheck|test|build|e2e` at the root (pnpm workspace; the backend stays independent with npm).
 
 ## Git rules
-- Never commit, push, open a PR or merge unless the owner asks in that message.
-- Never push to `main`. Work on `server`, `admin` or `customer`.
-- Branch per project: backend (`niche-backend/`) on `server`, admin app (`niche-admin/`) on `admin`, customer app (`niche-customer/`) on `customer`. Shared packages go in their own branch and PR.
+- Autonomous mode (owner's standing instruction; replaces any older "wait for approval" rule): the orchestrator runs all phases without stopping, and decides alone. For each open question choose the safest option that is easy to change, then record it in [docs/DECISIONS.md](docs/DECISIONS.md) (question, choice, why, alternatives, how to change). If something truly cannot continue (missing key or account), skip only that part, record it, and continue.
+- Subagents work in separate git worktrees: `server` edits only `niche-backend/`, `customer` only `niche-customer/`, `admin` only `niche-admin/`. Only the orchestrator edits `packages/`, shared docs and root files. Subagents request shared or API changes from the orchestrator; API changes go to the server agent. Use separate ports and local database names.
+- Work on short branches from `server`, `customer` or `admin` (shared work on its own short branch) and merge them back. Sync before starting a task.
+- Open PRs into `main` and merge them with a merge commit only when lint, typecheck, tests, build and the secret scan pass locally and in CI. After every merge, sync `main` into `server`, `admin` and `customer`.
+- Commit and push as `basimJm` (`gh auth status` must show it) with the `Co-authored-by: Copilot` trailer. Never push to `main` directly or by force.
+- Still forbidden without the owner: deploying, touching production data, deleting data or files outside the project, changing repo visibility or the ruleset to get a merge through, skipping or disabling tests.
 - Never create or add a URL (remote, link, repository) the owner has not given.
 
 ## Routing table
@@ -40,8 +48,10 @@ Branches: `main` (protected), `server` (this backend), `admin`, `customer`. The 
 | Admin endpoint | the matching file in `docs/api/admin/` |
 | Money, profit, finance | `docs/business.md` section 6, `docs/api/admin/partners-finance.md` |
 | Setup, env, seed, deploy | `README.md`, `niche-backend/.env.example` |
-| Build the admin panel | `docs/apps/admin/AGENTS.md`, `docs/apps/admin/STATUS.md` |
-| Build the customer site | `docs/apps/customer/AGENTS.md`, `docs/apps/customer/STATUS.md` |
+| Build the admin panel | `niche-admin/AGENTS.md`, `niche-admin/STATUS.md` |
+| Build the customer site | `niche-customer/AGENTS.md`, `niche-customer/STATUS.md` |
+| Shared package (ui, core, api-client) | `packages/STATUS.md`, then the package source |
+| Caching, deployment, domains, cookies | `docs/caching.md`, `docs/deployment.md` |
 
 ## Rules for every change
 - Update the related doc and the project's `STATUS.md` in the same task.

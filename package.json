@@ -1,0 +1,24 @@
+{
+  "name": "niche-workspace",
+  "private": true,
+  "packageManager": "pnpm@11.9.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "gen:api": "pnpm --filter @niche/api-client gen",
+    "lint": "oxlint packages niche-admin niche-customer",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "build": "pnpm -r build:mock",
+    "e2e": "pnpm -r e2e",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "test:scripts": "node --test scripts/standalone-assets.test.mjs scripts/secret-scan.test.mjs",
+    "test:secrets": "node scripts/secret-scan.mjs",
+    "test:mock-exclusion": "node --test scripts/mock-exclusion.test.mjs"
+  },
+  "devDependencies": {
+    "oxlint": "^1.0.0",
+    "typescript": "~5.9.3"
+  }
+}

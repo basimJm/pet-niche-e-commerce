@@ -1,0 +1,29 @@
+name: frontend
+
+on:
+  pull_request:
+    paths: ['niche-admin/**', 'niche-customer/**', 'packages/**', 'pnpm-lock.yaml', 'package.json', '.github/workflows/frontend.yml']
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: niche-backend/.nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:secrets
+      - run: pnpm test:scripts
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm test:mock-exclusion
+      - run: pnpm exec playwright install --with-deps chromium
+        working-directory: niche-customer
+      - run: pnpm -r build:mock
+      # Visual snapshots are generated on macOS; fonts render differently on Linux, so CI checks behaviour and accessibility only.
+      - run: pnpm --filter "./niche-*" exec playwright test --ignore-snapshots

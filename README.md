@@ -4,6 +4,23 @@ NestJS API for the niche e-commerce store (see `docs/business.md`, the source of
 Frontend developers: start at `docs/api/index.md`. AI agents: start at `AGENTS.md`.
 The backend lives in `niche-backend/`: run every command below from that folder (`cd niche-backend`). Shared docs are in `docs/` at the repository root.
 
+## Frontend workspace (pnpm)
+
+`niche-admin/` (admin, port 3200), `niche-customer/` (store, port 3000) and `packages/` (`core`, `ui`, `api-client`) form a pnpm workspace at the repository root. Requirements: Node 26 and pnpm 11 (`corepack enable`). The backend stays independent (npm).
+
+```bash
+pnpm install --fetch-timeout 600000
+pnpm -r exec playwright install chromium     # once, for UI tests
+pnpm --filter niche-customer dev:mock        # store with mock data, no backend: http://localhost:3000
+pnpm --filter niche-admin dev:mock           # admin with mock data: http://localhost:3200
+pnpm lint && pnpm typecheck && pnpm test     # 100% coverage thresholds
+pnpm build && pnpm test:mock-exclusion       # builds, then proves mocks are absent from dev/prod builds
+pnpm -r e2e                                  # Playwright (ar/en, mobile/desktop, light/dark)
+pnpm test:secrets                            # secret scan of tracked files
+```
+
+Environments: `mock` (no backend), `dev` (real dev backend: copy `.env.dev.example` to `.env.dev`), `prod` (`.env.prod.example`). Deployment (Cloudflare via OpenNext, or a standard Node server): [docs/deployment.md](docs/deployment.md). Caching: [docs/caching.md](docs/caching.md).
+
 ## Stack
 
 NestJS 12 (ESM, TypeScript strict), MongoDB (Mongoose), Redis + BullMQ, Typesense, Cloudflare R2, Nodemailer, ARQAM (WhatsApp OTP). No containers: everything runs directly on the machine.
