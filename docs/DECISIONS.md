@@ -48,3 +48,21 @@ Decisions taken autonomously (owner's standing instruction). Each entry: the que
 - Question: both apps asked for `@testing-library/user-event` as a shared dev dependency.
 - Chosen: not added; apps keep their small local wrapper around `fireEvent`.
 - Why: fewer dependencies, tests already pass at 100%. Alternative: add it to each app's devDependencies. Change: `pnpm --filter ./niche-* add -D @testing-library/user-event` and replace the wrapper.
+
+## D-10 Frontend decisions recorded in the app STATUS files
+- The per-app choices made during phases 2-4 (money input in JOD parsed to fils, in-memory access token with cookie refresh, client-side guards for private pages, restricted safe-Markdown subset, sitemap paging, version-watcher reload rules, Lighthouse budgets) live in the "Decisions" sections of [../niche-admin/STATUS.md](../niche-admin/STATUS.md) and [../niche-customer/STATUS.md](../niche-customer/STATUS.md). Each states the alternative and how to change it.
+
+## D-11 CSP allows inline scripts
+- Chosen: `script-src 'unsafe-inline'`; other headers (nosniff, frame deny, referrer, permissions, HSTS in production) are strict.
+- Why: a nonce makes every page dynamic and defeats catalog caching. Alternative: nonce-based CSP with dynamic rendering. Change: `security-headers.ts` in each app.
+
+## D-12 Integration tests are opt-in
+- Chosen: `pnpm test:integration` and the dev smoke run only with `BACKEND_URL` set against a seeded local backend (ports 3110 customer, 3111 admin); CI runs mock tests only.
+- Why: CI has no MongoDB replica set, Redis or Typesense. Alternative: CI services for the full stack. Change: add services to the workflows.
+
+## D-13 Backend e2e stays local
+- Chosen: `backend.yml` runs lint, typecheck, unit and build; e2e is run locally.
+- Why: it needs a replica set, Redis and Typesense on fixed ports. Alternative: containerised services in CI.
+
+## D-14 Backend defaults needing a production decision
+- `SWAGGER_ENABLED` (default true), `RATE_LIMIT_FAIL_OPEN` (default true) and `TRUST_PROXY` (default false) are left unchanged; set them per `niche-backend/PRODUCTION.md` (disable Swagger, set the proxy trust, choose fail-closed if preferred).
