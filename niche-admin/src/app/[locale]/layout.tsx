@@ -5,6 +5,7 @@ import { directionOf, isLocale, localized, LOCALES } from '@niche/core';
 import { preferencesScript } from '@niche/ui';
 import { brand } from '../../infrastructure/brand';
 import { config } from '../../infrastructure/config';
+import { AppProviders } from '../../presentation/context';
 import '../globals.css';
 
 // next/font needs literal options; the names mirror brand.fonts in the brand config.
@@ -34,7 +35,9 @@ export default async function LocaleLayout({ children, params }: { children: Rea
       <head>
         <script dangerouslySetInnerHTML={{ __html: preferencesScript }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <AppProviders locale={locale}>{children}</AppProviders>
+      </body>
     </html>
   );
 }

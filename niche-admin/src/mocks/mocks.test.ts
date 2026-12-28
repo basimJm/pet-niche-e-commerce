@@ -1,7 +1,8 @@
 // @vitest-environment node
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { ACCESS_TOKEN, createMockAdminFetch, MOCK_PASSWORD } from './index';
 import type { MockScenario } from '@niche/api-client/mocks';
+import { stubCookieJar } from '../testing/cookie-jar';
 
 interface Reply { status: number; body: any }
 
@@ -28,19 +29,7 @@ const upload = (type = 'image/png', size = 4) => {
   return form;
 };
 
-beforeEach(() => {
-  const jar = new Set<string>();
-  vi.stubGlobal('document', {
-    get cookie() {
-      return [...jar].join('; ');
-    },
-    set cookie(value: string) {
-      const [pair = ''] = value.split(';');
-      if (value.includes('max-age=0')) jar.delete(pair);
-      else jar.add(pair);
-    },
-  });
-});
+beforeEach(stubCookieJar);
 
 describe('auth', () => {
   it('logs in, restores the session from the cookie and logs out', async () => {

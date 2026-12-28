@@ -33,18 +33,18 @@ None found for the admin.
 ## Pending tasks
 Shared package tasks are in [../packages/STATUS.md](../packages/STATUS.md).
 - [x] A-01 App skeleton, i18n (ar, en), brand config, themes, `noindex`, shell: sidebar, topbar, command search (after foundation)
-- [ ] A-02 A1 Auth and route guard (API: login, refresh, logout, me)
-- [ ] A-03 A2 Dashboard (API: cards, charts)
+- [x] A-02 A1 Auth and route guard (API: login, refresh, logout, me)
+- [x] A-03 A2 Dashboard (API: cards, charts)
 - [ ] A-04 A3 and A4 Orders list and detail with the state-machine actions allowed per status ([../docs/api/order-state-machine.md](../docs/api/order-state-machine.md))
 - [ ] A-05 A5, A6, A7 Catalog: products, categories, media upload and replace
 - [ ] A-06 A8 Customers
 - [ ] A-07 A9, A10 Suppliers and delivery companies
 - [ ] A-08 A11 Finance
-- [ ] A-09 A12 Locations
+- [x] A-09 A12 Locations (cities and areas on one page)
 - [ ] A-10 A13, A14, A15, A16 Content: reviews, broadcasts, banners, pages
 - [ ] A-11 A17, A18 Settings and system tools
-- [ ] A-12 Reusable data table, filters, forms, confirm dialogs, toasts, empty, error, skeleton states
-- [ ] A-13 Mock data and handlers for every endpoint above, all states (mock environment only)
+- [x] A-12 Reusable data table, filters, forms, confirm dialogs, toasts, empty, error, skeleton states
+- [x] A-13 Mock data and handlers for every endpoint above, all states (mock environment only)
 - [ ] A-14 Unit and component tests (100% coverage threshold)
 - [ ] A-15 Playwright: every screen and critical flow, ar and en, mobile and desktop, both themes, snapshots
 - [ ] A-16 Integration tests against the real dev backend

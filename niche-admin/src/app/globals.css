@@ -1,4 +1,5 @@
 @import '@niche/ui/styles.css';
+@import './admin.css';
 
 [lang='ar'] { --font-body: var(--font-ar), system-ui, sans-serif; }
 [lang='en'] { --font-body: var(--font-en), system-ui, sans-serif; }

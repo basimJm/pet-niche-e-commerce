@@ -1,16 +1,22 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { LOCALES, THEMES, prefer, settle } from './support';
+import { LOCALES, THEMES, prefer, settle, signIn } from './support';
 
 const SCREENS = [
   { name: 'dashboard', path: '' },
-  { name: 'login', path: '/login' },
+  { name: 'login', path: '/login', public: true },
+  { name: 'categories', path: '/categories' },
+  { name: 'banners', path: '/banners' },
+  { name: 'locations', path: '/locations' },
+  { name: 'suppliers', path: '/suppliers' },
+  { name: 'delivery-companies', path: '/delivery-companies' },
 ] as const;
 
 for (const locale of LOCALES) {
   for (const theme of THEMES) {
     for (const screen of SCREENS) {
-      test(`${screen.name} ${locale} ${theme}: renders, is accessible and matches the snapshot`, async ({ page }) => {
+      test(`${screen.name} ${locale} ${theme}: renders, is accessible and matches the snapshot`, async ({ page, context }) => {
+        if (!('public' in screen)) await signIn(context);
         await prefer(page, theme);
         await page.goto(`/${locale}${screen.path}`);
         await settle(page);

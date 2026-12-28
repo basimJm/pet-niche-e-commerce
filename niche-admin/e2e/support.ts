@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { BrowserContext, Page } from '@playwright/test';
 
 export const LOCALES = ['ar', 'en'] as const;
 export const THEMES = ['light', 'dark'] as const;
@@ -14,4 +14,14 @@ export async function prefer(page: Page, theme: 'light' | 'dark', direction = 'h
 export async function settle(page: Page) {
   await page.evaluate(() => document.fonts.ready);
   await page.waitForLoadState('networkidle');
+}
+
+/** Starts a session like a returning admin: the mock refresh cookie lets the app restore it. */
+export async function signIn(context: BrowserContext) {
+  await context.addCookies([{ name: 'admin_rt', value: 'mock-refresh', url: 'http://localhost:3201' }]);
+}
+
+/** Picks the mock backend scenario (ok, empty, error, slow) for the next page loads. */
+export async function scenario(context: BrowserContext, name: 'ok' | 'empty' | 'error' | 'slow') {
+  await context.addCookies([{ name: 'niche-mock-scenario', value: name, url: 'http://localhost:3201' }]);
 }
