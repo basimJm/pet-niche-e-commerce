@@ -38,6 +38,7 @@ const summary = (productId: string): S['CustomerRatingSummary'] => {
 };
 
 export const catalogRoutes = (): MockRoute[] => [
+  route('GET', '/customer/sitemap/products', (c) => paged(emptyScenario(c) ? [] : products.map((p) => ({ slug: p.slug, updatedAt: '2026-12-01T10:00:00.000Z' })), c.query, {}, 5000)),
   route('GET', '/customer/banners', (c) => ok(emptyScenario(c) ? [] : banners)),
   route('GET', '/customer/categories', (c) => ok(emptyScenario(c) ? [] : categories)),
   route('GET', '/customer/categories/:idOrSlug', ({ params }) => {

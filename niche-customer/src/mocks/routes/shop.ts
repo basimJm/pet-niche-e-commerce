@@ -31,6 +31,11 @@ export function cartView(state: MockState): S['CustomerCart'] {
   return { items, itemCount: valid.reduce((sum, l) => sum + l.quantity, 0), subtotal, minOrderValue: MIN_ORDER_VALUE, meetsMinimumOrder: meets, checkoutReady: items.length > 0 && valid.length === items.length && meets };
 }
 
+const withProduct = (review: S['CustomerOwnReview']): S['CustomerOwnReviewListItem'] => {
+  const product = products.find((p) => p.id === review.productId);
+  return { ...review, productName: product?.name ?? null, productSlug: product?.slug ?? null };
+};
+
 const quantityOf = (value: unknown): number | null => (Number.isInteger(value) && (value as number) >= 1 ? (value as number) : null);
 
 const summary = (o: S['CustomerOrder']): S['CustomerOrderSummary'] => ({ id: o.id, orderNumber: o.orderNumber, status: o.status, createdAt: o.createdAt, itemCount: o.itemCount, total: o.total, canCancel: o.canCancel });
@@ -186,7 +191,7 @@ export const shopRoutes = (): MockRoute[] => [
     return ok({ id: params.id, read: true });
   })),
 
-  route('GET', '/customer/reviews', authed((c) => paged([...getState().reviews].sort((a, b) => b.createdAt.localeCompare(a.createdAt)), c.query, {}, 10))),
+  route('GET', '/customer/reviews', authed((c) => paged([...getState().reviews].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map((r) => withProduct(r)), c.query, {}, 10))),
   route('GET', '/customer/products/:idOrSlug/reviews/me', authed(({ params }) => {
     const product = products.find((p) => p.slug === params.idOrSlug || p.id === params.idOrSlug);
     const mine = getState().reviews.find((r) => r.productId === product?.id);

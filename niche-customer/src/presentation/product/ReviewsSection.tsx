@@ -7,6 +7,7 @@ import { Pagination } from '../catalog/Pagination';
 import { date } from '../view-models';
 import { ReviewForm } from './ReviewForm';
 import { Stars } from './Stars';
+import { AppLink } from '@/presentation/links';
 
 const SORT_LABEL = { '-createdAt': 'product.sortNewest', '-rating': 'product.sortHighest', rating: 'product.sortLowest' } as const;
 
@@ -28,9 +29,9 @@ export function ReviewsSection({ locale, path, productId, filters, data }: { loc
           <ul className="reviews__bars">
             {([5, 4, 3, 2, 1] as const).map((n) => (
               <li key={n}>
-                <a href={reviewHref(path, filters, { rating: filters.rating === n ? null : n })} aria-current={filters.rating === n ? 'true' : undefined}>
+                <AppLink href={reviewHref(path, filters, { rating: filters.rating === n ? null : n })} aria-current={filters.rating === n ? 'true' : undefined}>
                   {t('product.stars', { n })}
-                </a>
+                </AppLink>
                 <span className="reviews__bar" aria-hidden="true">
                   <span style={{ width: `${(summary.distribution[n] / summary.count) * 100}%` }} />
                 </span>
@@ -44,14 +45,14 @@ export function ReviewsSection({ locale, path, productId, filters, data }: { loc
       {summary.count > 0 || filters.rating ? (
         <nav className="chips" aria-label={t('catalog.sort')}>
           {REVIEW_SORTS.map((sort) => (
-            <a key={sort} className="chip" href={reviewHref(path, filters, { sort })} aria-current={filters.sort === sort ? 'true' : undefined}>
+            <AppLink key={sort} className="chip" href={reviewHref(path, filters, { sort })} aria-current={filters.sort === sort ? 'true' : undefined}>
               {t(SORT_LABEL[sort])}
-            </a>
+            </AppLink>
           ))}
           {filters.rating ? (
-            <a className="chip" href={reviewHref(path, filters, { rating: null })}>
+            <AppLink className="chip" href={reviewHref(path, filters, { rating: null })}>
               {t('product.allRatings')}
-            </a>
+            </AppLink>
           ) : null}
         </nav>
       ) : null}

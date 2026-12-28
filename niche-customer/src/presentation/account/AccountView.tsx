@@ -7,6 +7,7 @@ import { translate } from '@/i18n';
 import { errorMessage } from '../../application/errors';
 import { FormError, TextField } from '../forms/fields';
 import { useAuth, useLocale, useServices, useToast } from '../providers/AppProviders';
+import { AppLink } from '@/presentation/links';
 
 export function AccountView() {
   const locale = useLocale();
@@ -67,7 +68,7 @@ export function AccountView() {
       <ul className="tiles tiles--links" aria-label={t('account.quick')}>
         {links.map((link) => (
           <li key={link.href}>
-            <a className="tile" href={`/${locale}/${link.href}`}>{link.label}</a>
+            <AppLink className="tile" href={`/${locale}/${link.href}`}>{link.label}</AppLink>
           </li>
         ))}
       </ul>

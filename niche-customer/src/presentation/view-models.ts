@@ -4,6 +4,7 @@ import type { ProductCardProps } from '@niche/ui';
 import { imageUrl } from '../domain/media';
 import type { ProductCard } from '../domain/types';
 import { config } from '../infrastructure/config';
+import { AppLink } from './links';
 
 export const money = (fils: number, locale: Locale) =>
   formatMoney(fils, locale, { currency: config.currency, fractionDigits: config.currencyFractionDigits });
@@ -23,5 +24,6 @@ export function toCardProps(card: ProductCard, locale: Locale): ProductCardProps
     originalPrice: card.onSale ? money(card.price, locale) : null,
     badge: card.onSale ? `-${Math.round((1 - card.salePrice / card.price) * 100)}%` : null,
     outOfStockLabel: card.inStock ? null : translate(locale, 'product.outOfStock'),
+    LinkComponent: AppLink,
   };
 }

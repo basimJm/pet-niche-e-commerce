@@ -2,7 +2,6 @@ import { unwrap, unwrapPage } from '@niche/api-client';
 import { ApiError, type Locale } from '@niche/core';
 import type { CatalogGateway } from '../application/ports';
 import { serverClient } from './http';
-import { withMeta } from './envelope';
 import { settings } from './settings';
 
 export { CATALOG_REVALIDATE_SECONDS, CATALOG_TAG } from './http';
@@ -43,6 +42,9 @@ export function createCatalogGateway(locale: Locale): CatalogGateway {
     async products(query) {
       return unwrapPage((await serverClient(locale, 'fresh')).GET('/api/v1/customer/products', { params: { query } }));
     },
+    async sitemapProducts(page, limit) {
+      return unwrapPage((await serverClient(locale, 'catalog')).GET('/api/v1/customer/sitemap/products', { params: { query: { page, limit } } }));
+    },
     async product(idOrSlug) {
       return nullOn404(unwrap((await serverClient(locale, 'fresh')).GET('/api/v1/customer/products/{idOrSlug}', { params: { path: { idOrSlug } } })));
     },
@@ -50,7 +52,7 @@ export function createCatalogGateway(locale: Locale): CatalogGateway {
       return unwrap((await serverClient(locale, 'fresh')).GET('/api/v1/customer/products/{idOrSlug}/related', { params: { path: { idOrSlug } } }));
     },
     async reviews(idOrSlug, query) {
-      const { data, meta } = await withMeta((await serverClient(locale, 'fresh')).GET('/api/v1/customer/products/{idOrSlug}/reviews', { params: { path: { idOrSlug }, query } }));
+      const { items: data, meta } = await unwrapPage((await serverClient(locale, 'fresh')).GET('/api/v1/customer/products/{idOrSlug}/reviews', { params: { path: { idOrSlug }, query } }));
       return { items: data, meta: { page: meta.page, limit: meta.limit, total: meta.total, totalPages: meta.totalPages }, summary: meta.summary };
     },
   };

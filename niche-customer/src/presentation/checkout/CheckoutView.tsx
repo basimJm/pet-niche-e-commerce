@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, ButtonLink, StateMessage } from '@niche/ui';
+import { Button, StateMessage } from '@niche/ui';
 import { translate } from '@/i18n';
 import { checkoutTotal, createIdempotencyKeys, type BuyNowParams } from '../../application/checkout';
 import { errorMessage, isApiError } from '../../application/errors';
@@ -13,6 +13,7 @@ import { useLoad } from '../hooks/useLoad';
 import { Async, ListSkeleton } from '../states/Async';
 import { useCart, useLocale, useServices } from '../providers/AppProviders';
 import { money } from '../view-models';
+import { ButtonLink } from '@/presentation/links';
 
 interface Data {
   addresses: Address[];

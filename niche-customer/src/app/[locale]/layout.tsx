@@ -9,7 +9,6 @@ import { config } from '../../infrastructure/config';
 import { createContentGateway } from '../../infrastructure/content-gateway';
 import { Footer } from '../../presentation/layout/Footer';
 import { Header } from '../../presentation/layout/Header';
-import { LinkInterceptor } from '../../presentation/layout/LinkInterceptor';
 import { MobileNav } from '../../presentation/layout/MobileNav';
 import { StatusBanners } from '../../presentation/layout/StatusBanners';
 import { AppProviders } from '../../presentation/providers/AppProviders';
@@ -53,7 +52,6 @@ export default async function LocaleLayout({ children, params }: { children: Rea
       <body>
         <SkipLink href="#main">{translate(locale, 'common.skipToContent')}</SkipLink>
         <AppProviders locale={locale}>
-          <LinkInterceptor />
           <StatusBanners locale={locale} />
           <Header locale={locale} brand={brand} />
           <Container as="main">

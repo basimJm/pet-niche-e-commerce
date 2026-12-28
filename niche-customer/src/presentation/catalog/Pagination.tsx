@@ -1,5 +1,6 @@
 import type { Locale } from '@niche/core';
 import { translate } from '@/i18n';
+import { AppLink } from '@/presentation/links';
 
 /** Page numbers to show: first, last and a window around the current page; `null` is a gap. */
 export function pageWindow(current: number, total: number, radius = 1): (number | null)[] {
@@ -13,9 +14,9 @@ export function Pagination({ locale, current, total, href }: { locale: Locale; c
   return (
     <nav className="pagination" aria-label={translate(locale, 'catalog.pagination')}>
       {current > 1 ? (
-        <a className="pagination__step" rel="prev" href={href(current - 1)}>
+        <AppLink className="pagination__step" rel="prev" href={href(current - 1)}>
           {translate(locale, 'catalog.previous')}
-        </a>
+        </AppLink>
       ) : null}
       <ol>
         {pageWindow(current, total).map((page, index) =>
@@ -25,17 +26,17 @@ export function Pagination({ locale, current, total, href }: { locale: Locale; c
             </li>
           ) : (
             <li key={page}>
-              <a href={href(page)} aria-current={page === current ? 'page' : undefined} aria-label={translate(locale, 'catalog.page', { page, total })}>
+              <AppLink href={href(page)} aria-current={page === current ? 'page' : undefined} aria-label={translate(locale, 'catalog.page', { page, total })}>
                 {page}
-              </a>
+              </AppLink>
             </li>
           ),
         )}
       </ol>
       {current < total ? (
-        <a className="pagination__step" rel="next" href={href(current + 1)}>
+        <AppLink className="pagination__step" rel="next" href={href(current + 1)}>
           {translate(locale, 'catalog.next')}
-        </a>
+        </AppLink>
       ) : null}
     </nav>
   );

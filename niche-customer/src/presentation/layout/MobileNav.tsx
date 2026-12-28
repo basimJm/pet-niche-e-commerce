@@ -6,6 +6,7 @@ import { translate } from '@/i18n';
 import { CartIcon, GridIcon, HomeIcon, SearchIcon, UserIcon } from '../icons';
 import { useAuth, useCart } from '../providers/AppProviders';
 import { Badge } from './HeaderActions';
+import { AppLink } from '@/presentation/links';
 
 /** Thumb-reach navigation for phones and small tablets; hidden from the laptop breakpoint up by CSS. */
 export function MobileNav({ locale }: { locale: Locale }) {
@@ -26,13 +27,13 @@ export function MobileNav({ locale }: { locale: Locale }) {
       {items.map((item) => {
         const current = item.exact ? pathname === item.href : pathname.startsWith(item.href);
         return (
-          <a key={item.href} href={item.href} aria-current={current ? 'page' : undefined}>
+          <AppLink key={item.href} href={item.href} aria-current={current ? 'page' : undefined}>
             <span className="mobile-nav__icon">
               {item.icon}
               <Badge count={item.badge ?? 0} />
             </span>
             <span>{item.label}</span>
-          </a>
+          </AppLink>
         );
       })}
     </nav>

@@ -68,7 +68,7 @@ export const ar: Shape<typeof en> = {
   notifications: {
     title: 'الإشعارات', empty: 'لا توجد إشعارات', emptyText: 'ستظهر هنا تحديثات الطلبات والعروض.', markAll: 'تعليم الكل كمقروء', unread: '{count} غير مقروء', markRead: 'تعليم كمقروء', allRead: 'لا جديد',
   },
-  reviews: { title: 'تقييماتي', empty: 'لا توجد تقييمات بعد', emptyText: 'قيّم المنتجات التي اشتريتها لمساعدة غيرك من محبي الحيوانات.', edit: 'تعديل', forProduct: 'تقييم {name}' },
+  reviews: { title: 'تقييماتي', empty: 'لا توجد تقييمات بعد', emptyText: 'قيّم المنتجات التي اشتريتها لمساعدة غيرك من محبي الحيوانات.', edit: 'تعديل', forProduct: 'تقييم {name}', unavailable: 'هذا المنتج لم يعد متاحاً' },
   pages: { title: 'معلومات', notFound: 'الصفحة غير موجودة', footer: 'معلومات', unsafeLink: 'تمت إزالة الرابط' },
   footer: { rights: 'جميع الحقوق محفوظة', shop: 'المتجر', help: 'مساعدة', tagline: 'كل ما تحتاجه لحيواناتك الأليفة.' },
   states: {

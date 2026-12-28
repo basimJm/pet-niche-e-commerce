@@ -64,22 +64,29 @@ Each: question, choice, why, how to change.
 - Guests adding to cart or wishlist are sent to login with `next`, nothing is stored locally. Reversible: local guest cart would need a merge endpoint.
 - Filters are server-rendered links plus a GET form; price typed in JOD is converted to fils; filtered and search variants are `noindex`.
 - Category and product pages live outside `(listing)` so unknown ones return a real 404 and have no loading.tsx.
-- `LinkInterceptor` routes internal anchors through the Next router so the in-memory token survives (`data-reload` opts out).
+- Internal links use `next/link` through `AppLink` (`presentation/links.tsx`, passed as `LinkComponent` to the shared ui) so the in-memory token survives client navigation. `LocaleSwitch` and `ServerError` stay plain anchors on purpose (`data-reload`, full reload).
 - Deployment detection: BUILD_ID inlined, `/api/version` polled and on visibilitychange; a banner offers reload, auto-reload only on route change when no `form[data-dirty="true"]` exists.
 - Idempotency-Key per distinct checkout payload, reset after a definitive answer. The checkout notes field is dropped (ConfirmOrderDto has none).
 - Reviews list state lives in `rsort/rrating/rpage` query params.
-- "My reviews" edit links to the product page `#reviews` (own-review API has no product name or slug).
+- "My reviews" shows the product name linked to `/products/{slug}#reviews`; if the product is gone (null name/slug) it shows `reviews.unavailable` and no Edit link.
 - Markdown subset: no raw HTML, no images, only safe-scheme links.
-- Sitemap lists at most `settings.sitemapProducts` (50) products (listing page cap).
+- Sitemap pages through `/customer/sitemap/products` (`settings.sitemapPageSize` 5000, `application/sitemap.ts`); on a failure it keeps the pages already read (partial list beats no sitemap). Change the page size in `infrastructure/settings.ts`.
+- Product page: the product and category are awaited first (unknown slug = real 404, no loading.tsx); related products and reviews stream behind `Suspense` with `SectionSkeleton`.
+- Catalog cache: tag `catalog`, 60 s; `POST /api/revalidate` with header `x-revalidate-secret` (env `REVALIDATE_SECRET`, server-only) expires the tag. Empty secret = endpoint answers 503 (closed). Backend/admin should call it after banner or category edits. Price and stock stay `no-store`.
+- Security headers and CSP live in `security-headers.ts` (origins from env). Scripts allow `'unsafe-inline'` because a nonce would make every page dynamic; change by adding a proxy nonce if SSG/caching is given up. HSTS only in production builds.
+- Perf budgets (`perf/budgets.mjs`): perf >= 90, LCP < 2.5 s, CLS < 0.1, TBT < 200 ms as the lab proxy for INP (Lighthouse cannot measure INP without input).
+- Integration tests (`integration/`) and the dev smoke (`e2e-dev/`) run only against a real backend (`BACKEND_URL`, `.env.dev`); they are skipped otherwise so CI stays green.
 - Browser mock scenario is selected with `?mock=ok|empty|error` (stored in sessionStorage); the mock accepts a product id or a slug.
 - Address limit: UI shows a hint; the API limit is authoritative.
 
 ## Shared requests
-- `packages/ui`: ProductCard and ButtonLink should accept a link component or slot; ProductCard needs a corner-action slot (wishlist heart).
-- `packages/api-client`: `unwrap`/`unwrapPage` should expose endpoint-specific `meta` (local `withMeta` workaround).
-- Backend: own-review items should include product name and slug.
-- Backend: bulk product-slugs endpoint for the sitemap (listing capped at 50 per page).
+None open. Resolved and adopted: ui `LinkComponent`/`cornerAction`, typed `unwrapPage` meta, review `productName`/`productSlug`, sitemap endpoint. No API mismatch found by the integration suite.
 - Tooling: `@testing-library/user-event` is not a devDependency; a local `fireEvent` wrapper (`src/testing/user.ts`) is used.
 
+## Task 2 (C-21, C-22)
+- C-21 done: `pnpm test:integration` (12 tests, `BACKEND_URL=http://localhost:3110`, seeded customer instance; customers +962799000001..05, OTP 123456) covers catalog, product, search, OTP login, refresh/session, cart, address, order with Idempotency-Key, cancel, wishlist, reviews. `pnpm test:dev-smoke` (needs `.env.dev`, `pnpm build:dev`, port 3101; do not run together with `pnpm e2e`) covers home > product > cart > checkout > cancel.
+- C-22 done: streaming product page with real 404 (verified with curl on the production build, also under `MOCK_SCENARIO=slow`); `pnpm test:perf` (Lighthouse mobile on port 3105 after `pnpm build:mock`): all four pages perf 100, LCP about 0.77 s, CLS 0, TBT 0. Gallery thumbnails are no longer lazy (they became the LCP element at 3.6 s). Axe runs on every screen in `e2e/screens.spec.ts` and `states.spec.ts`; `e2e/security.spec.ts` checks headers, no cost/supplier fields, no tokens in storage.
+- Totals: 231 unit tests at 100% coverage; 266 Playwright tests.
+
 ## Unfinished or untested
-- C-21 and C-22 intentionally not started. Nothing runs against a real backend yet.
+- Perf was measured only on the mock build (no network backend latency).

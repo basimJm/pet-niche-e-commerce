@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import type { Locale } from '@niche/core';
-import { Button, ButtonLink, StateMessage } from '@niche/ui';
+import { Button, StateMessage } from '@niche/ui';
 import { translate } from '@/i18n';
 import { errorMessage } from '../../application/errors';
 import { imageUrl } from '../../domain/media';
@@ -13,6 +13,7 @@ import { TrashIcon } from '../icons';
 import { Async, ListSkeleton } from '../states/Async';
 import { useCart, useLocale, useToast } from '../providers/AppProviders';
 import { money, productPath } from '../view-models';
+import { AppLink, ButtonLink } from '@/presentation/links';
 
 export function issueText(locale: Locale, line: CartLine): string | null {
   if (line.issue === 'unavailable') return translate(locale, 'cart.issueUnavailable');
@@ -78,7 +79,7 @@ export function CartView() {
                     <li key={line.variantId} className="cart-line" data-issue={issue ? 'true' : undefined}>
                       {src ? <img src={src} alt="" loading="lazy" /> : <span className="cart-line__img" />}
                       <div className="cart-line__info">
-                        <a href={productPath(locale, line.product.slug)}>{name}</a>
+                        <AppLink href={productPath(locale, line.product.slug)}>{name}</AppLink>
                         {label ? <p className="ui-muted">{label}</p> : null}
                         <p className="ui-price">
                           <span>{money(line.salePrice, locale)}</span>

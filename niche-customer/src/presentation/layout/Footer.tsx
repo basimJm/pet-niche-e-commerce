@@ -2,6 +2,7 @@ import { localized, type BrandConfig, type Locale } from '@niche/core';
 import { translate } from '@/i18n';
 import { Container } from '@niche/ui';
 import type { PageLink } from '../../domain/types';
+import { AppLink } from '@/presentation/links';
 
 export function Footer({ locale, brand, pages }: { locale: Locale; brand: BrandConfig; pages: PageLink[] }) {
   return (
@@ -17,7 +18,7 @@ export function Footer({ locale, brand, pages }: { locale: Locale; brand: BrandC
             <ul>
               {pages.map((page) => (
                 <li key={page.slug}>
-                  <a href={`/${locale}/pages/${encodeURIComponent(page.slug)}`}>{page.title[locale]}</a>
+                  <AppLink href={`/${locale}/pages/${encodeURIComponent(page.slug)}`}>{page.title[locale]}</AppLink>
                 </li>
               ))}
             </ul>
@@ -25,8 +26,8 @@ export function Footer({ locale, brand, pages }: { locale: Locale; brand: BrandC
           <nav aria-label={translate(locale, 'footer.shop')}>
             <p className="footer__heading">{translate(locale, 'footer.shop')}</p>
             <ul>
-              <li><a href={`/${locale}/products`}>{translate(locale, 'catalog.title')}</a></li>
-              <li><a href={`/${locale}/search`}>{translate(locale, 'search.title')}</a></li>
+              <li><AppLink href={`/${locale}/products`}>{translate(locale, 'catalog.title')}</AppLink></li>
+              <li><AppLink href={`/${locale}/search`}>{translate(locale, 'search.title')}</AppLink></li>
             </ul>
           </nav>
         </div>

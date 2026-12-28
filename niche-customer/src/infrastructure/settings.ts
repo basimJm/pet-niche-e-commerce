@@ -4,7 +4,7 @@ export const settings = {
   reviewsPageSize: 5,
   listPageSize: 10,
   newArrivalsLimit: 8,
-  sitemapProducts: 50,
+  sitemapPageSize: 5000,
   searchPageSize: 12,
   /** The wishlist is loaded once for heart states; the API caps `limit` at 100. */
   wishlistIdsLimit: 100,

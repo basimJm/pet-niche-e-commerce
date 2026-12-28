@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ButtonLink, StateMessage } from '@niche/ui';
+import { StateMessage } from '@niche/ui';
 import { translate } from '@/i18n';
 import { Pager } from '../Pager';
 import { useLoad } from '../hooks/useLoad';
@@ -9,6 +9,7 @@ import { Stars } from '../product/Stars';
 import { Async, ListSkeleton } from '../states/Async';
 import { useLocale, useServices } from '../providers/AppProviders';
 import { date } from '../view-models';
+import { AppLink, ButtonLink } from '@/presentation/links';
 
 export function MyReviewsView({ pageSize }: { pageSize: number }) {
   const locale = useLocale();
@@ -29,10 +30,13 @@ export function MyReviewsView({ pageSize }: { pageSize: number }) {
               <ul className="review-list">
                 {data.items.map((review) => (
                   <li key={review.id} className="review">
+                    <h2 className="review__product">
+                      {review.productSlug && review.productName ? <AppLink href={`/${locale}/products/${encodeURIComponent(review.productSlug)}#reviews`}>{review.productName[locale]}</AppLink> : t('reviews.unavailable')}
+                    </h2>
                     <Stars locale={locale} average={review.rating} />
                     <p>{review.comment}</p>
                     <time className="ui-muted" dateTime={review.createdAt}>{date(review.createdAt, locale)}</time>
-                    <ButtonLink href={`/${locale}/products/${encodeURIComponent(review.productId)}#reviews`}>{t('reviews.edit')}</ButtonLink>
+                    {review.productSlug ? <ButtonLink href={`/${locale}/products/${encodeURIComponent(review.productSlug)}#reviews`}>{t('reviews.edit')}</ButtonLink> : null}
                   </li>
                 ))}
               </ul>

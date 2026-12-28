@@ -1,10 +1,11 @@
 import type { Locale } from '@niche/core';
-import { ButtonLink, StateMessage } from '@niche/ui';
+import { StateMessage } from '@niche/ui';
 import { translate } from '@/i18n';
 import { filterHref, hasActiveFilters, SORTS, type CatalogFilters, type Sort } from '../../domain/catalog-query';
 import type { Category, PageMeta, ProductCard } from '../../domain/types';
 import { ProductGrid } from '../sections';
 import { Pagination } from './Pagination';
+import { AppLink, ButtonLink } from '@/presentation/links';
 
 const SORT_LABEL: Record<Sort, 'catalog.sortNewest' | 'catalog.sortPriceAsc' | 'catalog.sortPriceDesc'> = {
   '-createdAt': 'catalog.sortNewest',
@@ -32,13 +33,13 @@ export function CatalogView({ locale, path, filters, items, meta, categories = [
     <>
       {categories.length > 0 ? (
         <nav className="chips" aria-label={t('catalog.categories')}>
-          <a className="chip" href={`/${locale}/products`} aria-current={activeCategorySlug ? undefined : 'page'}>
+          <AppLink className="chip" href={`/${locale}/products`} aria-current={activeCategorySlug ? undefined : 'page'}>
             {t('catalog.all')}
-          </a>
+          </AppLink>
           {categories.map((category) => (
-            <a key={category.id} className="chip" href={`/${locale}/categories/${encodeURIComponent(category.slug)}`} aria-current={category.slug === activeCategorySlug ? 'page' : undefined}>
+            <AppLink key={category.id} className="chip" href={`/${locale}/categories/${encodeURIComponent(category.slug)}`} aria-current={category.slug === activeCategorySlug ? 'page' : undefined}>
               {category.name[locale]}
-            </a>
+            </AppLink>
           ))}
         </nav>
       ) : null}
@@ -49,9 +50,9 @@ export function CatalogView({ locale, path, filters, items, meta, categories = [
         </p>
         <nav className="chips" aria-label={t('catalog.sort')}>
           {SORTS.map((sort) => (
-            <a key={sort} className="chip" href={filterHref(path, filters, { sort })} aria-current={filters.sort === sort ? 'true' : undefined}>
+            <AppLink key={sort} className="chip" href={filterHref(path, filters, { sort })} aria-current={filters.sort === sort ? 'true' : undefined}>
               {t(SORT_LABEL[sort])}
-            </a>
+            </AppLink>
           ))}
         </nav>
         <details className="filters" open={hasActiveFilters(filters)}>
@@ -79,9 +80,9 @@ export function CatalogView({ locale, path, filters, items, meta, categories = [
               {t('catalog.apply')}
             </button>
             {hasActiveFilters(filters) ? (
-              <a className="ui-button" href={filterHref(path, { ...filters, availability: null, minPrice: '', maxPrice: '' })}>
+              <AppLink className="ui-button" href={filterHref(path, { ...filters, availability: null, minPrice: '', maxPrice: '' })}>
                 {t('catalog.clear')}
-              </a>
+              </AppLink>
             ) : null}
           </form>
         </details>

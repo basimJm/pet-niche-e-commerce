@@ -65,7 +65,7 @@ export const en = {
   notifications: {
     title: 'Notifications', empty: 'No notifications', emptyText: 'Order updates and offers will appear here.', markAll: 'Mark all as read', unread: '{count} unread', markRead: 'Mark as read', allRead: 'All caught up',
   },
-  reviews: { title: 'My reviews', empty: 'No reviews yet', emptyText: 'Review the products you bought to help other pet parents.', edit: 'Edit', forProduct: 'Review for {name}', },
+  reviews: { title: 'My reviews', empty: 'No reviews yet', emptyText: 'Review the products you bought to help other pet parents.', edit: 'Edit', forProduct: 'Review for {name}', unavailable: 'This product is no longer available', },
   pages: { title: 'Information', notFound: 'Page not found', footer: 'Information', unsafeLink: 'Link removed' },
   footer: { rights: 'All rights reserved', shop: 'Shop', help: 'Help', tagline: 'Everything for the pets you love.' },
   states: {

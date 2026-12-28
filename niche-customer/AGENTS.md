@@ -17,6 +17,9 @@ Environments: `.env.mock.example` (used directly), `.env.dev.example`, `.env.pro
 | `pnpm build:node` + `pnpm start:node` | standalone Node server build |
 | `pnpm cf:build` / `cf:preview` | OpenNext Cloudflare build and local preview (config in `deploy/cloudflare/`) |
 | `pnpm typecheck`, `pnpm test` | types; unit and component tests with 100% coverage |
+| `pnpm test:integration` | real-backend API tests in `integration/` (needs `BACKEND_URL`, else skipped) |
+| `pnpm test:dev-smoke` | Playwright smoke in `e2e-dev/` against the dev backend (`.env.dev`, `build:dev`, port 3101) |
+| `pnpm test:perf` | Lighthouse budgets on the mock production build (`build:mock` first, port 3105) |
 | `pnpm e2e` / `e2e:update` | Playwright (ports 3100 ok, 3101 empty, 3102 error); run `build:mock` first and stop old `next-server` processes |
 
 ## Conventions

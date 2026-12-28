@@ -21,7 +21,7 @@ export function Gallery({ locale, name, images }: { locale: Locale; name: string
           {images.map((media, i) => (
             <li key={media.id}>
               <button type="button" aria-pressed={i === index} aria-label={translate(locale, 'product.image', { n: i + 1, total: images.length })} onClick={() => setIndex(i)}>
-                <img src={imageUrl(media, 'thumb') as string} alt="" loading="lazy" />
+                <img src={imageUrl(media, 'thumb') as string} alt="" decoding="async" />
               </button>
             </li>
           ))}

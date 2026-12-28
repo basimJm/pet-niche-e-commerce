@@ -65,6 +65,8 @@ describe('catalog and content', () => {
     expect((await call('GET', '/products/none/related')).status).toBe(404);
     expect((await call('GET', '/pages')).body.data.length).toBeGreaterThan(0);
     expect((await call('GET', '/pages', { scenario: 'empty' })).body.data).toEqual([]);
+    expect((await call('GET', '/sitemap/products', { scenario: 'empty' })).body.data).toEqual([]);
+    expect((await call('GET', '/sitemap/products')).body.data[0]).toEqual({ slug: expect.any(String), updatedAt: expect.any(String) });
     expect((await call('GET', '/pages/terms')).body.data.content.en).toContain('<script>');
     expect((await call('GET', '/pages/none')).status).toBe(404);
     expect((await call('GET', '/locations/cities')).body.data.length).toBeGreaterThan(0);
