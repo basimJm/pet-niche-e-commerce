@@ -1813,6 +1813,8 @@ export interface components {
         AdminReview: {
             id: components["schemas"]["Id"];
             productId: components["schemas"]["Id"];
+            productName: components["schemas"]["LocalizedText"] | null;
+            productSlug: string | null;
             customerId: components["schemas"]["Id"];
             authorName: string;
             rating: number;
@@ -2177,6 +2179,8 @@ export interface components {
             id: components["schemas"]["Id"];
             orderNumber: string;
             customerId: components["schemas"]["Id"];
+            customerName: string | null;
+            customerPhone: string | null;
             /** @enum {string} */
             status: "NEW" | "CONFIRMED" | "SUPPLIER_ASSIGNED" | "SUPPLIER_ACCEPTED" | "PREPARING" | "READY_FOR_PICKUP" | "DELIVERY_ASSIGNED" | "SHIPPED" | "ON_DELIVERY" | "DELIVERED" | "REJECTED" | "CANCELLED" | "DELIVERY_FAILED" | "RETURNED" | "REFUNDED";
             customerStatus: string;
@@ -2281,6 +2285,8 @@ export interface components {
             id: components["schemas"]["Id"];
             orderNumber: string;
             customerId: components["schemas"]["Id"];
+            customerName: string | null;
+            customerPhone: string | null;
             /** @enum {string} */
             status: "NEW" | "CONFIRMED" | "SUPPLIER_ASSIGNED" | "SUPPLIER_ACCEPTED" | "PREPARING" | "READY_FOR_PICKUP" | "DELIVERY_ASSIGNED" | "SHIPPED" | "ON_DELIVERY" | "DELIVERED" | "REJECTED" | "CANCELLED" | "DELIVERY_FAILED" | "RETURNED" | "REFUNDED";
             customerStatus: string;
@@ -2518,6 +2524,10 @@ export interface components {
             description: components["schemas"]["LocalizedText"];
             image: components["schemas"]["MediaView"] | null;
         };
+        CustomerSitemapProduct: {
+            slug: string;
+            updatedAt: components["schemas"]["IsoDateTime"];
+        };
         CustomerProductCard: {
             id: components["schemas"]["Id"];
             slug: string;
@@ -2687,6 +2697,17 @@ export interface components {
             hidden: boolean;
             createdAt: components["schemas"]["IsoDateTime"];
             editedAt: components["schemas"]["IsoDateTime"] | null;
+        };
+        CustomerOwnReviewListItem: {
+            id: components["schemas"]["Id"];
+            productId: components["schemas"]["Id"];
+            rating: number;
+            comment: string;
+            hidden: boolean;
+            createdAt: components["schemas"]["IsoDateTime"];
+            editedAt: components["schemas"]["IsoDateTime"] | null;
+            productName: components["schemas"]["LocalizedText"] | null;
+            productSlug: string | null;
         };
         CustomerRatingSummary: {
             average: number;
