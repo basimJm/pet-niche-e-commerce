@@ -15,6 +15,12 @@ export const SETTING_DEFINITIONS = {
     env: 'SEARCH_POPULAR_WINDOW_DAYS',
     description: 'Rolling window, in days, used to rank popular searches.',
   },
+  'catalog.bestSellersWindowDays': {
+    min: 1,
+    max: 365,
+    env: 'BEST_SELLERS_WINDOW_DAYS',
+    description: 'Rolling window, in days, of delivered sales used to rank best sellers.',
+  },
   'cart.maxItemQuantity': {
     min: 1,
     max: 1000,

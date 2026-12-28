@@ -20,7 +20,7 @@ Values the admin can change at runtime; the environment variable only provides t
 
 | Method | Path | Notes |
 | --- | --- | --- |
-| GET | `/admin/settings` | `data`: `[{ "key", "value", "default", "min", "max", "description", "updatedAt" }]` for `search.popularWindowDays` (1-365), `cart.maxItemQuantity` (1-1000) and `order.minOrderValue` (fils, 0-1000000000). |
+| GET | `/admin/settings` | `data`: `[{ "key", "value", "default", "min", "max", "description", "updatedAt" }]` for `search.popularWindowDays` (1-365), `catalog.bestSellersWindowDays` (1-365, best-sellers window), `cart.maxItemQuantity` (1-1000) and `order.minOrderValue` (fils, 0-1000000000). |
 | PATCH | `/admin/settings/:key` | Body `{ "value": 30 }`. Returns the updated setting. |
 
 Errors: `401 UNAUTHENTICATED`, `404 RESOURCE_NOT_FOUND` (unknown key), `422 VALIDATION_FAILED` (not an integer or out of range).

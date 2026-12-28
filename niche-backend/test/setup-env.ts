@@ -1,6 +1,9 @@
+import { CONTRACT_COVERAGE_FILE } from './contract-coverage-file.js';
+
 // Runs before any module is imported: points the app at the test database.
 Object.assign(process.env, {
   NODE_ENV: 'test',
+  CONTRACT_COVERAGE_FILE,
   BRAND_NAME_AR: 'متجر',
   BRAND_NAME_EN: 'Store',
   MONGODB_URI: 'mongodb://127.0.0.1:27018/niche_test?replicaSet=rs0',

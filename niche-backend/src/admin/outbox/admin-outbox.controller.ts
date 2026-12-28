@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
 import { ArrayMaxSize, IsArray, IsMongoId, IsOptional } from 'class-validator';
@@ -6,6 +7,9 @@ import { Outbox } from '../../shared/application/outbox.js';
 import { PaginationService } from '../../shared/application/pagination.service.js';
 import { ok, paginated } from '../../shared/presentation/http/api-result.js';
 import { PaginationQueryDto } from '../../shared/presentation/http/pagination-query.dto.js';
+import { ApiData } from '../../shared/swagger/api-data.js';
+import { PageMeta } from '../../shared/swagger/common-schemas.js';
+import { AdminOutboxFailedEvent, AdminOutboxRetryResult } from './admin-outbox.schemas.js';
 
 class RetryDto {
   @ApiPropertyOptional({ type: [String], description: 'Event ids to retry; omit to retry every failed event.' })
@@ -23,6 +27,7 @@ export class AdminOutboxController {
   ) {}
 
   @Get('failed')
+  @ApiData(z.array(AdminOutboxFailedEvent), { meta: PageMeta })
   @ApiOperation({ summary: 'Events whose background processing failed after every retry, newest first.' })
   async failed(@Query() query: PaginationQueryDto) {
     const page = this.pagination.resolve(query);
@@ -31,6 +36,7 @@ export class AdminOutboxController {
   }
 
   @Post('retry')
+  @ApiData(AdminOutboxRetryResult, { status: 201 })
   @ApiOperation({ summary: 'Put failed events back in the queue. Safe to repeat: only failed events move and every job is idempotent.' })
   async retry(@Body() dto: RetryDto) {
     return ok({ retried: await this.outbox.retryFailed(dto.ids, new Date()) });

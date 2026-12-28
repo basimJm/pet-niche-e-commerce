@@ -7,6 +7,10 @@ import { PageService } from '../../pages/application/page.service.js';
 import { PaginationService } from '../../shared/application/pagination.service.js';
 import { ok, paginated } from '../../shared/presentation/http/api-result.js';
 import { PaginationQueryDto } from '../../shared/presentation/http/pagination-query.dto.js';
+import { ApiData } from '../../shared/swagger/api-data.js';
+import { z } from 'zod';
+import { PageMeta } from '../../shared/swagger/common-schemas.js';
+import { CustomerBanner, CustomerPage, CustomerPageLink } from './customer-content.schemas.js';
 
 class PageSlugParam {
   @IsString() @Matches(/^[a-z-]{1,40}$/) slug!: string;
@@ -23,6 +27,7 @@ export class CustomerContentController {
   ) {}
 
   @Get('banners')
+  @ApiData(z.array(CustomerBanner), { meta: PageMeta })
   @ApiOperation({ summary: 'Active home banners in display order.' })
   async listBanners(@Query() q: PaginationQueryDto) {
     const page = this.pagination.resolve(q);
@@ -35,12 +40,14 @@ export class CustomerContentController {
   }
 
   @Get('pages')
+  @ApiData(z.array(CustomerPageLink))
   @ApiOperation({ summary: 'Published static pages (title only).' })
   async listPages() {
     return ok((await this.pages.listPublished()).map((p) => ({ slug: p.slug, title: p.title })));
   }
 
   @Get('pages/:slug')
+  @ApiData(CustomerPage)
   @ApiOperation({ summary: 'A published page: contact, about, faq, shipping-policy, return-policy, privacy or terms.' })
   async page(@Param() { slug }: PageSlugParam) {
     const page = await this.pages.getPublished(slug);

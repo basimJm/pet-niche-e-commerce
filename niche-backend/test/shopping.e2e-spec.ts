@@ -132,6 +132,7 @@ describe('cart and wishlist (e2e)', () => {
       const limit = await as(alice, http().post(`${C}/cart/items`)).send({ productId: p.id, variantId: v, quantity: 3 }).expect(422);
       expect(limit.body.error.code).toBe('CART_QUANTITY_LIMIT');
       await admin(http().patch(`${A}/settings/cart.maxItemQuantity`)).send({ value: 10 }).expect(200);
+      expect((await admin(http().get(`${A}/settings`)).expect(200)).body.data.find((s: { key: string }) => s.key === 'cart.maxItemQuantity').value).toBe(10);
     });
 
     it('refuses unpublished or sold-out products and flags lines that became unavailable', async () => {
@@ -217,6 +218,55 @@ describe('cart and wishlist (e2e)', () => {
       await as(alice, http().post(`${C}/wishlist`)).send({ productId: p.id }).expect(404);
       await as(alice, http().post(`${C}/wishlist`)).send({ productId: 'nope' }).expect(422);
       await http().get(`${C}/wishlist`).expect(401);
+    });
+  });
+
+  describe('home lists', () => {
+    const order = (customerId: string, productId: string, quantity: number, deliveredAt: Date | null) =>
+      db.collection('orders').insertOne({ orderNumber: new Types.ObjectId().toString(), customerId, deliveredAt, items: [{ productId, quantity }] });
+    const names = (res: request.Response) => res.body.data.map((p: { name: { en: string } }) => p.name.en);
+
+    it('ranks best sellers by delivered units inside the admin-set window', async () => {
+      await db.collection('orders').deleteMany({});
+      const a = await product({ name: { ar: 'أ', en: 'Seller A' } });
+      const b = await product({ name: { ar: 'ب', en: 'Seller B' } });
+      const old = await product({ name: { ar: 'ج', en: 'Seller Old' } });
+      const undelivered = await product({ name: { ar: 'د', en: 'Seller Undelivered' } });
+      const now = Date.now();
+      await order('c1', a.id, 2, new Date(now - 86_400_000));
+      await order('c2', b.id, 5, new Date(now - 2 * 86_400_000));
+      await order('c3', old.id, 50, new Date(now - 40 * 86_400_000));
+      await order('c4', undelivered.id, 50, null);
+
+      const res = await http().get(`${C}/products/best-sellers`).expect(200);
+      expect(names(res)).toEqual(['Seller B', 'Seller A']);
+      expect(JSON.stringify(res.body)).not.toContain('supplierCost');
+
+      await admin(http().patch(`${A}/settings/catalog.bestSellersWindowDays`)).send({ value: 60 }).expect(200);
+      expect(names(await http().get(`${C}/products/best-sellers`).expect(200))).toEqual(['Seller Old', 'Seller B', 'Seller A']);
+      await admin(http().patch(`${A}/settings/catalog.bestSellersWindowDays`)).send({ value: 30 }).expect(200);
+
+      await admin(http().patch(`${A}/products/${b.id}/status`)).send({ status: 'archived' }).expect(200);
+      expect(names(await http().get(`${C}/products/best-sellers`).expect(200))).toEqual(['Seller A']);
+    });
+
+    it('gives guests flagged products and signed-in customers category-based extras', async () => {
+      const toys = (await admin(http().post(`${A}/categories`)).send({ name: { ar: 'ألعاب', en: 'Toys' }, description: { ar: 'و', en: 'w' } }).expect(201)).body.data.id;
+      expect((await http().get(`${C}/categories/${toys}`).expect(200)).body.data).toMatchObject({ id: toys });
+      const flagged = await product({ name: { ar: 'م', en: 'Flagged' }, isRecommended: true });
+      const saved = await product({ name: { ar: 'ح', en: 'Saved Toy' }, categoryId: toys });
+      await product({ name: { ar: 'ن', en: 'Other Toy' }, categoryId: toys });
+      await product({ name: { ar: 'ك', en: 'Unrelated' } });
+      const guest = await http().get(`${C}/products/recommended`).expect(200);
+      expect(names(guest)).toEqual(['Flagged']);
+      expect(names(await as(bob, http().get(`${C}/products/recommended`)).expect(200))).toEqual(['Flagged']);
+
+      await as(bob, http().post(`${C}/wishlist`)).send({ productId: saved.id }).expect(200);
+      const signed = await as(bob, http().get(`${C}/products/recommended`)).expect(200);
+      expect(names(signed)).toEqual(['Flagged', 'Other Toy', 'Saved Toy']);
+      expect(signed.body.data[0].id).toBe(flagged.id);
+      expect(JSON.stringify(signed.body)).not.toContain('supplierCost');
+      expect(names(await http().get(`${C}/products/recommended`).set('Authorization', 'Bearer bad').expect(200))).toEqual(['Flagged']);
     });
   });
 });

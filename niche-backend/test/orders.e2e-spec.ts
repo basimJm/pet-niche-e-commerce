@@ -254,6 +254,60 @@ describe('orders (e2e)', () => {
     const customer = await as(alice, http().get(`${C}/orders/${order.id}`)).expect(200);
     expect(customer.body.data.items[0].salePrice).toBe(10000);
   });
+  it('admin lists orders, edits shipment, notes and refunds, and settles finance for delivered and failed shipments', async () => {
+    const companyId = (await db.collection('delivery_companies').insertOne({ name: 'Swift', isActive: true })).insertedId.toString();
+    const deliver = async (final: 'DELIVERED' | 'DELIVERY_FAILED') => {
+      const { order } = await placeOrder(1);
+      const T = `${A}/orders/${order.id}`;
+      await admin(http().post(`${T}/transition`)).send({ to: 'CONFIRMED' }).expect(201);
+      await admin(http().post(`${T}/transition`)).send({ to: 'SUPPLIER_ASSIGNED' }).expect(201);
+      const supplier = (await admin(http().get(T)).expect(200)).body.data.suppliers[0].supplierId;
+      for (const status of ['ACCEPTED', 'PREPARING', 'READY']) await admin(http().patch(`${T}/suppliers/${supplier}`)).send({ status }).expect(200);
+      await admin(http().post(`${T}/transition`)).send({ to: 'DELIVERY_ASSIGNED', companyId, cost: 300 }).expect(201);
+      await admin(http().post(`${T}/transition`)).send({ to: 'SHIPPED' }).expect(201);
+      await admin(http().post(`${T}/transition`)).send({ to: 'ON_DELIVERY', personName: 'A', personPhone: '1' }).expect(201);
+      await admin(http().post(`${T}/transition`)).send({ to: final, reason: 'x' }).expect(201);
+      return { id: order.id as string, supplier: supplier as string };
+    };
+    const ok = await deliver('DELIVERED');
+    const T = `${A}/orders/${ok.id}`;
+    const listed = await admin(http().get(`${A}/orders?status=DELIVERED&limit=5`)).expect(200);
+    expect(listed.body.data.length).toBeGreaterThan(0);
+    await admin(http().patch(`${T}/shipment`)).send({ cost: 350, trackingNumber: 'TRK1' }).expect(200);
+    await admin(http().patch(`${T}/notes`)).send({ notes: 'internal' }).expect(200);
+    const refunded = await admin(http().post(`${T}/refunds`)).send({ amount: 1000, supplierRefund: 500, note: 'damaged' }).expect(201);
+    expect(refunded.body.data.refundedAmount).toBe(1000);
+
+    const payUrl = `${A}/finance/supplier-payments/${ok.id}/${ok.supplier}`;
+    const payables = await admin(http().get(`${A}/finance/supplier-payments?supplierId=${ok.supplier}`)).expect(200);
+    expect(payables.body.meta.pending.count).toBeGreaterThan(0);
+    await admin(http().post(payUrl)).send({ reference: 'CLIQ-1', note: 'paid' }).expect(201);
+    await admin(http().delete(payUrl)).expect(200);
+    await admin(http().post(payUrl)).send({}).expect(201);
+    await admin(http().get(`${A}/finance/supplier-payments?status=SETTLED`)).expect(200);
+
+    const attemptId = (await admin(http().get(T)).expect(200)).body.data.deliveryAttempts[0].id;
+    const settleUrl = `${A}/finance/delivery-settlements/${ok.id}/${attemptId}`;
+    await admin(http().post(settleUrl)).send({ note: 'cash' }).expect(201);
+    await admin(http().delete(settleUrl)).expect(200);
+    await admin(http().post(settleUrl)).send({}).expect(201);
+    await admin(http().delete(settleUrl)).expect(200);
+
+    await deliver('DELIVERY_FAILED');
+    const shipments = await admin(http().get(`${A}/finance/delivery-settlements?companyId=${companyId}`)).expect(200);
+    expect(shipments.body.data.map((r: { direction: string }) => r.direction).sort((a: string, b: string) => a.localeCompare(b))).toEqual(['PAY', 'RECEIVE']);
+    const net = await admin(http().post(`${A}/finance/delivery-companies/${companyId}/net-settlement`)).send({ note: 'monthly' }).expect(201);
+    expect(net.body.data).toMatchObject({ shipments: 1, failedAttempts: 1 });
+    await admin(http().get(`${A}/finance/delivery-settlements?direction=PAY&status=SETTLED`)).expect(200);
+
+    const report = await admin(http().get(`${A}/finance/report?bucket=week`)).expect(200);
+    expect(report.body.data.deliveredOrders).toBeGreaterThan(0);
+    await admin(http().get(`${A}/finance/report`)).expect(200);
+    await admin(http().get(`${A}/dashboard/cards`)).expect(200);
+    const charts = await admin(http().get(`${A}/dashboard/charts?top=3`)).expect(200);
+    expect(charts.body.data.ordersByStatus.length).toBeGreaterThan(0);
+  });
+
   it('two different customers confirm the last item at once: exactly one wins and stock never goes below zero', async () => {
     const p = await product({ variants: [{ quantity: 1 }] });
     const buyNow = { productId: p.id, variantId: p.variants[0]!.id, quantity: 1 };

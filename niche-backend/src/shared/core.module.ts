@@ -6,6 +6,7 @@ import { RedisRateLimiter } from './infrastructure/redis/redis-rate-limiter.js';
 import { AllExceptionsFilter } from './presentation/http/all-exceptions.filter.js';
 import { AppValidationPipe } from './presentation/http/app-validation.pipe.js';
 import { RateLimitGuard } from './presentation/http/rate-limit.guard.js';
+import { ResponseContractInterceptor } from './presentation/http/response-contract.interceptor.js';
 import { ResponseEnvelopeInterceptor } from './presentation/http/response-envelope.interceptor.js';
 
 /** Cross-cutting HTTP behavior applied to every route. */
@@ -16,6 +17,8 @@ import { ResponseEnvelopeInterceptor } from './presentation/http/response-envelo
     { provide: RATE_LIMITER, useClass: RedisRateLimiter },
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
     { provide: APP_PIPE, useClass: AppValidationPipe },
+    // Registered first so it sees the final envelope body, after the envelope interceptor has wrapped it.
+    { provide: APP_INTERCEPTOR, useClass: ResponseContractInterceptor },
     { provide: APP_INTERCEPTOR, useClass: ResponseEnvelopeInterceptor },
     { provide: APP_GUARD, useClass: RateLimitGuard },
   ],

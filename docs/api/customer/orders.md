@@ -20,7 +20,7 @@ Response `201`:
   "id": "666a...", "orderNumber": "ORD-000123", "status": "RECEIVED", "createdAt": "2025-01-01T10:00:00.000Z",
   "itemCount": 2, "total": 20200, "canCancel": true,
   "items": [{ "id": "...", "productId": "...", "variantId": "...", "name": { "ar": "...", "en": "..." }, "variant": {}, "image": null, "quantity": 2, "unitPrice": 10000, "salePrice": 10000, "lineTotal": 20000 }],
-  "address": { "recipientName": "...", "phone": "+962...", "cityName": { "ar": "", "en": "" }, "areaName": { "ar": "", "en": "" }, "street": "..." },
+  "address": { "recipientName": "...", "phone": "+962...", "cityName": { "ar": "", "en": "" }, "areaName": { "ar": "", "en": "" }, "street": "...", "building": null, "apartment": null, "deliveryNotes": null },
   "subtotal": 20000, "discountAmount": 0, "deliveryFee": 200, "refundedAmount": 0,
   "trackingNumber": null, "deliveryPerson": null,
   "timeline": [{ "status": "RECEIVED", "at": "2025-01-01T10:00:00.000Z" }]

@@ -44,6 +44,8 @@ Success (HTTP 2xx):
 - `data` is the payload (`null` when there is nothing to return).
 - `meta` is `{}` unless the endpoint paginates (see "5. Lists" below).
 - `message` is usually empty; when present it is already translated.
+- Response schemas: every success response of every operation has a typed schema in the OpenAPI documents (`components.schemas`, envelope included). Objects are strict: a field not in the schema never appears. Generate frontend types from `niche-backend/docs/openapi/*.json`; do not hand-write response types. The backend test suite checks every real response against its schema (`npm run test:contract`).
+- Errors: every operation lists the shared `ErrorResponse` schema as its `default` response (`success: false`, `error.code`, `error.message`, `error.details[]`, `requestId`). The test suite checks every real error body against it.
 
 Error (HTTP 4xx/5xx):
 

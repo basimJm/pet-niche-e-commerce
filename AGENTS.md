@@ -23,6 +23,7 @@ Branches: `main` (protected), `server` (this backend), `admin`, `customer`. The 
 ## Git rules
 - Never commit, push, open a PR or merge unless the owner asks in that message.
 - Never push to `main`. Work on `server`, `admin` or `customer`.
+- Branch per project: backend (`niche-backend/`) on `server`, admin app (`niche-admin/`) on `admin`, customer app (`niche-customer/`) on `customer`. Shared packages go in their own branch and PR.
 - Never create or add a URL (remote, link, repository) the owner has not given.
 
 ## Routing table

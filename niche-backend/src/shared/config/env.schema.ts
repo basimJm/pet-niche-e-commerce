@@ -60,6 +60,10 @@ const shape = {
   DEFAULT_PHONE_COUNTRY: z.string().length(2).toUpperCase().default('JO'),
   MAX_ADDRESSES_PER_CUSTOMER: positiveInt.default(10),
   RELATED_PRODUCTS_LIMIT: positiveInt.default(8),
+  // Home-page lists. The sales window itself is the admin setting `catalog.bestSellersWindowDays` (this is its default).
+  BEST_SELLERS_WINDOW_DAYS: positiveInt.default(30),
+  BEST_SELLERS_MAX_ITEMS: positiveInt.default(40),
+  RECOMMENDED_MAX_ITEMS: positiveInt.default(40),
   MAX_PRODUCT_IMAGES: positiveInt.default(12),
   MAX_PRODUCT_VARIANTS: positiveInt.default(100),
 

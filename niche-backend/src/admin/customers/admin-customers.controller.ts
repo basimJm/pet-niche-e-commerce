@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiProperty, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
 import { ArrayMaxSize, IsArray, IsEnum, IsMongoId, IsOptional, IsString, MaxLength } from 'class-validator';
@@ -10,6 +11,9 @@ import { parseSort } from '../../shared/application/pagination.js';
 import { ok, paginated } from '../../shared/presentation/http/api-result.js';
 import { PaginationQueryDto } from '../../shared/presentation/http/pagination-query.dto.js';
 import { addressView } from '../../customer/views.js';
+import { ApiData } from '../../shared/swagger/api-data.js';
+import { PageMeta } from '../../shared/swagger/common-schemas.js';
+import { AdminCustomer, AdminCustomerDetail } from './admin-customers.schemas.js';
 
 const SORT_FIELDS = { createdAt: 'createdAt', firstName: 'firstName', lastName: 'lastName', lastLoginAt: 'lastLoginAt' };
 
@@ -61,6 +65,7 @@ export class AdminCustomersController {
   ) {}
 
   @Get()
+  @ApiData(z.array(AdminCustomer), { meta: PageMeta })
   @ApiOperation({ summary: 'List customers with search, filters and sorting.' })
   async list(@Query() query: CustomerListQuery) {
     const page = this.pagination.resolve(query);
@@ -74,6 +79,7 @@ export class AdminCustomersController {
   }
 
   @Get(':id')
+  @ApiData(AdminCustomerDetail)
   @ApiOperation({ summary: 'Customer detail with saved addresses.' })
   async get(@Param() { id }: IdParam) {
     const customer = await this.customers.get(id);
@@ -82,24 +88,28 @@ export class AdminCustomersController {
   }
 
   @Post(':id/block')
+  @ApiData(AdminCustomer, { status: 201 })
   @ApiOperation({ summary: 'Block the customer and end all their sessions immediately.' })
   async block(@Param() { id }: IdParam, @Body() dto: BlockDto) {
     return ok(adminCustomerView(await this.customers.setBlocked(id, true, dto.reason)));
   }
 
   @Post(':id/unblock')
+  @ApiData(AdminCustomer, { status: 201 })
   @ApiOperation({ summary: 'Unblock the customer.' })
   async unblock(@Param() { id }: IdParam) {
     return ok(adminCustomerView(await this.customers.setBlocked(id, false)));
   }
 
   @Patch(':id/notes')
+  @ApiData(AdminCustomer)
   @ApiOperation({ summary: 'Set internal notes (never shown to the customer).' })
   async notes(@Param() { id }: IdParam, @Body() dto: NotesDto) {
     return ok(adminCustomerView(await this.customers.setNotes(id, dto.notes)));
   }
 
   @Patch(':id/tags')
+  @ApiData(AdminCustomer)
   @ApiOperation({ summary: 'Replace internal tags (never shown to the customer).' })
   async tags(@Param() { id }: IdParam, @Body() dto: TagsDto) {
     return ok(adminCustomerView(await this.customers.setTags(id, dto.tags)));

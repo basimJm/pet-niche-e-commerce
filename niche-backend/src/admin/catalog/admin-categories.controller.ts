@@ -6,7 +6,11 @@ import { MediaService } from '../../media/application/media.service.js';
 import { parseSort } from '../../shared/application/pagination.js';
 import { PaginationService } from '../../shared/application/pagination.service.js';
 import { ok, paginated } from '../../shared/presentation/http/api-result.js';
+import { z } from 'zod';
+import { ApiData } from '../../shared/swagger/api-data.js';
+import { PageMeta } from '../../shared/swagger/common-schemas.js';
 import { adminCategoryView } from './admin-views.js';
+import { AdminCategory, AdminDeleted } from './admin-views.schemas.js';
 import { CategoryBodyDto, CategoryListQuery, CategoryPatchDto, IdParam } from './catalog.dto.js';
 
 const SORT_FIELDS = { sortOrder: 'sortOrder', createdAt: 'createdAt', name: 'name.en' };
@@ -27,6 +31,7 @@ export class AdminCategoriesController {
   }
 
   @Get()
+  @ApiData(z.array(AdminCategory), { meta: PageMeta })
   @ApiOperation({ summary: 'List categories with search, filter and sorting.' })
   async list(@Query() q: CategoryListQuery) {
     const page = this.pagination.resolve(q);
@@ -37,6 +42,7 @@ export class AdminCategoriesController {
   }
 
   @Post()
+  @ApiData(AdminCategory, { status: 201 })
   @ApiOperation({ summary: 'Create a category. The slug is generated from the English name when omitted.' })
   async create(@Body() dto: CategoryBodyDto) {
     return ok(
@@ -54,18 +60,21 @@ export class AdminCategoriesController {
   }
 
   @Get(':id')
+  @ApiData(AdminCategory)
   @ApiOperation({ summary: 'Get a category.' })
   async get(@Param() { id }: IdParam) {
     return ok(await this.view(await this.categories.get(id)));
   }
 
   @Patch(':id')
+  @ApiData(AdminCategory)
   @ApiOperation({ summary: 'Update a category.' })
   async update(@Param() { id }: IdParam, @Body() dto: CategoryPatchDto) {
     return ok(await this.view(await this.categories.update(id, dto)));
   }
 
   @Delete(':id')
+  @ApiData(AdminDeleted)
   @ApiOperation({ summary: 'Delete a category that has no products.' })
   async remove(@Param() { id }: IdParam) {
     await this.categories.delete(id);

@@ -149,6 +149,14 @@ describe('auth and customers (e2e)', () => {
       await http().post('/api/v1/customer/auth/refresh').set('Origin', ORIGIN).set('Cookie', first).expect(200);
     });
 
+    it('logout ends one session', async () => {
+      const res = await register('0791000010');
+      const cookie = refreshCookie(res, 'customer_rt')!.split(';')[0]!;
+      const out = await http().post('/api/v1/customer/auth/logout').set('Cookie', cookie).expect(200);
+      expect(out.body.data).toEqual({ loggedOut: true });
+      await http().post('/api/v1/customer/auth/refresh').set('Cookie', cookie).expect(401);
+    });
+
     it('logout-all ends every session', async () => {
       const refreshed = await http().post('/api/v1/customer/auth/refresh').set('Cookie', first).expect(200);
       const cookie = refreshCookie(refreshed, 'customer_rt')!.split(';')[0]!;
@@ -187,6 +195,17 @@ describe('auth and customers (e2e)', () => {
       await http().get('/api/v1/admin/customers').set('Authorization', `Bearer ${customer.body.data.accessToken}`).expect(401);
       await http().get('/api/v1/customer/me').set('Authorization', `Bearer ${adminToken}`).expect(401);
       await http().post('/api/v1/admin/auth/refresh').set('Cookie', adminCookie).expect(200);
+    });
+
+    it('returns the signed-in admin, one customer, and ends the session on logout', async () => {
+      const auth = { Authorization: `Bearer ${adminToken}` };
+      expect((await http().get('/api/v1/admin/auth/me').set(auth).expect(200)).body.data).toMatchObject({ email: 'boss@example.test', role: 'owner' });
+      const customer = await register('0791000009');
+      const detail = await http().get(`/api/v1/admin/customers/${customer.body.data.customer.id}`).set(auth).expect(200);
+      expect(Array.isArray(detail.body.data.addresses)).toBe(true);
+      const login = await http().post('/api/v1/admin/auth/login').send({ email: 'boss@example.test', password: 'a-long-password-1' }).expect(200);
+      const cookie = refreshCookie(login, 'admin_rt')!.split(';')[0]!;
+      await http().post('/api/v1/admin/auth/logout').set('Cookie', cookie).expect(200);
     });
 
     it('lists customers with filters, and exposes private fields to admins only', async () => {
@@ -282,6 +301,17 @@ describe('auth and customers (e2e)', () => {
       const after = await http().get('/api/v1/customer/addresses').set(auth).expect(200);
       expect(after.body.data).toHaveLength(1);
       expect(after.body.data[0].isDefault).toBe(true);
+    });
+
+    it('updates an address, makes it default, and updates the profile name', async () => {
+      const auth = { Authorization: `Bearer ${tokenB}` };
+      const added = await http().post('/api/v1/customer/addresses').set(auth).send({ cityId, areaId, street: 'Third' }).expect(201);
+      const patched = await http().patch(`/api/v1/customer/addresses/${added.body.data.id}`).set(auth).send({ street: 'Third St' }).expect(200);
+      expect(patched.body.data.street).toBe('Third St');
+      const made = await http().post(`/api/v1/customer/addresses/${added.body.data.id}/default`).set(auth).expect(200);
+      expect(made.body.data.isDefault).toBe(true);
+      const me = await http().patch('/api/v1/customer/me').set(auth).send({ firstName: 'Sami' }).expect(200);
+      expect(me.body.data.firstName).toBe('Sami');
     });
 
     it('enforces the address limit', async () => {

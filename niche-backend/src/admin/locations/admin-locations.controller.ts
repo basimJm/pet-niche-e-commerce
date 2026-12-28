@@ -11,6 +11,11 @@ import { ok, paginated } from '../../shared/presentation/http/api-result.js';
 import { PaginationQueryDto } from '../../shared/presentation/http/pagination-query.dto.js';
 import { QueryBoolean } from '../../shared/presentation/http/query-boolean.js';
 import { IdParam, LocalizedDto } from '../catalog/catalog.dto.js';
+import { z } from 'zod';
+import { ApiData } from '../../shared/swagger/api-data.js';
+import { PageMeta } from '../../shared/swagger/common-schemas.js';
+import { AdminDeleted } from '../catalog/admin-views.schemas.js';
+import { AdminArea, AdminCity } from './admin-locations.schemas.js';
 
 class CityBodyDto {
   @ApiProperty({ type: LocalizedDto }) @ValidateNested() @Type(() => LocalizedDto) name!: LocalizedDto;
@@ -48,7 +53,7 @@ const cityView = (city: City) => ({
   name: city.name,
   sortOrder: city.sortOrder,
   isActive: city.isActive,
-  createdAt: city.createdAt,
+  createdAt: city.createdAt.toISOString(),
 });
 const areaView = (area: Area) => ({
   id: area.id,
@@ -56,7 +61,7 @@ const areaView = (area: Area) => ({
   name: area.name,
   deliveryFee: area.deliveryFee,
   isActive: area.isActive,
-  createdAt: area.createdAt,
+  createdAt: area.createdAt.toISOString(),
 });
 
 const CITY_SORT = { sortOrder: 'sortOrder', createdAt: 'createdAt', name: 'name.en' };
@@ -73,6 +78,7 @@ export class AdminLocationsController {
   ) {}
 
   @Get('cities')
+  @ApiData(z.array(AdminCity), { meta: PageMeta })
   @ApiOperation({ summary: 'List cities.' })
   async cities(@Query() q: CityListQuery) {
     const page = this.pagination.resolve(q);
@@ -82,24 +88,28 @@ export class AdminLocationsController {
   }
 
   @Post('cities')
+  @ApiData(AdminCity, { status: 201 })
   @ApiOperation({ summary: 'Create a city.' })
   async createCity(@Body() dto: CityBodyDto) {
     return ok(cityView(await this.locations.createCity({ name: dto.name, sortOrder: dto.sortOrder ?? 0, isActive: dto.isActive ?? true })));
   }
 
   @Get('cities/:id')
+  @ApiData(AdminCity)
   @ApiOperation({ summary: 'Get a city.' })
   async city(@Param() { id }: IdParam) {
     return ok(cityView(await this.locations.getCity(id)));
   }
 
   @Patch('cities/:id')
+  @ApiData(AdminCity)
   @ApiOperation({ summary: 'Update a city.' })
   async updateCity(@Param() { id }: IdParam, @Body() dto: CityPatchDto) {
     return ok(cityView(await this.locations.updateCity(id, dto)));
   }
 
   @Delete('cities/:id')
+  @ApiData(AdminDeleted)
   @ApiOperation({ summary: 'Delete a city that has no areas.' })
   async deleteCity(@Param() { id }: IdParam) {
     await this.locations.deleteCity(id);
@@ -107,6 +117,7 @@ export class AdminLocationsController {
   }
 
   @Get('areas')
+  @ApiData(z.array(AdminArea), { meta: PageMeta })
   @ApiOperation({ summary: 'List areas with their delivery fees.' })
   async areas(@Query() q: AreaListQuery) {
     const page = this.pagination.resolve(q);
@@ -120,6 +131,7 @@ export class AdminLocationsController {
   }
 
   @Post('areas')
+  @ApiData(AdminArea, { status: 201 })
   @ApiOperation({ summary: 'Create an area with its fixed delivery fee.' })
   async createArea(@Body() dto: AreaBodyDto) {
     return ok(
@@ -135,18 +147,21 @@ export class AdminLocationsController {
   }
 
   @Get('areas/:id')
+  @ApiData(AdminArea)
   @ApiOperation({ summary: 'Get an area.' })
   async area(@Param() { id }: IdParam) {
     return ok(areaView(await this.locations.getArea(id)));
   }
 
   @Patch('areas/:id')
+  @ApiData(AdminArea)
   @ApiOperation({ summary: 'Update an area or its delivery fee. Existing orders keep their snapshot.' })
   async updateArea(@Param() { id }: IdParam, @Body() dto: AreaPatchDto) {
     return ok(areaView(await this.locations.updateArea(id, dto)));
   }
 
   @Delete('areas/:id')
+  @ApiData(AdminDeleted)
   @ApiOperation({ summary: 'Delete an area that no address uses.' })
   async deleteArea(@Param() { id }: IdParam) {
     await this.locations.deleteArea(id);

@@ -8,6 +8,8 @@ import type { Customer } from '../../customers/domain/customer.js';
 import { MediaService } from '../../media/application/media.service.js';
 import { ok } from '../../shared/presentation/http/api-result.js';
 import { customerProductCard } from '../catalog/customer-views.js';
+import { ApiData } from '../../shared/swagger/api-data.js';
+import { CustomerCart, CustomerCartCleared } from './customer-cart.schemas.js';
 
 class AddToCartDto {
   @ApiProperty() @IsMongoId() productId!: string;
@@ -61,30 +63,35 @@ export class CustomerCartController {
   ) {}
 
   @Get()
+  @ApiData(CustomerCart)
   @ApiOperation({ summary: 'My cart with current prices and availability (read from the database, never from search).' })
   async get(@CurrentCustomer() customer: Customer) {
     return ok(await cartView(await this.cart.get(customer.id), this.media));
   }
 
   @Post('items')
+  @ApiData(CustomerCart, { status: 201 })
   @ApiOperation({ summary: 'Add units of a variant. Adding one that is already there increases its quantity.' })
   async add(@CurrentCustomer() customer: Customer, @Body() dto: AddToCartDto) {
     return ok(await cartView(await this.cart.add(customer.id, dto.productId, dto.variantId, dto.quantity), this.media));
   }
 
   @Patch('items/:variantId')
+  @ApiData(CustomerCart)
   @ApiOperation({ summary: 'Set the quantity of a line.' })
   async update(@CurrentCustomer() customer: Customer, @Param() { variantId }: VariantParam, @Body() dto: UpdateCartItemDto) {
     return ok(await cartView(await this.cart.update(customer.id, variantId, dto.quantity), this.media));
   }
 
   @Delete('items/:variantId')
+  @ApiData(CustomerCart)
   @ApiOperation({ summary: 'Remove a line.' })
   async remove(@CurrentCustomer() customer: Customer, @Param() { variantId }: VariantParam) {
     return ok(await cartView(await this.cart.remove(customer.id, variantId), this.media));
   }
 
   @Delete()
+  @ApiData(CustomerCartCleared)
   @ApiOperation({ summary: 'Empty the cart.' })
   async clear(@CurrentCustomer() customer: Customer) {
     await this.cart.clear(customer.id);

@@ -15,6 +15,10 @@ import { AppError } from '../../shared/domain/app-error.js';
 import { ok, paginated } from '../../shared/presentation/http/api-result.js';
 import { PaginationQueryDto } from '../../shared/presentation/http/pagination-query.dto.js';
 import { RateLimit } from '../../shared/presentation/http/rate-limit.guard.js';
+import { ApiData } from '../../shared/swagger/api-data.js';
+import { z } from 'zod';
+import { PageMeta } from '../../shared/swagger/common-schemas.js';
+import { CustomerOrder, CustomerOrderSummary } from './customer-orders.schemas.js';
 
 class BuyNowDto {
   @ApiProperty() @IsMongoId() productId!: string;
@@ -55,6 +59,7 @@ export class CustomerOrdersController {
   @Post()
   @RateLimit('ORDER')
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique per order attempt; repeating it returns the same order.' })
+  @ApiData(CustomerOrder, { status: 201 })
   @ApiOperation({ summary: 'Confirm an order from the cart (or a buy-now item).' })
   async confirm(@CurrentCustomer() customer: Customer, @Body() dto: ConfirmOrderDto, @Headers('idempotency-key') key?: string) {
     const trimmed = key?.trim();
@@ -64,6 +69,7 @@ export class CustomerOrdersController {
   }
 
   @Get()
+  @ApiData(z.array(CustomerOrderSummary), { meta: PageMeta })
   @ApiOperation({ summary: 'My orders, newest first.' })
   async list(@CurrentCustomer() customer: Customer, @Query() query: OrderListQuery) {
     const page = this.pagination.resolve(query);
@@ -75,6 +81,7 @@ export class CustomerOrdersController {
   }
 
   @Get(':idOrNumber')
+  @ApiData(CustomerOrder)
   @ApiOperation({ summary: 'One of my orders, with its tracking timeline.' })
   async get(@CurrentCustomer() customer: Customer, @Param() { idOrNumber }: OrderParam) {
     const order = await this.orders.getForCustomer(customer.id, idOrNumber);
@@ -82,6 +89,7 @@ export class CustomerOrdersController {
   }
 
   @Post(':idOrNumber/cancel')
+  @ApiData(CustomerOrder, { status: 201 })
   @ApiOperation({ summary: 'Cancel my order. Refused once any supplier started preparing.' })
   async cancel(@CurrentCustomer() customer: Customer, @Param() { idOrNumber }: OrderParam) {
     const order = await this.orders.cancelByCustomer(customer.id, idOrNumber);

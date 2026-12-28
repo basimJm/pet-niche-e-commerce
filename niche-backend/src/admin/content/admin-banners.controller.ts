@@ -13,6 +13,10 @@ import { ok, paginated } from '../../shared/presentation/http/api-result.js';
 import { PaginationQueryDto } from '../../shared/presentation/http/pagination-query.dto.js';
 import { QueryBoolean } from '../../shared/presentation/http/query-boolean.js';
 import { IdParam, LocalizedDto } from '../catalog/catalog.dto.js';
+import { z } from 'zod';
+import { ApiData } from '../../shared/swagger/api-data.js';
+import { PageMeta } from '../../shared/swagger/common-schemas.js';
+import { AdminBanner, AdminBannerDeleted } from './admin-content.schemas.js';
 
 // Relative paths (but not protocol-relative //host or /\host) or https URLs; javascript:, data: and http: are rejected.
 const LINK = /^(\/(?![/\\])[^\s]{0,500}|https:\/\/[^\s]{1,500})$/;
@@ -54,8 +58,8 @@ const view = (banner: Banner, media: Map<string, MediaView>) => ({
   ctaLink: banner.ctaLink,
   sortOrder: banner.sortOrder,
   isActive: banner.isActive,
-  createdAt: banner.createdAt,
-  updatedAt: banner.updatedAt,
+  createdAt: banner.createdAt.toISOString(),
+  updatedAt: banner.updatedAt.toISOString(),
 });
 
 @ApiTags('Admin / Banners')
@@ -74,6 +78,7 @@ export class AdminBannersController {
   }
 
   @Get()
+  @ApiData(z.array(AdminBanner), { meta: PageMeta })
   @ApiOperation({ summary: 'List banners with filter and sorting (sortOrder, createdAt).' })
   async list(@Query() q: BannerListQuery) {
     const page = this.pagination.resolve(q);
@@ -84,6 +89,7 @@ export class AdminBannersController {
   }
 
   @Post()
+  @ApiData(AdminBanner, { status: 201 })
   @ApiOperation({ summary: 'Create a banner.' })
   async create(@Body() dto: BannerBodyDto) {
     return ok(
@@ -102,12 +108,14 @@ export class AdminBannersController {
   }
 
   @Get(':id')
+  @ApiData(AdminBanner)
   @ApiOperation({ summary: 'Get a banner.' })
   async get(@Param() { id }: IdParam) {
     return ok(await this.one(await this.banners.get(id)));
   }
 
   @Patch(':id')
+  @ApiData(AdminBanner)
   @ApiOperation({ summary: 'Update a banner. Send null for subtitle, ctaLabel and ctaLink together to remove the button.' })
   async update(@Param() { id }: IdParam, @Body() dto: BannerPatchDto) {
     const patch = Object.fromEntries(Object.entries(dto).filter(([, v]) => v !== undefined));
@@ -116,6 +124,7 @@ export class AdminBannersController {
 
   @Delete(':id')
   @HttpCode(200)
+  @ApiData(AdminBannerDeleted)
   @ApiOperation({ summary: 'Delete a banner and release its image.' })
   async remove(@Param() { id }: IdParam) {
     await this.banners.delete(id);

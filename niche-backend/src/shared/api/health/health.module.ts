@@ -13,6 +13,8 @@ import type { Redis } from 'ioredis';
 import type { Connection } from 'mongoose';
 import { SearchModule } from '../../../search/search.module.js';
 import { SearchSyncStatus } from '../../../search/application/search-sync-status.js';
+import { z } from 'zod';
+import { ApiData } from '../../swagger/api-data.js';
 import { REDIS } from '../../infrastructure/redis/redis.module.js';
 import { SkipRateLimit } from '../../presentation/http/rate-limit.guard.js';
 
@@ -47,6 +49,24 @@ export class DependencyIndicators {
   }
 }
 
+const indicators = z.record(z.string(), z.looseObject({ status: z.enum(['up', 'down']) }));
+const READY = z.strictObject({
+  status: z.enum(['ok', 'error', 'shutting_down']),
+  info: indicators.optional(),
+  error: indicators.optional(),
+  details: indicators,
+  searchSync: z.strictObject({
+    status: z.enum(['ok', 'degraded']),
+    engine: z.enum(['up', 'down']),
+    pendingEvents: z.number().int(),
+    inFlightEvents: z.number().int(),
+    failedEvents: z.number().int(),
+    oldestUnprocessedSeconds: z.number(),
+    lagWarnSeconds: z.number(),
+    lastReconcile: z.strictObject({ at: z.string(), missing: z.number().int(), outdated: z.number().int(), extra: z.number().int(), fixed: z.number().int() }).nullable(),
+  }),
+});
+
 @ApiTags('Health')
 @SkipRateLimit()
 @Controller('health')
@@ -58,12 +78,14 @@ export class HealthController {
   ) {}
 
   @Get()
+  @ApiData(z.strictObject({ status: z.literal('ok'), uptimeSeconds: z.number().int() }))
   @ApiOperation({ summary: 'Liveness: the process is up.' })
   live() {
     return { status: 'ok', uptimeSeconds: Math.round(process.uptime()) };
   }
 
   @Get('ready')
+  @ApiData(READY)
   @HealthCheck()
   @ApiOperation({
     summary:

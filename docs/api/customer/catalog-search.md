@@ -18,6 +18,8 @@ Product detail adds `description`, `status`, `discount` (`{ "type", "value", "en
 | GET | `/customer/categories/:idOrSlug` | One category. |
 | GET | `/customer/products` | Paginated cards. Filters: `categoryId`, `categorySlug`, `minPrice`, `maxPrice` (fils, applied to the sale price), `availability` (`in_stock` or `out_of_stock`). Sort: `createdAt`, `price` (sale price); default `-createdAt`. |
 | GET | `/customer/products/new-arrivals` | Newest first, same paging and filters. |
+| GET | `/customer/products/best-sellers` | Public. `data`: product cards (not paginated), most units first. Counts units in orders delivered during the last `catalog.bestSellersWindowDays` days (admin setting, default `BEST_SELLERS_WINDOW_DAYS`=30); products no longer published are skipped; at most `BEST_SELLERS_MAX_ITEMS`. |
+| GET | `/customer/products/recommended` | Optional bearer token. `data`: product cards (not paginated), at most `RECOMMENDED_MAX_ITEMS`. Guests (and an invalid token) get products the admin flagged `isRecommended`, newest first. A signed-in customer gets the flagged ones first, then newest products from the categories of their past orders and wishlist until the limit is reached. |
 | GET | `/customer/products/:idOrSlug` | Product detail. |
 | GET | `/customer/products/:idOrSlug/related` | Same category, excluding the product; limit from `RELATED_PRODUCTS_LIMIT`. |
 
