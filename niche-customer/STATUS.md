@@ -24,7 +24,7 @@ All routes live under `/ar` and `/en`. Public screens are server-rendered.
 | S14 | 404, 500, offline, maintenance states | no | `GET /health` |
 
 ## Backend gaps
-B-01 (open): OpenAPI lacks path parameters for about 10 operations, so `GET /customer/products/{idOrSlug}` has no typed `path`; the gateway casts it (see `src/infrastructure/catalog-gateway.ts`).
+B-01 (done, merged in PR #3): OpenAPI now declares every path parameter; the typed client was regenerated and the cast removed.
 G1 (best sellers), G2 (recommended) and G3 (typed response schemas for every operation) are done on branch `server`; the typed client is generated from the OpenAPI documents.
 
 ## Pending tasks

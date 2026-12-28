@@ -52,8 +52,9 @@ export function createCatalogGateway(locale: Locale): CatalogGateway {
     },
     async product(idOrSlug) {
       try {
-        return await unwrap((await clientFor(locale, 'fresh')).GET('/api/v1/customer/products/{idOrSlug}', // The backend OpenAPI does not declare this path parameter yet (backend gap B-01), so the type is widened here.
-          { params: { path: { idOrSlug } } as never }));
+        return await unwrap((await clientFor(locale, 'fresh')).GET('/api/v1/customer/products/{idOrSlug}', {
+          params: { path: { idOrSlug } },
+        }));
       } catch (error) {
         if (error instanceof ApiError && error.status === 404) return null;
         throw error;

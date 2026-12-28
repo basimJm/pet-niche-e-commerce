@@ -3,7 +3,7 @@
 Owned by the foundation phase and by separate PRs afterwards. The app agents never edit `packages/`; they report needed changes.
 
 ## Done
-On branch `foundation` (not merged yet): P-01 to P-07, P-09. `core`, `ui` and `api-client` have 100% coverage; the generated API types are the only excluded files. The preferences control (theme and direction) lives in `ui` and is shared by both apps. Backend gap B-01: the OpenAPI documents lack path parameters for about 10 operations (8 customer, 2 admin), so the client casts the path of `GET /customer/products/{idOrSlug}`; fix on a small `server` branch.
+On branch `foundation` (not merged yet): P-01 to P-07, P-09. `core`, `ui` and `api-client` have 100% coverage; the generated API types are the only excluded files. The preferences control (theme and direction) lives in `ui` and is shared by both apps. Backend gap B-01 is fixed (PR #3); the client was regenerated from the new OpenAPI.
 
 ## Pending tasks
 - [x] P-01 pnpm workspace, TypeScript strict base config, lint, format, scripts (`lint`, `typecheck`, `test`, `build`, `e2e`)

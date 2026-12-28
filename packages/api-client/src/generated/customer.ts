@@ -2878,7 +2878,9 @@ export interface operations {
             header?: {
                 "Accept-Language"?: "ar" | "en";
             };
-            path?: never;
+            path: {
+                idOrSlug: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -3091,7 +3093,9 @@ export interface operations {
             header?: {
                 "Accept-Language"?: "ar" | "en";
             };
-            path?: never;
+            path: {
+                idOrSlug: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -3128,7 +3132,9 @@ export interface operations {
             header?: {
                 "Accept-Language"?: "ar" | "en";
             };
-            path?: never;
+            path: {
+                idOrSlug: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -3172,7 +3178,9 @@ export interface operations {
             header?: {
                 "Accept-Language"?: "ar" | "en";
             };
-            path?: never;
+            path: {
+                idOrSlug: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -3215,7 +3223,9 @@ export interface operations {
             header?: {
                 "Accept-Language"?: "ar" | "en";
             };
-            path?: never;
+            path: {
+                idOrSlug: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -3252,7 +3262,9 @@ export interface operations {
             header?: {
                 "Accept-Language"?: "ar" | "en";
             };
-            path?: never;
+            path: {
+                idOrSlug: string;
+            };
             cookie?: never;
         };
         requestBody: {
@@ -3583,7 +3595,9 @@ export interface operations {
             header?: {
                 "Accept-Language"?: "ar" | "en";
             };
-            path?: never;
+            path: {
+                slug: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -3996,7 +4010,9 @@ export interface operations {
             header?: {
                 "Accept-Language"?: "ar" | "en";
             };
-            path?: never;
+            path: {
+                id: string;
+            };
             cookie?: never;
         };
         requestBody?: never;

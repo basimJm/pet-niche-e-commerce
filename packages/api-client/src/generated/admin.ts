@@ -5052,7 +5052,9 @@ export interface operations {
             header?: {
                 "Accept-Language"?: "ar" | "en";
             };
-            path?: never;
+            path: {
+                slug: "contact" | "about" | "faq" | "shipping-policy" | "return-policy" | "privacy" | "terms";
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -5089,7 +5091,9 @@ export interface operations {
             header?: {
                 "Accept-Language"?: "ar" | "en";
             };
-            path?: never;
+            path: {
+                slug: "contact" | "about" | "faq" | "shipping-policy" | "return-policy" | "privacy" | "terms";
+            };
             cookie?: never;
         };
         requestBody: {
