@@ -43,13 +43,14 @@ export function AccountView() {
   };
 
   const leave = async (all: boolean) => {
+    // Leave the private page first, otherwise the guard would bounce a signed-out visitor to the login page.
+    router.replace(`/${locale}`);
     try {
       await (all ? auth.signOutAll() : auth.signOut());
     } catch {
       // The local session is cleared either way.
     }
     toast(t('auth.signedOut'));
-    router.replace(`/${locale}`);
   };
 
   const links = [

@@ -87,14 +87,14 @@ describe('AppProviders', () => {
     renderApp(<Probe />, { signedIn: true, overrides: { auth: { logout: failWith('X', 500), logoutAll: failWith('X', 500) } } });
     await flush(100);
     await press('out');
-    expect(state()).toBe('guest idle 0 0 0');
+    expect(state()).toBe('left idle 0 0 0');
   });
 
   it('signs out of every device', async () => {
     renderApp(<Probe />, { signedIn: true });
     await flush(100);
     await press('out-all');
-    expect(state()).toBe('guest idle 0 0 0');
+    expect(state()).toBe('left idle 0 0 0');
   });
 
   it('drops the session when the server answers 401', async () => {

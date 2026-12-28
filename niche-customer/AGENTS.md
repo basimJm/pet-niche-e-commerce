@@ -7,6 +7,7 @@ Next.js 16 (App Router, TypeScript strict), React 19, pnpm workspace. Shared cod
 
 ## Structure and commands
 `src/domain` (types, pure rules), `src/application` (use cases and ports), `src/infrastructure` (config, brand, API gateways, mock loader), `src/presentation` (components, view models), `src/app` (routes only). UI never calls `fetch`; it goes through a gateway. Caching rules: [../docs/caching.md](../docs/caching.md). Routes under `/ar` and `/en`; listing pages sit in the `(listing)` group so the product page has no `loading.tsx` (a streamed loading boundary would turn an unknown product into a 200 instead of a 404).
+Mocks: `src/mocks` is a stateful engine (cart, orders, wishlist, auth in sessionStorage) on `@niche/api-client/mocks`. Unit tests use the harness in `src/testing/{navigation,render,user}` (`renderApp`, `failWith`, `user`, `flush`). E2E helpers in `e2e/support.ts` (`text`, `signIn`, `addToCart`, `expectAccessible`); empty-state private pages sign in with `?mock=empty`.
 Environments: `.env.mock.example` (used directly), `.env.dev.example`, `.env.prod.example` (copy to `.env.dev` / `.env.prod`). Mock data lives only in the mock build; `pnpm test:mock-exclusion` at the root fails otherwise.
 
 | Command | Does |

@@ -16,7 +16,8 @@ interface Toast {
 }
 
 export interface AuthValue {
-  status: 'loading' | 'guest' | 'authed';
+  /** `left` is a deliberate sign-out: the page is already navigating away, so it must not bounce to the login page. */
+  status: 'loading' | 'guest' | 'left' | 'authed';
   customer: Profile | null;
   signIn(customer: Profile): void;
   signOut(): Promise<void>;
@@ -94,13 +95,13 @@ export function AppProviders({ locale, services, children }: { locale: Locale; s
     setTimeout(() => setToasts((list) => list.filter((t) => t.id !== id)), settings.toastMs);
   }, []);
 
-  const reset = useCallback(() => {
+  const reset = useCallback((next: 'guest' | 'left' = 'guest') => {
     setCustomerState(null);
     setCart(null);
     setCartStatus('idle');
     setWishIds(new Set());
     setUnread(0);
-    setStatus('guest');
+    setStatus(next);
   }, []);
 
   const loadPrivate = useCallback(async () => {
@@ -145,14 +146,14 @@ export function AppProviders({ locale, services, children }: { locale: Locale; s
         try {
           await resolved.auth.logout();
         } finally {
-          reset();
+          reset('left');
         }
       },
       async signOutAll() {
         try {
           await resolved.auth.logoutAll();
         } finally {
-          reset();
+          reset('left');
         }
       },
       setCustomer: setCustomerState,
