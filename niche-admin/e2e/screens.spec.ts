@@ -10,6 +10,23 @@ const SCREENS = [
   { name: 'locations', path: '/locations' },
   { name: 'suppliers', path: '/suppliers' },
   { name: 'delivery-companies', path: '/delivery-companies' },
+  { name: 'orders', path: '/orders' },
+  { name: 'order-detail', path: '/orders/order-1' },
+  { name: 'products', path: '/products' },
+  { name: 'product-new', path: '/products/new' },
+  { name: 'product-edit', path: '/products/product-1' },
+  { name: 'media', path: '/media' },
+  { name: 'customers', path: '/customers' },
+  { name: 'customer-detail', path: '/customers/customer-1' },
+  { name: 'supplier-detail', path: '/suppliers/supplier-1' },
+  { name: 'company-detail', path: '/delivery-companies/company-1' },
+  { name: 'finance', path: '/finance' },
+  { name: 'reviews', path: '/reviews' },
+  { name: 'notifications', path: '/notifications' },
+  { name: 'pages', path: '/pages' },
+  { name: 'page-editor', path: '/pages/faq' },
+  { name: 'settings', path: '/settings' },
+  { name: 'system', path: '/system' },
 ] as const;
 
 for (const locale of LOCALES) {

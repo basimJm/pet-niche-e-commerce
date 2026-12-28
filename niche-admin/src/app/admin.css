@@ -21,9 +21,10 @@
 :is(.link-button, .icon-button, .table-wrap, .toolbar select, .toolbar input, .field input, .field select, .field textarea):focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 
 .badge { display: inline-block; padding: 0 var(--space-2); border-radius: var(--radius-sm); font-size: var(--font-size-sm); border: var(--border-width) solid var(--color-border); background: var(--color-surface-2); white-space: nowrap; }
-.badge[data-tone='good'] { border-color: var(--color-success); color: var(--color-success); }
-.badge[data-tone='bad'] { border-color: var(--color-danger); color: var(--color-danger); }
-.badge[data-tone='warn'], .badge[data-tone='info'] { border-color: var(--color-accent); color: var(--color-accent); }
+.badge::before { content: ''; display: inline-block; inline-size: 0.5em; block-size: 0.5em; margin-inline-end: var(--space-1); border-radius: 50%; background: var(--badge-tone, var(--color-muted)); }
+.badge[data-tone='good'] { --badge-tone: var(--color-success); border-color: var(--color-success); }
+.badge[data-tone='bad'] { --badge-tone: var(--color-danger); border-color: var(--color-danger); }
+.badge[data-tone='warn'], .badge[data-tone='info'] { --badge-tone: var(--color-accent); border-color: var(--color-accent); }
 
 .toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); margin-block-end: var(--space-4); }
 .toolbar label { display: grid; gap: var(--space-1); font-size: var(--font-size-sm); }
@@ -81,7 +82,7 @@
 .card { background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4); display: grid; gap: var(--space-1); }
 .card dt { color: var(--color-muted); font-size: var(--font-size-sm); }
 .card dd { margin: 0; font-size: var(--font-size-xl); font-weight: 700; font-variant-numeric: tabular-nums; }
-.card small { color: var(--color-muted); }
+.card small { display: block; color: var(--color-muted); font-size: var(--font-size-sm); font-weight: 400; }
 
 .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--space-4); }
 .chart { margin: 0; background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4); min-width: 0; }

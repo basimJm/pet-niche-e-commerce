@@ -109,8 +109,10 @@ export function SystemScreen() {
                 </div>
                 <div className="card">
                   <dt>{t('admin.system.indexed')}</dt>
-                  <dd>{data.indexedDocuments === null ? '–' : number(data.indexedDocuments)}</dd>
-                  <small>{t('admin.system.published', { count: number(data.publishedProducts) })}</small>
+                  <dd>
+                    {data.indexedDocuments === null ? '–' : number(data.indexedDocuments)}
+                    <small>{t('admin.system.published', { count: number(data.publishedProducts) })}</small>
+                  </dd>
                 </div>
                 <div className="card">
                   <dt>{t('admin.system.inSync')}</dt>
@@ -122,8 +124,8 @@ export function SystemScreen() {
                   <dt>{t('admin.system.syncStatus')}</dt>
                   <dd>
                     <Badge tone={data.sync.status === 'ok' ? 'good' : 'warn'}>{t(`admin.system.sync_${data.sync.status}`)}</Badge>
+                    <small>{t('admin.system.queue', { pending: number(data.sync.pendingEvents), failed: number(data.sync.failedEvents) })}</small>
                   </dd>
-                  <small>{t('admin.system.queue', { pending: number(data.sync.pendingEvents), failed: number(data.sync.failedEvents) })}</small>
                 </div>
               </dl>
               {data.sync.lastReconcile ? (

@@ -16,8 +16,10 @@ function Card({ label, value, note }: { label: string; value: string; note?: str
   return (
     <div className="card">
       <dt>{label}</dt>
-      <dd>{value}</dd>
-      {note ? <small>{note}</small> : null}
+      <dd>
+        {value}
+        {note ? <small>{note}</small> : null}
+      </dd>
     </div>
   );
 }

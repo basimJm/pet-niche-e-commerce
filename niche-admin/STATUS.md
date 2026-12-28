@@ -45,10 +45,38 @@ Shared package tasks are in [../packages/STATUS.md](../packages/STATUS.md).
 - [x] A-11 A17, A18 Settings and system tools
 - [x] A-12 Reusable data table, filters, forms, confirm dialogs, toasts, empty, error, skeleton states
 - [x] A-13 Mock data and handlers for every endpoint above, all states (mock environment only)
-- [ ] A-14 Unit and component tests (100% coverage threshold)
-- [ ] A-15 Playwright: every screen and critical flow, ar and en, mobile and desktop, both themes, snapshots
+- [x] A-14 Unit and component tests (100% coverage threshold)
+- [x] A-15 Playwright: every screen and critical flow, ar and en, mobile and desktop, both themes, snapshots
 - [ ] A-16 Integration tests against the real dev backend
 - [ ] A-17 Web Vitals and Lighthouse budgets enforced in tests; new-deployment detection
 
 ## Next
-Phase 2 on branch `admin`: A-13 mock data first, then every screen A-02 to A-11 on the shared table and form components (A-12), then tests (A-14, A-15), integration (A-16) and budgets (A-17).
+Phase 2 done (A-02..A-15). Remaining: A-16 integration against the real backend and A-17 performance budgets.
+
+## Decisions
+Format: question, choice, why, how to change.
+- Where do supplier payments and delivery settlements live? In Finance; detail pages link there. Avoids duplicate flows; move the DataLists if needed.
+- Money input? Decimal JOD parsed to integer fils; never floats stored. Change in the money field kind in kit/Form.
+- Optional empty fields? Omitted on create, null on update (localized too). Change in `toBody`.
+- Mock scenario selection? Cookie `niche-mock-scenario`; mock environment only.
+- Product form: discount is flattened, variant imageIds not editable, variant color needs a name, gallery/video managed as media ids via pick lists. Safest subset of the API; extend in ProductFormScreen.
+- Product status change/delete? Any status via confirm (server decides); only drafts can be deleted.
+- Order transitions? Follow `FLOW` in `order-flow.ts` (REFUNDED to RETURNED is an assumption); correct-status is always offered and the server decides. RETURNED has a restock checkbox defaulting to true. Cancel/reject send only a reason. Customer is shown as an id link.
+- Customers: block reason optional (max 500), notes max 2000, tags comma-separated, block/unblock through confirm.
+- Review hide: optional internal reason (max 500) with confirm.
+- Broadcasts: only title and body (no `data` map).
+- Page editor: empty languages sent as empty strings; the server validates publishing.
+- Settings: numeric only with min/max from the API.
+- Outbox retry sends `{ids}` or `{}` for all.
+- Zone-cost areas already taken are hidden in the add select; net settlement company chosen with a select.
+- Badge tone shown by dot and border, because coloured text failed AA contrast.
+- Snapshots are macOS-only; CI runs with `--ignore-snapshots`.
+
+## Shared requests
+- `@testing-library/user-event` as a shared dev dependency.
+- Typed `meta.pending` on finance lists (currently cast).
+- Customer names in order list/detail (orders only carry `customerId`).
+- Product names in the review list (only `productId`).
+- Customer tag filter is not in the API.
+- `PageHeader` back link in packages/ui is a plain anchor (full navigation).
+- hearth tokens: `--color-success`/`--color-accent` text fails AA on `surface-2` in light theme; worked around locally.

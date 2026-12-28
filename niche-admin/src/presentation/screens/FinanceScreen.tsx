@@ -123,20 +123,24 @@ export function FinanceScreen() {
               </div>
               <div className="card">
                 <dt>{t('admin.finance.supplierPaymentsMade')}</dt>
-                <dd>{money(data.supplierPaymentsMade)}</dd>
-                <small>
-                  {t('admin.finance.pendingLine', { amount: money(data.pendingSupplierPayments.amount), count: number(data.pendingSupplierPayments.count) })}
-                </small>
+                <dd>
+                  {money(data.supplierPaymentsMade)}
+                  <small>{t('admin.finance.pendingLine', { amount: money(data.pendingSupplierPayments.amount), count: number(data.pendingSupplierPayments.count) })}</small>
+                </dd>
               </div>
               <div className="card">
                 <dt>{t('admin.finance.deliverySettlements')}</dt>
-                <dd>{money(data.pendingDeliverySettlements.net)}</dd>
-                <small>{t('admin.finance.receivedPaid', { received: money(data.deliverySettlementsReceived), paid: money(data.deliverySettlementsPaid) })}</small>
+                <dd>
+                  {money(data.pendingDeliverySettlements.net)}
+                  <small>{t('admin.finance.receivedPaid', { received: money(data.deliverySettlementsReceived), paid: money(data.deliverySettlementsPaid) })}</small>
+                </dd>
               </div>
               <div className="card">
                 <dt>{t('admin.finance.returns')}</dt>
-                <dd>{number(data.returns.afterDelivery.orders + data.returns.deliveryFailed.orders)}</dd>
-                <small>{t('admin.finance.returnsLine', { refunded: money(data.returns.afterDelivery.refunded), loss: money(data.returns.deliveryFailed.deliveryLoss) })}</small>
+                <dd>
+                  {number(data.returns.afterDelivery.orders + data.returns.deliveryFailed.orders)}
+                  <small>{t('admin.finance.returnsLine', { refunded: money(data.returns.afterDelivery.refunded), loss: money(data.returns.deliveryFailed.deliveryLoss) })}</small>
+                </dd>
               </div>
             </dl>
             <LineChart
