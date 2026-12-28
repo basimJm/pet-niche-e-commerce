@@ -1,4 +1,4 @@
-import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react';
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ComponentType, ReactNode } from 'react';
 
 type Variant = 'primary' | 'secondary';
 
@@ -6,8 +6,15 @@ export function Button({ variant = 'secondary', ...props }: ButtonHTMLAttributes
   return <button type="button" data-variant={variant} {...props} className={`ui-button ${props.className ?? ''}`.trim()} />;
 }
 
-export function ButtonLink({ variant = 'secondary', ...props }: AnchorHTMLAttributes<HTMLAnchorElement> & { variant?: Variant }) {
-  return <a data-variant={variant} {...props} className={`ui-button ${props.className ?? ''}`.trim()} />;
+/** Renders a framework router link when `LinkComponent` is given, otherwise a plain anchor. */
+export type LinkComponent = ComponentType<AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }>;
+
+export function ButtonLink({
+  variant = 'secondary',
+  LinkComponent: Link = 'a' as unknown as LinkComponent,
+  ...props
+}: AnchorHTMLAttributes<HTMLAnchorElement> & { variant?: Variant; LinkComponent?: LinkComponent; href: string }) {
+  return <Link data-variant={variant} {...props} className={`ui-button ${props.className ?? ''}`.trim()} />;
 }
 
 export function SkipLink({ href, children }: { href: string; children: ReactNode }) {
@@ -35,9 +42,11 @@ export interface ProductCardProps {
   originalPrice?: string | null;
   badge?: string | null;
   outOfStockLabel?: string | null;
+  LinkComponent?: LinkComponent;
+  cornerAction?: ReactNode;
 }
 
-export function ProductCard({ href, name, imageUrl, imageAlt, price, originalPrice, badge, outOfStockLabel }: ProductCardProps) {
+export function ProductCard({ href, name, imageUrl, imageAlt, price, originalPrice, badge, outOfStockLabel, LinkComponent: Link = 'a' as unknown as LinkComponent, cornerAction }: ProductCardProps) {
   return (
     <article className="ui-card">
       <div className="ui-card__media">
@@ -45,9 +54,10 @@ export function ProductCard({ href, name, imageUrl, imageAlt, price, originalPri
         {imageUrl ? <img src={imageUrl} alt={imageAlt} loading="lazy" decoding="async" /> : null}
       </div>
       {badge ? <span className="ui-badge">{badge}</span> : null}
+      {cornerAction ? <div className="ui-card__corner">{cornerAction}</div> : null}
       <div className="ui-card__body">
         <h3 className="ui-card__title">
-          <a href={href}>{name}</a>
+          <Link href={href}>{name}</Link>
         </h3>
         <p className="ui-price">
           <span>{price}</span>

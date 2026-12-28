@@ -15,3 +15,4 @@ On branch `foundation` (not merged yet): P-01 to P-07, P-09. `core`, `ui` and `a
 - [x] P-07 Deployment config: standard Node build and Cloudflare (adapter kept in deployment config only)
 - [x] P-08 Design direction: `hearth` chosen (see [../docs/DECISIONS.md](../docs/DECISIONS.md) D-01); the other two and the switcher were removed
 - [x] P-09 Caching rules and deployment docs: [../docs/caching.md](../docs/caching.md), [../docs/deployment.md](../docs/deployment.md)
+- [x] P-10 Phase 2 shared requests: `ProductCard`/`ButtonLink` accept `LinkComponent` (router link), `ProductCard` has a `cornerAction` slot, `unwrapPage<T, M>` types extra `meta` fields, light-theme `primary` and `success` darkened for AA contrast on `surface-2`. `@testing-library/user-event` not added (see D-09).
