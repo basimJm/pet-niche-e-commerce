@@ -26,4 +26,4 @@ jobs:
         working-directory: niche-customer
       - run: pnpm -r build:mock
       # Visual snapshots are generated on macOS; fonts render differently on Linux, so CI checks behaviour and accessibility only.
-      - run: pnpm -r exec playwright test --ignore-snapshots
+      - run: pnpm --filter "./niche-*" exec playwright test --ignore-snapshots
