@@ -123,6 +123,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/customers/tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Distinct customer tags in use, sorted A to Z, at most 200. For the tag filter of the customer list. */
+        get: operations["AdminCustomersController_tagList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/customers/{id}": {
         parameters: {
             query?: never;
@@ -650,7 +667,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** One page, published or not. */
+        /** One page, published or not. An unknown slug is `404 RESOURCE_NOT_FOUND`. */
         get: operations["AdminPagesController_get"];
         /** Create or replace a page. Pages cannot be deleted; unpublish them instead. */
         put: operations["AdminPagesController_save"];
@@ -1509,7 +1526,7 @@ export interface components {
         };
         PageBodyDto: {
             title: components["schemas"]["PageTitleDto"];
-            /** @description Markdown. Both languages are needed to publish. */
+            /** @description Markdown. Both languages are needed to publish. Raw HTML tags and javascript:/data: links are rejected (VALIDATION_FAILED). */
             content: components["schemas"]["PageContentDto"];
             isPublished: boolean;
         };
@@ -3089,6 +3106,43 @@ export interface operations {
                         success: true;
                         data: components["schemas"]["AdminCustomer"][];
                         meta: components["schemas"]["PageMeta"];
+                        message: string;
+                    };
+                };
+            };
+            /** @description Error. The code and message are in the error body. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    AdminCustomersController_tagList: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Accept-Language"?: "ar" | "en";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        success: true;
+                        data: string[];
+                        meta: Record<string, never>;
                         message: string;
                     };
                 };

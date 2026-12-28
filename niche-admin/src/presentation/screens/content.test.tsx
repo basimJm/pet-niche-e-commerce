@@ -84,10 +84,16 @@ describe('Pages', () => {
     expect(await screen.findAllByRole('alert')).not.toHaveLength(0);
   });
 
-  it('shows an error for an unknown page and empty fallbacks', async () => {
+  it('offers a new empty page when it is not found and keeps other errors', async () => {
     const view = await renderApp(<PageEditorScreen slug="nope" />);
+    await screen.findByLabelText('Published');
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByRole('alert')).toBeInTheDocument();
     view.unmount();
+    const failing = { ...adminGateway, get: async () => Promise.reject(new ApiError('INTERNAL_ERROR', 'Boom', 500)) } as unknown as typeof adminGateway;
+    const broken = await renderApp(<PageEditorScreen slug="faq" />, { gateway: failing });
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    broken.unmount();
     const gateway = {
       ...adminGateway,
       get: async (path: string) => (path === '/pages/faq' ? { slug: 'faq', title: null, content: null, isPublished: false, exists: false, updatedAt: null } : adminGateway.get(path)),

@@ -22,6 +22,8 @@ function StatusBadge({ status }: { status: Customer['status'] }) {
 
 export function CustomersScreen() {
   const { t, date, href } = useLocale();
+  const gateway = useGateway();
+  const tags = useAsync(() => gateway.get<string[]>('/customers/tags'), []);
   const columns: Column<Customer>[] = [
     { key: 'name', header: 'admin.common.name', sort: 'firstName', render: (row) => <Link href={href(`/customers/${row.id}`)}>{`${row.firstName} ${row.lastName}`}</Link> },
     { key: 'phone', header: 'admin.common.phone', render: (row) => <bdi>{row.phone}</bdi> },
@@ -40,7 +42,7 @@ export function CustomersScreen() {
         caption={t('admin.nav.customers')}
         sort="-createdAt"
         searchable
-        filters={[{ name: 'tag', label: 'admin.customers.tags', options: [], text: true }, { name: 'status', label: 'admin.common.status', options: [{ value: 'active', label: t('admin.customers.status.active') }, { value: 'blocked', label: t('admin.customers.status.blocked') }] }]}
+        filters={[{ name: 'tag', label: 'admin.customers.tags', options: (tags.data ?? []).map((tag) => ({ value: tag, label: tag })) }, { name: 'status', label: 'admin.common.status', options: [{ value: 'active', label: t('admin.customers.status.active') }, { value: 'blocked', label: t('admin.customers.status.blocked') }] }]}
         actions={(row) => (
           <Link className="ui-button" href={href(`/customers/${row.id}`)} aria-label={`${t('admin.customers.open')} ${row.firstName} ${row.lastName}`}>
             {t('admin.customers.open')}

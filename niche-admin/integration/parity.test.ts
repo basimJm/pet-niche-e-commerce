@@ -11,7 +11,7 @@ function shape(value: unknown, prefix = '', into = new Set<string>(), blank = ne
 }
 
 const PATHS = [
-  '/orders', '/orders/:order', '/products', '/products/:product', '/categories', '/media', '/customers', '/customers/:customer', '/suppliers', '/suppliers/:supplier',
+  '/orders', '/orders/:order', '/products', '/products/:product', '/categories', '/media', '/customers', '/customers/tags', '/customers/:customer', '/suppliers', '/suppliers/:supplier',
   '/delivery-companies', '/delivery-companies/:company', '/finance/supplier-payments', '/finance/delivery-settlements', '/locations/cities', '/locations/areas', '/reviews', '/banners',
   '/pages', '/notifications/broadcasts', '/settings', '/search/status', '/dashboard/cards',
 ];

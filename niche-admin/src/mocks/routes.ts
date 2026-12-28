@@ -318,6 +318,7 @@ function peopleRoutes(store: Store): MockRoute[] {
         .filter((c) => !query.get('tag') || c.tags.includes(query.get('tag') as string));
       return paged(sorted(rows, query.get('sort'), '-createdAt'), context);
     }),
+    route('GET', '/admin/customers/tags', () => ok([...new Set(store.customers.flatMap((c) => c.tags))].sort())),
     route('GET', '/admin/customers/:id', ({ params }) => {
       const customer = find(params.id);
       return customer ? ok({ ...customer, addresses: store.addresses.filter((a) => a.recipientName === `${customer.firstName} ${customer.lastName}`) }) : notFound();
