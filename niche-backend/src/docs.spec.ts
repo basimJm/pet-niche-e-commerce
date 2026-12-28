@@ -77,6 +77,48 @@ describe('documentation stays in sync', () => {
       expect(undeclared).toEqual([]);
     });
 
+    if (audience === 'customer') {
+      it('never lets supplier, cost or internal fields into a customer response schema', () => {
+        const forbidden = new Set(['supplierCost', 'supplierId', 'supplier', 'suppliers', 'supplierName', 'supplierPhone', 'cost', 'costPrice', 'margin', 'profit', 'fulfill', 'fulfillment', 'notes', 'tags', 'blockReason', 'deliveryCost', 'unownedSince']);
+        interface Schema {
+          $ref?: string;
+          properties?: Record<string, Schema>;
+          items?: Schema;
+          allOf?: Schema[];
+          oneOf?: Schema[];
+          anyOf?: Schema[];
+          additionalProperties?: Schema | boolean;
+        }
+        const spec = JSON.parse(read('docs/openapi/customer.json')) as {
+          paths: Record<string, Record<string, { responses: Record<string, { content?: { 'application/json'?: { schema?: Schema } } }> }>>;
+          components: { schemas: Record<string, Schema> };
+        };
+        const found: string[] = [];
+        const walk = (schema: Schema | boolean | undefined, where: string, seen: Set<string>): void => {
+          if (!schema || typeof schema === 'boolean') return;
+          if (schema.$ref) {
+            const name = schema.$ref.split('/').pop()!;
+            if (seen.has(name)) return;
+            walk(spec.components.schemas[name], where, new Set(seen).add(name));
+            return;
+          }
+          for (const [key, child] of Object.entries(schema.properties ?? {})) {
+            if (forbidden.has(key)) found.push(`${where} -> ${key}`);
+            walk(child, where, seen);
+          }
+          walk(schema.items, where, seen);
+          walk(schema.additionalProperties, where, seen);
+          for (const part of [...(schema.allOf ?? []), ...(schema.oneOf ?? []), ...(schema.anyOf ?? [])]) walk(part, where, seen);
+        };
+        for (const [path, methods] of Object.entries(spec.paths)) {
+          for (const [method, operation] of Object.entries(methods)) {
+            for (const response of Object.values(operation.responses)) walk(response.content?.['application/json']?.schema, `${method.toUpperCase()} ${path}`, new Set());
+          }
+        }
+        expect(found).toEqual([]);
+      });
+    }
+
     it('documents the shared error body on every operation', () => {
       const spec = JSON.parse(read(`docs/openapi/${audience}.json`)) as { paths: Record<string, Record<string, { responses: Record<string, { content?: { 'application/json'?: { schema?: { $ref?: string } } } }> }>> };
       const without = Object.entries(spec.paths).flatMap(([path, methods]) =>

@@ -1,0 +1,27 @@
+name: backend
+
+on:
+  pull_request:
+    paths: ['niche-backend/**', 'docs/api/**', '.github/workflows/backend.yml']
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: niche-backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: niche-backend/.nvmrc
+          cache: npm
+          cache-dependency-path: niche-backend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      # Unit tests include the docs tests that compare the generated OpenAPI/Postman files with docs/api.
+      - run: npm test
+      - run: npm run build
+      # The e2e suite (npm run test:e2e) is not run here: it needs MongoDB as a replica set on 27018, Redis on 6380 and
+      # Typesense on 8108 with fixed settings (see test/setup-env.ts). Run it locally before merging (see niche-backend/AGENTS.md).
