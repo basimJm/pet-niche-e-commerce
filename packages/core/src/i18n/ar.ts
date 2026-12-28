@@ -1,6 +1,6 @@
-import type { Messages } from './index';
+import type { commonEn } from './en';
 
-export const ar: Messages = {
+export const commonAr: typeof commonEn = {
   common: {
     loading: 'جارٍ التحميل',
     retry: 'حاول مرة أخرى',
@@ -11,30 +11,5 @@ export const ar: Messages = {
     theme: 'المظهر',
     light: 'فاتح',
     dark: 'داكن',
-  },
-  nav: { home: 'الرئيسية', shop: 'المتجر', cart: 'السلة', account: 'حسابي' },
-  home: { bestSellers: 'الأكثر مبيعًا', newArrivals: 'وصل حديثًا', recommended: 'مقترح لك', shopNow: 'تسوّق الآن' },
-  product: { addToCart: 'أضف إلى السلة', outOfStock: 'غير متوفر', from: 'ابتداءً من {price}' },
-  admin: {
-    nav: {
-      dashboard: 'لوحة التحكم',
-      orders: 'الطلبات',
-      products: 'المنتجات',
-      categories: 'التصنيفات',
-      media: 'الوسائط',
-      customers: 'العملاء',
-      suppliers: 'الموردون',
-      delivery: 'شركات التوصيل',
-      finance: 'المالية',
-      locations: 'المواقع',
-      reviews: 'التقييمات',
-      notifications: 'الإشعارات',
-      banners: 'البانرات',
-      pages: 'الصفحات',
-      settings: 'الإعدادات',
-      system: 'النظام',
-    },
-    login: { title: 'تسجيل الدخول', email: 'البريد الإلكتروني', password: 'كلمة المرور', submit: 'دخول' },
-    dashboard: { title: 'لوحة التحكم', empty: 'لا توجد بيانات لهذه الفترة بعد' },
   },
 };

@@ -1,4 +1,5 @@
-import { translate, localized, type BrandConfig, type Locale } from '@niche/core';
+import { localized, type BrandConfig, type Locale } from '@niche/core';
+import { translate } from '@/i18n';
 import { ButtonLink } from '@niche/ui';
 import type { Banner } from '../domain/types';
 import { safeInternalPath } from '../domain/links';

@@ -7,9 +7,9 @@ On branch `foundation` (not merged yet): P-01 to P-07, P-09. `core`, `ui` and `a
 
 ## Pending tasks
 - [x] P-01 pnpm workspace, TypeScript strict base config, lint, format, scripts (`lint`, `typecheck`, `test`, `build`, `e2e`)
-- [x] P-02 `core`: validated config per environment (mock, dev, prod), brand config (white label), errors mapped from API error codes, i18n (ar, en) with a same-keys test, money (fils to JOD, 3 decimals) and date (Asia/Amman) formatting
+- [x] P-02 `core`: validated config per environment (mock, dev, prod), brand config (white label), errors mapped from API error codes, i18n: shared `common` messages, `createI18n` and `messageKeys` (each app extends them in `src/i18n`, with its own same-keys test), money (fils to JOD, 3 decimals) and date (Asia/Amman) formatting
 - [x] P-03 `api-client`: types generated from `niche-backend/docs/openapi/*.json`; response types (see G3 in [../niche-customer/STATUS.md](../niche-customer/STATUS.md)); envelope and error handling; auth with in-memory access token, cookie refresh, one shared refresh for concurrent calls
-- [x] P-04 `api-client`: mock adapter following the contract, all states; excluded from dev and prod builds, with a test that fails otherwise (`pnpm test:mock-exclusion`; mocks cover the customer catalog only so far, admin mocks come with A-13)
+- [x] P-04 `api-client`: mock adapter following the contract, all states; excluded from dev and prod builds, with a test that fails otherwise (`pnpm test:mock-exclusion`; the shared engine lives in `api-client/mocks`; each app owns its routes and fixtures in `src/mocks/`, see D-07)
 - [x] P-05 `ui`: design tokens (colors, type, spacing, radius, shadows, motion), light and dark themes, RTL, base components, reduced-motion rules (transform and opacity only), accessibility checks
 - [x] P-06 Two app skeletons, `.env.example` files, CI scripts, Playwright and Vitest setup with the 100% threshold
 - [x] P-07 Deployment config: standard Node build and Cloudflare (adapter kept in deployment config only)

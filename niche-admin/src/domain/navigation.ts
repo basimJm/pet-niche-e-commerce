@@ -1,4 +1,4 @@
-import type { MessageKey } from '@niche/core';
+import type { MessageKey } from '@/i18n';
 
 export interface NavItem {
   id: string;

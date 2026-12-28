@@ -1,4 +1,5 @@
-import { localized, translate, type BrandConfig, type Locale } from '@niche/core';
+import { localized, type BrandConfig, type Locale } from '@niche/core';
+import { translate } from '@/i18n';
 import { Container, PreferencesControl } from '@niche/ui';
 
 export function Header({ locale, brand }: { locale: Locale; brand: BrandConfig }) {

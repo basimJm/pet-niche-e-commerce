@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
-import { isLocale, translate } from '@niche/core';
+import { isLocale } from '@niche/core';
+import { translate } from '@/i18n';
 import { StateMessage } from '@niche/ui';
 import { brand } from '../../infrastructure/brand';
 import { AdminShell } from '../../presentation/AdminShell';
