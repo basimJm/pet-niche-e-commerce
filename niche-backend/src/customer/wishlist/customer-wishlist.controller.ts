@@ -9,6 +9,11 @@ import { ok, paginated } from '../../shared/presentation/http/api-result.js';
 import { PaginationQueryDto } from '../../shared/presentation/http/pagination-query.dto.js';
 import { WishlistService } from '../../wishlist/application/wishlist.service.js';
 import { customerProductCard } from '../catalog/customer-views.js';
+import { ApiData } from '../../shared/swagger/api-data.js';
+import { z } from 'zod';
+import { PageMeta } from '../../shared/swagger/common-schemas.js';
+import { CustomerProductCard } from '../catalog/customer-views.schemas.js';
+import { CustomerWishlistRemoved, CustomerWishlistSaved } from './customer-wishlist.schemas.js';
 
 class AddToWishlistDto {
   @ApiProperty() @IsMongoId() productId!: string;
@@ -30,6 +35,7 @@ export class CustomerWishlistController {
   ) {}
 
   @Get()
+  @ApiData(z.array(CustomerProductCard), { meta: PageMeta })
   @ApiOperation({ summary: 'My saved products (newest first). Products that are no longer published are hidden.' })
   async list(@CurrentCustomer() customer: Customer, @Query() q: PaginationQueryDto) {
     const page = this.pagination.resolve(q);
@@ -40,6 +46,7 @@ export class CustomerWishlistController {
 
   @Post()
   @HttpCode(200)
+  @ApiData(CustomerWishlistSaved)
   @ApiOperation({ summary: 'Save a product. Saving one that is already saved is not an error.' })
   async add(@CurrentCustomer() customer: Customer, @Body() dto: AddToWishlistDto) {
     await this.wishlist.add(customer.id, dto.productId);
@@ -47,6 +54,7 @@ export class CustomerWishlistController {
   }
 
   @Delete(':productId')
+  @ApiData(CustomerWishlistRemoved)
   @ApiOperation({ summary: 'Remove a saved product.' })
   async remove(@CurrentCustomer() customer: Customer, @Param() { productId }: ProductParam) {
     await this.wishlist.remove(customer.id, productId);

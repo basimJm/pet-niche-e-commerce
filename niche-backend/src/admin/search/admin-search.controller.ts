@@ -10,6 +10,8 @@ import { SearchSyncStatus } from '../../search/application/search-sync-status.js
 import { REINDEX_ALL_JOB } from '../../search/infrastructure/search-jobs.js';
 import { SEARCH_QUEUE } from '../../shared/infrastructure/queue/queue-names.js';
 import { ok } from '../../shared/presentation/http/api-result.js';
+import { ApiData } from '../../shared/swagger/api-data.js';
+import { AdminSearchReconcileResult, AdminSearchReindexJob, AdminSearchStatus } from './admin-search.schemas.js';
 
 @ApiTags('Admin / Search')
 @ApiBearerAuth()
@@ -25,6 +27,7 @@ export class AdminSearchController {
   ) {}
 
   @Get('status')
+  @ApiData(AdminSearchStatus)
   @ApiOperation({ summary: 'Search engine health and index size compared with the catalog. Never fails when the engine is down.' })
   async status() {
     const published = await this.products.countPublished();
@@ -38,6 +41,7 @@ export class AdminSearchController {
   }
 
   @Post('reconcile')
+  @ApiData(AdminSearchReconcileResult, { status: 201 })
   @ApiOperation({ summary: 'Compare the index with the catalog now and repair every difference. Returns what was fixed.' })
   async reconcile() {
     return ok(await this.reconciler.reconcile());
@@ -45,6 +49,7 @@ export class AdminSearchController {
 
   @Post('reindex')
   @HttpCode(202)
+  @ApiData(AdminSearchReindexJob, { status: 202 })
   @ApiOperation({ summary: 'Queue a full reindex. Only one reindex runs at a time.' })
   async reindex() {
     const job = await this.queue.add(REINDEX_ALL_JOB, {}, { jobId: REINDEX_ALL_JOB, removeOnComplete: true, removeOnFail: { count: 10 } });

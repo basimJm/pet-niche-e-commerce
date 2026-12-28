@@ -6,6 +6,9 @@ import { AdminAuthGuard } from '../../auth/guards.js';
 import { PageService } from '../../pages/application/page.service.js';
 import { PAGE_SLUGS, type Page, type PageSlug } from '../../pages/domain/page.js';
 import { ok } from '../../shared/presentation/http/api-result.js';
+import { z } from 'zod';
+import { ApiData } from '../../shared/swagger/api-data.js';
+import { AdminPage } from './admin-content.schemas.js';
 
 class PageSlugParam {
   @IsIn(PAGE_SLUGS) slug!: PageSlug;
@@ -27,7 +30,7 @@ class PageBodyDto {
   @ApiProperty() @IsBoolean() isPublished!: boolean;
 }
 
-const view = (page: Page) => ({ slug: page.slug, title: page.title, content: page.content, isPublished: page.isPublished, exists: page.exists, updatedAt: page.updatedAt });
+const view = (page: Page) => ({ slug: page.slug, title: page.title, content: page.content, isPublished: page.isPublished, exists: page.exists, updatedAt: page.updatedAt?.toISOString() ?? null });
 
 @ApiTags('Admin / Pages')
 @ApiBearerAuth()
@@ -37,18 +40,21 @@ export class AdminPagesController {
   constructor(private readonly pages: PageService) {}
 
   @Get()
+  @ApiData(z.array(AdminPage))
   @ApiOperation({ summary: 'All static pages: contact, about, faq, shipping-policy, return-policy, privacy, terms. `exists` is false for a page not written yet.' })
   async list() {
     return ok((await this.pages.listAll()).map(view));
   }
 
   @Get(':slug')
+  @ApiData(AdminPage)
   @ApiOperation({ summary: 'One page, published or not.' })
   async get(@Param() { slug }: PageSlugParam) {
     return ok(view(await this.pages.get(slug)));
   }
 
   @Put(':slug')
+  @ApiData(AdminPage)
   @ApiOperation({ summary: 'Create or replace a page. Pages cannot be deleted; unpublish them instead.' })
   async save(@Param() { slug }: PageSlugParam, @Body() dto: PageBodyDto) {
     return ok(view(await this.pages.save(slug, dto)));

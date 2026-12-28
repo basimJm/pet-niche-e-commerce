@@ -6,6 +6,10 @@ import { AppError } from '../../shared/domain/app-error.js';
 import { PaginationService } from '../../shared/application/pagination.service.js';
 import { paginated } from '../../shared/presentation/http/api-result.js';
 import { PaginationQueryDto } from '../../shared/presentation/http/pagination-query.dto.js';
+import { ApiData } from '../../shared/swagger/api-data.js';
+import { z } from 'zod';
+import { PageMeta } from '../../shared/swagger/common-schemas.js';
+import { CustomerArea, CustomerCity } from './customer-locations.schemas.js';
 
 class CityParam {
   @ApiProperty() @IsMongoId() cityId!: string;
@@ -20,6 +24,7 @@ export class CustomerLocationsController {
   ) {}
 
   @Get('cities')
+  @ApiData(z.array(CustomerCity), { meta: PageMeta })
   @ApiOperation({ summary: 'Active cities, in display order.' })
   async cities(@Query() q: PaginationQueryDto) {
     const page = this.pagination.resolve(q);
@@ -34,6 +39,7 @@ export class CustomerLocationsController {
   }
 
   @Get('cities/:cityId/areas')
+  @ApiData(z.array(CustomerArea), { meta: PageMeta })
   @ApiOperation({ summary: 'Active areas of a city with the delivery fee (fils).' })
   async areas(@Param() { cityId }: CityParam, @Query() q: PaginationQueryDto) {
     const city = await this.locations.getCity(cityId);

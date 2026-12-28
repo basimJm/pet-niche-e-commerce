@@ -33,6 +33,10 @@ export interface VariantPatch {
 export interface ProductFilter {
   statuses?: ProductStatus[];
   categoryId?: string;
+  /** Any of these categories (used by recommendations). */
+  categoryIds?: string[];
+  /** Never return these products. */
+  excludeIds?: string[];
   supplierId?: string;
   /** Bounds apply to the sale price at `now`, not the original price. */
   minPrice?: number;

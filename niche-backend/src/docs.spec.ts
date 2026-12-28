@@ -47,6 +47,31 @@ describe('documentation stays in sync', () => {
       expect(documented.filter((endpoint) => !requests.has(endpoint))).toEqual([]);
     });
 
+    it('declares a typed response schema for every operation', () => {
+      interface Operation {
+        responses: Record<string, { content?: { 'application/json'?: { schema?: { properties?: { data?: unknown } } } } }>;
+      }
+      const spec = JSON.parse(read(`docs/openapi/${audience}.json`)) as { paths: Record<string, Record<string, Operation>> };
+      const untyped = Object.entries(spec.paths).flatMap(([path, methods]) =>
+        Object.entries(methods).flatMap(([method, operation]) => {
+          const success = Object.entries(operation.responses).filter(([status]) => status.startsWith('2'));
+          const typed = success.some(([, response]) => response.content?.['application/json']?.schema?.properties?.data !== undefined);
+          return typed ? [] : [`${method.toUpperCase()} ${path}`];
+        }),
+      );
+      expect(untyped).toEqual([]);
+    });
+
+    it('documents the shared error body on every operation', () => {
+      const spec = JSON.parse(read(`docs/openapi/${audience}.json`)) as { paths: Record<string, Record<string, { responses: Record<string, { content?: { 'application/json'?: { schema?: { $ref?: string } } } }> }>> };
+      const without = Object.entries(spec.paths).flatMap(([path, methods]) =>
+        Object.entries(methods).flatMap(([method, operation]) =>
+          operation.responses.default?.content?.['application/json']?.schema?.$ref === '#/components/schemas/ErrorResponse' ? [] : [`${method.toUpperCase()} ${path}`],
+        ),
+      );
+      expect(without).toEqual([]);
+    });
+
     it('describes every endpoint path in docs/api', () => {
       const spec = JSON.parse(read(`docs/openapi/${audience}.json`)) as { paths: Record<string, unknown> };
       const guide = readApiDocs().replace(/:\w+/g, '{}').replace(/\{\w+\}/g, '{}');

@@ -159,6 +159,8 @@ export class MongoProductRepository extends ProductRepository {
     const base: Record<string, unknown> = {};
     if (filter.statuses) base.status = { $in: filter.statuses };
     if (filter.categoryId) base.categoryId = oid(filter.categoryId);
+    else if (filter.categoryIds) base.categoryId = { $in: filter.categoryIds.map(oid) };
+    if (filter.excludeIds?.length) base._id = { $nin: filter.excludeIds.filter((id) => isValidObjectId(id)).map(oid) };
     if (filter.supplierId) base.supplierId = oid(filter.supplierId);
     if (filter.isRecommended !== undefined) base.isRecommended = filter.isRecommended;
     if (filter.search) {

@@ -10,6 +10,11 @@ import { ok, paginated } from '../../shared/presentation/http/api-result.js';
 import { PaginationQueryDto } from '../../shared/presentation/http/pagination-query.dto.js';
 import { QueryBoolean } from '../../shared/presentation/http/query-boolean.js';
 import { IdParam } from '../catalog/catalog.dto.js';
+import { z } from 'zod';
+import { ApiData } from '../../shared/swagger/api-data.js';
+import { PageMeta } from '../../shared/swagger/common-schemas.js';
+import { AdminDeleted } from '../catalog/admin-views.schemas.js';
+import { AdminMedia } from './admin-media.schemas.js';
 import { SingleFileInterceptor, type UploadedRequest } from './upload.interceptor.js';
 
 class MediaListQuery extends PaginationQueryDto {
@@ -32,13 +37,14 @@ export class AdminMediaController {
   ) {}
 
   private view(media: Media) {
-    return { ...this.media.toView(media), attached: media.owner !== undefined, createdAt: media.createdAt };
+    return { ...this.media.toView(media), attached: media.owner !== undefined, createdAt: media.createdAt.toISOString() };
   }
 
   @Post()
   @UseInterceptors(SingleFileInterceptor)
   @ApiConsumes('multipart/form-data')
   @ApiBody(FILE_BODY)
+  @ApiData(AdminMedia, { status: 201 })
   @ApiOperation({
     summary: 'Upload an image (jpeg, png, webp) or product video (mp4, webm).',
     description:
@@ -49,6 +55,7 @@ export class AdminMediaController {
   }
 
   @Get()
+  @ApiData(z.array(AdminMedia), { meta: PageMeta })
   @ApiOperation({ summary: 'List uploaded media.' })
   async list(@Query() q: MediaListQuery) {
     const page = this.pagination.resolve(q);
@@ -58,6 +65,7 @@ export class AdminMediaController {
   }
 
   @Get(':id')
+  @ApiData(AdminMedia)
   @ApiOperation({ summary: 'Get one media item.' })
   async get(@Param() { id }: IdParam) {
     return ok(this.view(await this.media.get(id)));
@@ -67,6 +75,7 @@ export class AdminMediaController {
   @UseInterceptors(SingleFileInterceptor)
   @ApiConsumes('multipart/form-data')
   @ApiBody(FILE_BODY)
+  @ApiData(AdminMedia)
   @ApiOperation({
     summary: 'Replace the file, keeping the same media ID.',
     description: 'The new file is stored under new object keys (so the new URLs differ), then the old objects are deleted and purged from the CDN.',
@@ -76,6 +85,7 @@ export class AdminMediaController {
   }
 
   @Delete(':id')
+  @ApiData(AdminDeleted)
   @ApiOperation({
     summary: 'Delete the record and its stored objects, and purge the CDN cache.',
     description: 'Returns 409 RESOURCE_IN_USE while the media is attached; detach it from the product or category first.',

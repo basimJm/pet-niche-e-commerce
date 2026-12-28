@@ -49,6 +49,10 @@ export abstract class OrderRepository {
   /** Orders with a delivered shipment or a failed delivery attempt, optionally of one company. */
   /** Of the given customers, those who received a delivered order containing the product (the "verified buyer" badge). */
   abstract deliveredBuyerIds(productId: string, customerIds: string[]): Promise<Set<string>>;
+  /** Units of each ordered product in orders delivered at or after `since`, biggest first (ties by product id). */
+  abstract deliveredQuantities(since: Date, limit: number): Promise<{ productId: string; quantity: number }[]>;
+  /** Every product the customer ever ordered, whatever the order status. */
+  abstract orderedProductIds(customerId: string): Promise<string[]>;
   abstract findWithShipments(filter: { companyId?: string }): Promise<Order[]>;
   abstract findDelivered(filter: { supplierId?: string; companyId?: string }): Promise<Order[]>;
   /** Every order that involves the supplier (assigned, or an item switched away from it). */

@@ -7,6 +7,9 @@ type Views = Awaited<ReturnType<MediaService['views']>>;
 
 export const orderImageIds = (orders: Order[]) => orders.flatMap((o) => o.items.map((i) => i.imageId).filter((id): id is string => Boolean(id)));
 
+/** Optional address fields are null (not omitted), the same shape as the address endpoints. */
+const orderAddress = (a: Order['address']) => ({ ...a, building: a.building ?? null, apartment: a.apartment ?? null, deliveryNotes: a.deliveryNotes ?? null });
+
 /**
  * The customer's picture of an order. Fields are listed explicitly so supplier data, costs, internal
  * notes, fulfillment and who-did-what can never leak.
@@ -32,14 +35,14 @@ export function customerOrderView(order: Order, views: Views, detail: boolean) {
       productId: i.productId,
       variantId: i.variantId,
       name: i.name,
-      variant: i.variantLabel,
+      variant: i.variantLabel ?? {},
       image: views.get(i.imageId ?? '') ?? null,
       quantity: i.quantity,
       unitPrice: i.originalPrice,
       salePrice: i.salePrice,
       lineTotal: i.salePrice * i.quantity,
     })),
-    address: order.address,
+    address: orderAddress(order.address),
     subtotal: order.subtotal,
     discountAmount: order.discountAmount,
     deliveryFee: order.deliveryFee,
@@ -82,7 +85,7 @@ export function adminOrderView(order: Order, views: Views, detail: boolean) {
     ...base,
     source: order.source,
     items: order.items.map((i) => ({ ...i, image: views.get(i.imageId ?? '') ?? null })),
-    address: order.address,
+    address: orderAddress(order.address),
     grossAmount: order.grossAmount,
     discountAmount: order.discountAmount,
     subtotal: order.subtotal,

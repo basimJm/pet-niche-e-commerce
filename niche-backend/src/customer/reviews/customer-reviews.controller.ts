@@ -10,6 +10,10 @@ import { parseSort } from '../../shared/application/pagination.js';
 import { PaginationService } from '../../shared/application/pagination.service.js';
 import { ok, paginated } from '../../shared/presentation/http/api-result.js';
 import { PaginationQueryDto } from '../../shared/presentation/http/pagination-query.dto.js';
+import { ApiData } from '../../shared/swagger/api-data.js';
+import { z } from 'zod';
+import { pageMetaWith, PageMeta } from '../../shared/swagger/common-schemas.js';
+import { CustomerOwnReview, CustomerRatingSummary, CustomerReview } from './customer-reviews.schemas.js';
 
 class ProductRef {
   @IsString() @Matches(/^[A-Za-z0-9-]{1,100}$/) idOrSlug!: string;
@@ -35,6 +39,7 @@ export class CustomerReviewsController {
   ) {}
 
   @Get('products/:idOrSlug/reviews')
+  @ApiData(z.array(CustomerReview), { meta: pageMetaWith({ summary: CustomerRatingSummary }) })
   @ApiOperation({ summary: 'Visible reviews of a product. `meta.summary` has the average, count and 1-5 distribution.' })
   async list(@Param() { idOrSlug }: ProductRef, @Query() q: ReviewListQuery) {
     const page = this.pagination.resolve(q);
@@ -48,6 +53,7 @@ export class CustomerReviewsController {
   @HttpCode(200)
   @ApiBearerAuth()
   @UseGuards(CustomerAuthGuard)
+  @ApiData(CustomerOwnReview, { meta: z.strictObject({ created: z.boolean(), summary: CustomerRatingSummary }) })
   @ApiOperation({ summary: 'Create or edit my review of a product (one per product). Reviews cannot be deleted.' })
   async submit(@CurrentCustomer() customer: Customer, @Param() { idOrSlug }: ProductRef, @Body() dto: ReviewBodyDto) {
     const { review, created, summary } = await this.reviews.submit(customer, idOrSlug, dto);
@@ -57,6 +63,7 @@ export class CustomerReviewsController {
   @Get('products/:idOrSlug/reviews/me')
   @ApiBearerAuth()
   @UseGuards(CustomerAuthGuard)
+  @ApiData(CustomerOwnReview)
   @ApiOperation({ summary: 'My review of a product; 404 when I have not reviewed it.' })
   async mine(@CurrentCustomer() customer: Customer, @Param() { idOrSlug }: ProductRef) {
     return ok(ownReviewView(await this.reviews.mine(customer.id, idOrSlug)));
@@ -65,6 +72,7 @@ export class CustomerReviewsController {
   @Get('reviews')
   @ApiBearerAuth()
   @UseGuards(CustomerAuthGuard)
+  @ApiData(z.array(CustomerOwnReview), { meta: PageMeta })
   @ApiOperation({ summary: 'All my reviews, newest first. `hidden` tells me when the store has hidden one.' })
   async listMine(@CurrentCustomer() customer: Customer, @Query() q: PaginationQueryDto) {
     const page = this.pagination.resolve(q);

@@ -255,6 +255,7 @@ describe('search (e2e, real Typesense)', () => {
         const s = await admin(http().get(`${A}/search/status`));
         return s.body.data.indexedDocuments === 3;
       });
+      expect((await admin(http().post(`${A}/search/reconcile`)).expect(201)).body.data).toMatchObject({ missing: 0, extra: 0 });
     });
   });
 

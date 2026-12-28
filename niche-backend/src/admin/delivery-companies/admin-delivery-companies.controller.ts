@@ -13,6 +13,16 @@ import { PaginationQueryDto } from '../../shared/presentation/http/pagination-qu
 import { QueryBoolean } from '../../shared/presentation/http/query-boolean.js';
 import { IdParam } from '../catalog/catalog.dto.js';
 import { PagedDayRangeQuery, resolveOptionalRange } from '../finance/report-range.js';
+import { z } from 'zod';
+import { ApiData } from '../../shared/swagger/api-data.js';
+import { PageMeta, pageMetaWith } from '../../shared/swagger/common-schemas.js';
+import { AdminDeleted } from '../catalog/admin-views.schemas.js';
+import {
+  AdminDeliveryBalance,
+  AdminDeliveryCompany,
+  AdminDeliveryCompanyDetail,
+  AdminDeliverySettlement,
+} from './admin-delivery-companies.schemas.js';
 
 const PHONE = /^\+?[0-9]{7,15}$/;
 
@@ -61,7 +71,7 @@ const companyView = (c: DeliveryCompany) => ({
   isActive: c.isActive,
   notes: c.notes,
   zoneCosts: c.zoneCosts,
-  createdAt: c.createdAt,
+  createdAt: c.createdAt.toISOString(),
 });
 
 const SORT = { createdAt: 'createdAt', name: 'name' };
@@ -78,6 +88,7 @@ export class AdminDeliveryCompaniesController {
   ) {}
 
   @Get()
+  @ApiData(z.array(AdminDeliveryCompany), { meta: PageMeta })
   @ApiOperation({ summary: 'List delivery companies.' })
   async list(@Query() q: CompanyListQuery) {
     const page = this.pagination.resolve(q);
@@ -87,24 +98,28 @@ export class AdminDeliveryCompaniesController {
   }
 
   @Post()
+  @ApiData(AdminDeliveryCompany, { status: 201 })
   @ApiOperation({ summary: 'Create a delivery company.' })
   async create(@Body() dto: CompanyBodyDto) {
     return ok(companyView(await this.companies.create(Object.assign({}, dto, { isActive: dto.isActive ?? true, notes: dto.notes ?? '' }))));
   }
 
   @Get(':id')
+  @ApiData(AdminDeliveryCompanyDetail)
   @ApiOperation({ summary: 'Get a delivery company with its cost per area and its open balance (what it owes the store, what the store owes it for failed attempts, and the net).' })
   async get(@Param() { id }: IdParam) {
     return ok({ ...companyView(await this.companies.get(id)), balance: await this.finance.companyBalance(id) });
   }
 
   @Patch(':id')
+  @ApiData(AdminDeliveryCompany)
   @ApiOperation({ summary: 'Update a delivery company. Inactive companies cannot be assigned to new shipments.' })
   async update(@Param() { id }: IdParam, @Body() dto: CompanyPatchDto) {
     return ok(companyView(await this.companies.update(id, dto)));
   }
 
   @Delete(':id')
+  @ApiData(AdminDeleted)
   @ApiOperation({ summary: 'Delete a delivery company.', description: '409 RESOURCE_IN_USE once it has any delivery attempt; deactivate it instead.' })
   async remove(@Param() { id }: IdParam) {
     await this.companies.delete(id);
@@ -112,24 +127,33 @@ export class AdminDeliveryCompaniesController {
   }
 
   @Put(':id/zone-costs/:areaId')
+  @ApiData(AdminDeliveryCompany)
   @ApiOperation({ summary: 'Set (or replace) the delivery cost for one area.' })
   async setZoneCost(@Param() { id, areaId }: ZoneParams, @Body() dto: ZoneCostDto) {
     return ok(companyView(await this.companies.setZoneCost(id, areaId, dto.cost)));
   }
 
   @Delete(':id/zone-costs/:areaId')
+  @ApiData(AdminDeliveryCompany)
   @ApiOperation({ summary: 'Remove the delivery cost of one area.' })
   async removeZoneCost(@Param() { id, areaId }: ZoneParams) {
     return ok(companyView(await this.companies.removeZoneCost(id, areaId)));
   }
 
   @Get(':id/settlements')
+  @ApiData(z.array(AdminDeliverySettlement), { meta: pageMetaWith({ pending: AdminDeliveryBalance }) })
   @ApiOperation({ summary: 'Delivered shipments and failed-attempt charges of this company with their settlement status and pending balances.' })
   async settlements(@Param() { id }: IdParam, @Query() q: SettlementsQuery) {
     await this.companies.get(id);
     const page = this.pagination.resolve(q);
     const range = resolveOptionalRange(q.from, q.to, this.finance.timeZone);
     const { items, total, pending } = await this.finance.listShipmentSettlements({ companyId: id, status: q.status, ...range }, page);
-    return ok(items, { meta: { ...this.pagination.meta(page, total), pending } });
+    const rows = items.map((r) => ({
+      ...r,
+      deliveredAt: r.deliveredAt?.toISOString() ?? null,
+      occurredAt: r.occurredAt.toISOString(),
+      receivedAt: r.receivedAt?.toISOString() ?? null,
+    }));
+    return ok(rows, { meta: { ...this.pagination.meta(page, total), pending } });
   }
 }

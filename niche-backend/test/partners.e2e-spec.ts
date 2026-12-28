@@ -155,6 +155,7 @@ describe('suppliers, delivery companies, finance and dashboard (e2e)', () => {
   describe('delivery companies', () => {
     it('manages cost per area and protects companies with deliveries', async () => {
       const id = await newCompany('Swift');
+      expect((await admin(http().get(`${A}/delivery-companies`)).expect(200)).body.data.map((c: { id: string }) => c.id)).toContain(id);
       const set = await admin(http().put(`${A}/delivery-companies/${id}/zone-costs/${areaId}`)).send({ cost: 150 }).expect(200);
       expect(set.body.data.zoneCosts).toEqual([{ areaId, cost: 150 }]);
       const again = await admin(http().put(`${A}/delivery-companies/${id}/zone-costs/${areaId}`)).send({ cost: 175 }).expect(200);

@@ -21,8 +21,8 @@ export function adminProductView(product: Product, media: MediaLookup, now = new
       ? {
           type: product.discount.type,
           value: product.discount.value,
-          startsAt: product.discount.startsAt ?? null,
-          endsAt: product.discount.endsAt ?? null,
+          startsAt: product.discount.startsAt?.toISOString() ?? null,
+          endsAt: product.discount.endsAt?.toISOString() ?? null,
         }
       : null,
     discountActive: isDiscountActive(product.discount, now),
@@ -41,8 +41,8 @@ export function adminProductView(product: Product, media: MediaLookup, now = new
       quantity: v.quantity,
       imageIds: v.imageIds,
     })),
-    createdAt: product.createdAt,
-    updatedAt: product.updatedAt,
+    createdAt: product.createdAt.toISOString(),
+    updatedAt: product.updatedAt.toISOString(),
   };
 }
 
@@ -55,6 +55,6 @@ export const adminCategoryView = (category: Category, media: MediaLookup) => ({
   image: category.imageId ? (media.get(category.imageId) ?? null) : null,
   sortOrder: category.sortOrder,
   isActive: category.isActive,
-  createdAt: category.createdAt,
-  updatedAt: category.updatedAt,
+  createdAt: category.createdAt.toISOString(),
+  updatedAt: category.updatedAt.toISOString(),
 });

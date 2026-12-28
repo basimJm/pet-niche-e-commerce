@@ -7,6 +7,8 @@ import {
   type ExceptionFilter,
 } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
+import { AppConfig } from '../../config/app-config.module.js';
+import { errorBodyProblem } from '../../swagger/api-data.js';
 import { AppError, type ErrorDetail } from '../../domain/app-error.js';
 import { VALIDATION_RULES, type ValidationRule } from '../../i18n/message-keys.js';
 import type { ErrorCode } from '../../domain/error-codes.js';
@@ -55,6 +57,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
   constructor(
     private readonly adapterHost: HttpAdapterHost,
     private readonly i18n: I18nService,
+    private readonly config: AppConfig,
   ) {}
 
   catch(exception: unknown, host: ArgumentsHost): void {
@@ -84,6 +87,14 @@ export class AllExceptionsFilter implements ExceptionFilter {
       },
       requestId: currentRequestId() ?? randomUUID(),
     };
+
+    // Test runs only: an error body that differs from the documented schema is itself reported as a failure.
+    const problem = this.config.get('NODE_ENV') === 'test' ? errorBodyProblem(body) : null;
+    if (problem) {
+      this.logger.error(`error body differs from ErrorResponse: ${problem}`);
+      httpAdapter.reply(response, { ...body, error: { ...body.error, code: 'INTERNAL_ERROR', details: [{ field: 'ErrorResponse', rule: 'response-contract', message: problem }] } }, 500);
+      return;
+    }
 
     if (mapped.retryAfterSeconds !== undefined) {
       httpAdapter.setHeader(response, 'Retry-After', String(mapped.retryAfterSeconds));

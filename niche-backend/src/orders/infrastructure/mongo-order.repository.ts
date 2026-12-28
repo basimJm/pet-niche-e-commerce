@@ -124,6 +124,22 @@ export class MongoOrderRepository extends OrderRepository {
     return new Set(ids as string[]);
   }
 
+  async deliveredQuantities(since: Date, limit: number) {
+    const rows = await this.model.aggregate<{ _id: string; quantity: number }>([
+      { $match: { deliveredAt: { $gte: since } } },
+      { $unwind: '$items' },
+      { $group: { _id: '$items.productId', quantity: { $sum: '$items.quantity' } } },
+      { $sort: { quantity: -1, _id: 1 } },
+      { $limit: limit },
+    ]);
+    return rows.map((r) => ({ productId: String(r._id), quantity: r.quantity }));
+  }
+
+  async orderedProductIds(customerId: string) {
+    const ids = await this.model.distinct('items.productId', { customerId });
+    return (ids as unknown[]).map(String);
+  }
+
   async findWithShipments(filter: { companyId?: string }) {
     const attempt = { outcome: { $in: ['DELIVERED', 'FAILED'] }, voided: { $ne: true }, ...(filter.companyId ? { companyId: filter.companyId } : {}) };
     const rows = await this.model.find({ deliveryAttempts: { $elemMatch: attempt } }).sort({ updatedAt: -1 }).lean<Raw[]>();

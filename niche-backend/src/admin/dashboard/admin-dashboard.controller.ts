@@ -7,6 +7,8 @@ import { DashboardService } from '../../dashboard/dashboard.service.js';
 import { FinanceService } from '../../finance/application/finance.service.js';
 import { ok } from '../../shared/presentation/http/api-result.js';
 import { BucketQuery, DayRangeQuery, resolveRange } from '../finance/report-range.js';
+import { ApiData } from '../../shared/swagger/api-data.js';
+import { AdminDashboardCards, AdminDashboardCardsMeta, AdminDashboardCharts, AdminDashboardChartsMeta } from './admin-dashboard.schemas.js';
 
 class ChartsQuery extends BucketQuery {
   @ApiPropertyOptional({ description: 'Rows in top-N charts; defaults to DASHBOARD_TOP_ITEMS.' }) @IsOptional() @Type(() => Number) @IsInt() @Min(1) top?: number;
@@ -28,6 +30,7 @@ export class AdminDashboardController {
   }
 
   @Get('cards')
+  @ApiData(AdminDashboardCards, { meta: AdminDashboardCardsMeta })
   @ApiOperation({
     summary: 'Revenue (net sales), net profit, order counts by group, pending supplier payments and delivery settlements.',
     description: 'Revenue and profit count orders delivered in the range; order counts use their creation date; pending balances are all-time.',
@@ -38,6 +41,7 @@ export class AdminDashboardController {
   }
 
   @Get('charts')
+  @ApiData(AdminDashboardCharts, { meta: AdminDashboardChartsMeta })
   @ApiOperation({
     summary: 'Revenue over time, orders over time, sales by product, sales by category, orders by status, profit vs supplier cost.',
     description: 'Buckets without activity are omitted.',

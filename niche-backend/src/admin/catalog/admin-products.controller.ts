@@ -10,7 +10,11 @@ import type { Discount, Product } from '../../products/domain/product.js';
 import { parseSort } from '../../shared/application/pagination.js';
 import { PaginationService } from '../../shared/application/pagination.service.js';
 import { ok, paginated } from '../../shared/presentation/http/api-result.js';
+import { z } from 'zod';
+import { ApiData } from '../../shared/swagger/api-data.js';
+import { PageMeta } from '../../shared/swagger/common-schemas.js';
 import { adminProductView } from './admin-views.js';
+import { AdminDeleted, AdminProduct } from './admin-views.schemas.js';
 import {
   CreateProductDto,
   DiscountDto,
@@ -56,6 +60,7 @@ export class AdminProductsController {
   }
 
   @Get()
+  @ApiData(z.array(AdminProduct), { meta: PageMeta })
   @ApiOperation({ summary: 'List products (all statuses) with filters and sorting.' })
   async list(@Query() q: ProductListQuery) {
     const page = this.pagination.resolve(q);
@@ -79,6 +84,7 @@ export class AdminProductsController {
   }
 
   @Post()
+  @ApiData(AdminProduct, { status: 201 })
   @ApiOperation({ summary: 'Create a product with its variants. Starts as a draft unless a status is given.' })
   async create(@Body() dto: CreateProductDto) {
     const draft: ProductDraft = {
@@ -101,12 +107,14 @@ export class AdminProductsController {
   }
 
   @Get(':id')
+  @ApiData(AdminProduct)
   @ApiOperation({ summary: 'Product detail including supplier, cost and stock per variant.' })
   async get(@Param() { id }: IdParam) {
     return ok(await this.view(await this.products.get(id)));
   }
 
   @Patch(':id')
+  @ApiData(AdminProduct)
   @ApiOperation({ summary: 'Update product fields. `null` clears supplierId, videoId or discount. Status has its own endpoint.' })
   async update(@Param() { id }: IdParam, @Body() dto: UpdateProductDto) {
     const { discount, ...rest } = dto;
@@ -116,12 +124,14 @@ export class AdminProductsController {
   }
 
   @Patch(':id/status')
+  @ApiData(AdminProduct)
   @ApiOperation({ summary: 'Change status. Publishing needs a supplier, a variant and an image.' })
   async status(@Param() { id }: IdParam, @Body() dto: StatusDto) {
     return ok(await this.view(await this.products.setStatus(id, dto.status)));
   }
 
   @Delete(':id')
+  @ApiData(AdminDeleted)
   @ApiOperation({ summary: 'Delete a draft product. Published products must be archived instead.' })
   async remove(@Param() { id }: IdParam) {
     await this.products.delete(id);
@@ -129,18 +139,21 @@ export class AdminProductsController {
   }
 
   @Post(':id/variants')
+  @ApiData(AdminProduct, { status: 201 })
   @ApiOperation({ summary: 'Add a variant.' })
   async addVariant(@Param() { id }: IdParam, @Body() dto: VariantDto) {
     return ok(await this.view(await this.products.addVariant(id, toVariant(dto))));
   }
 
   @Patch(':id/variants/:variantId')
+  @ApiData(AdminProduct)
   @ApiOperation({ summary: 'Update a variant (attributes, quantity, images). `null` clears sku, color or size.' })
   async updateVariant(@Param() { id, variantId }: VariantParams, @Body() dto: VariantPatchDto) {
     return ok(await this.view(await this.products.updateVariant(id, variantId, dto as VariantPatch)));
   }
 
   @Delete(':id/variants/:variantId')
+  @ApiData(AdminProduct)
   @ApiOperation({ summary: 'Remove a variant. A product keeps at least one.' })
   async removeVariant(@Param() { id, variantId }: VariantParams) {
     return ok(await this.view(await this.products.removeVariant(id, variantId)));

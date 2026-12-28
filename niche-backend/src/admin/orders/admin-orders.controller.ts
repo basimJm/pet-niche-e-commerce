@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiProperty, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
@@ -12,6 +13,9 @@ import { PaginationService } from '../../shared/application/pagination.service.j
 import { parseSort } from '../../shared/application/pagination.js';
 import { ok, paginated } from '../../shared/presentation/http/api-result.js';
 import { PaginationQueryDto } from '../../shared/presentation/http/pagination-query.dto.js';
+import { ApiData } from '../../shared/swagger/api-data.js';
+import { PageMeta } from '../../shared/swagger/common-schemas.js';
+import { AdminOrder, AdminOrderListItem } from './admin-orders.schemas.js';
 
 const SORT_FIELDS = { createdAt: 'createdAt', total: 'total', orderNumber: 'orderNumber', status: 'status' };
 
@@ -101,6 +105,7 @@ export class AdminOrdersController {
   }
 
   @Get()
+  @ApiData(z.array(AdminOrderListItem), { meta: PageMeta })
   @ApiOperation({ summary: 'List orders with filters and sorting.' })
   async list(@Query() query: OrderListQuery) {
     const page = this.pagination.resolve(query);
@@ -115,48 +120,56 @@ export class AdminOrdersController {
   }
 
   @Get(':id')
+  @ApiData(AdminOrder)
   @ApiOperation({ summary: 'Full order detail with timeline, suppliers, costs and refunds.' })
   async get(@Param() { id }: IdParam) {
     return this.view(await this.orders.get(id));
   }
 
   @Post(':id/transition')
+  @ApiData(AdminOrder, { status: 201 })
   @ApiOperation({ summary: 'Move the order to another status (see the state table in docs/api/order-state-machine.md).' })
   async transition(@CurrentAdmin() admin: Admin, @Param() { id }: IdParam, @Body() { to, ...input }: TransitionDto) {
     return this.view(await this.orders.transition((await this.orders.get(id)).id, admin.id, to, input));
   }
 
   @Patch(':id/suppliers/:supplierId')
+  @ApiData(AdminOrder)
   @ApiOperation({ summary: 'Advance one supplier fulfillment one step, or mark it DECLINED.' })
   async supplier(@CurrentAdmin() admin: Admin, @Param() { id, supplierId }: SupplierParam, @Body() dto: SupplierStatusDto) {
     return this.view(await this.orders.updateSupplier((await this.orders.get(id)).id, admin.id, supplierId, dto.status));
   }
 
   @Post(':id/switch-supplier')
+  @ApiData(AdminOrder, { status: 201 })
   @ApiOperation({ summary: 'Move items to another product/supplier without changing the customer price.' })
   async switch(@CurrentAdmin() admin: Admin, @Param() { id }: IdParam, @Body() dto: SwitchDto) {
     return this.view(await this.orders.switchSuppliers((await this.orders.get(id)).id, admin.id, dto.items, dto.reason));
   }
 
   @Post(':id/refunds')
+  @ApiData(AdminOrder, { status: 201 })
   @ApiOperation({ summary: 'Record a full or partial refund; total refunds never exceed the amount paid.' })
   async refund(@CurrentAdmin() admin: Admin, @Param() { id }: IdParam, @Body() dto: RefundDto) {
     return this.view(await this.orders.recordRefund((await this.orders.get(id)).id, admin.id, dto));
   }
 
   @Patch(':id/shipment')
+  @ApiData(AdminOrder)
   @ApiOperation({ summary: 'Update the current delivery attempt (cost, carrier tracking number, delivery person).' })
   async shipment(@CurrentAdmin() admin: Admin, @Param() { id }: IdParam, @Body() dto: ShipmentDto) {
     return this.view(await this.orders.updateShipment((await this.orders.get(id)).id, admin.id, dto));
   }
 
   @Post(':id/correct-status')
+  @ApiData(AdminOrder, { status: 201 })
   @ApiOperation({ summary: 'Undo the last status change, with a required reason. Not for CANCELLED or REJECTED.' })
   async correct(@CurrentAdmin() admin: Admin, @Param() { id }: IdParam, @Body() dto: CorrectionDto) {
     return this.view(await this.orders.correctLastStatus((await this.orders.get(id)).id, admin.id, dto.reason, dto.notify ?? false));
   }
 
   @Patch(':id/notes')
+  @ApiData(AdminOrder)
   @ApiOperation({ summary: 'Set the internal notes (never shown to customers).' })
   async notes(@Param() { id }: IdParam, @Body() dto: NotesDto) {
     return this.view(await this.orders.setNotes((await this.orders.get(id)).id, dto.notes));

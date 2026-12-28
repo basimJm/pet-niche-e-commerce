@@ -146,6 +146,7 @@ describe('reviews, notifications, banners and pages (e2e)', () => {
       expect(list.body.data[0]).toHaveProperty('customerId');
       await http().post(`${A}/reviews/${id}/hide`).send({}).expect(401);
       await as(tokenA, http().post(`${A}/reviews/${id}/hide`)).send({}).expect(401);
+      await admin(http().get(`${A}/reviews/${id}`)).expect(200);
       const hidden = await admin(http().post(`${A}/reviews/${id}/hide`)).send({ reason: 'spam' }).expect(200);
       expect(hidden.body.data).toMatchObject({ hidden: true, hiddenReason: 'spam' });
       expect(await rating()).toEqual({ average: 2.5, count: 2 });
@@ -277,6 +278,7 @@ describe('reviews, notifications, banners and pages (e2e)', () => {
       expect((await admin(http().get(`${A}/banners?isActive=false`)).expect(200)).body.data).toHaveLength(1);
       await admin(http().patch(`${A}/banners/${first.id}`)).send({ ctaLink: null }).expect(422);
       await admin(http().patch(`${A}/banners/${first.id}`)).send({ ctaLabel: null, ctaLink: null }).expect(200);
+      expect((await admin(http().get(`${A}/banners/${first.id}`)).expect(200)).body.data.id).toBe(first.id);
 
       await admin(http().delete(`${A}/banners/${first.id}`)).expect(200);
       await admin(http().get(`${A}/banners/${first.id}`)).expect(404);
@@ -302,6 +304,7 @@ describe('reviews, notifications, banners and pages (e2e)', () => {
       await admin(http().put(`${A}/pages/about`)).send({ ...page, content: { ar: '', en: 'Text' }, isPublished: false }).expect(200);
       await http().get(`${C}/pages/about`).expect(404);
       await admin(http().put(`${A}/pages/about`)).send(page).expect(200);
+      expect((await admin(http().get(`${A}/pages/about`)).expect(200)).body.data).toMatchObject({ slug: 'about', exists: true });
       const shown = await http().get(`${C}/pages/about`).expect(200);
       expect(shown.body.data).toMatchObject({ slug: 'about', title: { en: 'About' }, content: { ar: 'نص' } });
       expect(shown.body.data).not.toHaveProperty('isPublished');

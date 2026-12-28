@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { Body, Controller, Delete, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiProperty, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
@@ -10,6 +11,8 @@ import { parseSort } from '../../shared/application/pagination.js';
 import { ok } from '../../shared/presentation/http/api-result.js';
 import { BucketQuery, PagedDayRangeQuery, resolveOptionalRange, resolveRange } from './report-range.js';
 import { DashboardService } from '../../dashboard/dashboard.service.js';
+import { ApiData } from '../../shared/swagger/api-data.js';
+import { AdminFinanceReport, AdminFinanceReportMeta, AdminFinanceSupplierPayable, AdminFinanceShipmentSettlement, AdminFinanceNetSettlement, AdminFinancePayablesMeta, AdminFinanceShipmentsMeta } from './admin-finance.schemas.js';
 
 class OrderRefParam {
   @ApiProperty({ description: 'Order id or order number.' }) @IsString() @MaxLength(40) orderId!: string;
@@ -62,6 +65,7 @@ export class AdminFinanceController {
   ) {}
 
   @Get('report')
+  @ApiData(AdminFinanceReport, { meta: AdminFinanceReportMeta })
   @ApiOperation({
     summary: 'Gross/net sales, shipping revenue, refunds, supplier cost, delivery cost, profit, returns and a time series.',
     description: 'Dates are local days in the report time zone (Asia/Amman by default). Defaults to the last DASHBOARD_DEFAULT_RANGE_DAYS days.',
@@ -74,6 +78,7 @@ export class AdminFinanceController {
   }
 
   @Get('supplier-payments')
+  @ApiData(z.array(AdminFinanceSupplierPayable), { meta: AdminFinancePayablesMeta })
   @ApiOperation({ summary: 'Amounts owed to suppliers per (order, supplier) for delivered orders, with status and the pending total.' })
   async payables(@Query() q: PayableQuery) {
     const page = this.pagination.resolve(q);
@@ -83,18 +88,21 @@ export class AdminFinanceController {
   }
 
   @Post('supplier-payments/:orderId/:supplierId')
+  @ApiData(AdminFinanceSupplierPayable, { status: 201 })
   @ApiOperation({ summary: 'Record that the supplier was paid for this order.', description: '422 FINANCE_NOT_SETTLEABLE before delivery; 409 FINANCE_ALREADY_SETTLED when already recorded.' })
   async pay(@Param() { orderId, supplierId }: PayParams, @Body() dto: PayDto, @CurrentAdmin() admin: Admin) {
     return ok(await this.finance.markSupplierPaid(orderId, supplierId, admin.id, dto));
   }
 
   @Delete('supplier-payments/:orderId/:supplierId')
+  @ApiData(AdminFinanceSupplierPayable)
   @ApiOperation({ summary: 'Undo a recorded supplier payment (back to pending).' })
   async unpay(@Param() { orderId, supplierId }: PayParams) {
     return ok(await this.finance.undoSupplierPayment(orderId, supplierId));
   }
 
   @Get('delivery-settlements')
+  @ApiData(z.array(AdminFinanceShipmentSettlement), { meta: AdminFinanceShipmentsMeta })
   @ApiOperation({ summary: 'Delivered shipments (company hands over cash) and failed attempts (store owes the company its cost), with status and pending balances.' })
   async shipments(@Query() q: ShipmentQuery) {
     const page = this.pagination.resolve(q);
@@ -104,12 +112,14 @@ export class AdminFinanceController {
   }
 
   @Post('delivery-settlements/:orderId/:attemptId')
+  @ApiData(AdminFinanceShipmentSettlement, { status: 201 })
   @ApiOperation({ summary: 'Record that the company handed over the money of this shipment, or that the store paid the cost of a failed attempt.', description: '422 FINANCE_NOT_SETTLEABLE unless the attempt was delivered or failed with a cost; 409 FINANCE_ALREADY_SETTLED when already recorded.' })
   async receive(@Param() { orderId, attemptId }: ShipmentParams, @Body() dto: ReceiveDto, @CurrentAdmin() admin: Admin) {
     return ok(await this.finance.markShipmentReceived(orderId, attemptId, admin.id, dto));
   }
 
   @Post('delivery-companies/:companyId/net-settlement')
+  @ApiData(AdminFinanceNetSettlement, { status: 201 })
   @ApiOperation({
     summary: 'Settle every pending shipment and failed-attempt charge of one company at once, netted.',
     description: 'Returns { shipments, failedAttempts, received, paid, net }. net > 0: the company hands over that amount; net < 0: the store pays the company. Profit is never changed by settling.',
@@ -119,6 +129,7 @@ export class AdminFinanceController {
   }
 
   @Delete('delivery-settlements/:orderId/:attemptId')
+  @ApiData(AdminFinanceShipmentSettlement)
   @ApiOperation({ summary: 'Undo a recorded settlement (back to pending).' })
   async unreceive(@Param() { orderId, attemptId }: ShipmentParams) {
     return ok(await this.finance.undoShipmentSettlement(orderId, attemptId));

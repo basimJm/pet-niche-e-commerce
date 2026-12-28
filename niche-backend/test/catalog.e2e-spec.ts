@@ -97,6 +97,11 @@ describe('locations, catalog and media (e2e)', () => {
       expect(del.body.error.code).toBe('RESOURCE_IN_USE');
 
       await admin(http().patch(`${A}/locations/areas/${area.id}`)).send({ isActive: false }).expect(200);
+      expect((await admin(http().get(`${A}/locations/cities`)).expect(200)).body.data).toHaveLength(1);
+      expect((await admin(http().get(`${A}/locations/cities/${city.id}`)).expect(200)).body.data.id).toBe(city.id);
+      await admin(http().patch(`${A}/locations/cities/${city.id}`)).send({ sortOrder: 3 }).expect(200);
+      expect((await admin(http().get(`${A}/locations/areas`)).expect(200)).body.data).toHaveLength(1);
+      expect((await admin(http().get(`${A}/locations/areas/${area.id}`)).expect(200)).body.data.id).toBe(area.id);
       const cities = await http().get(`${C}/locations/cities`).expect(200);
       expect(cities.body.data).toHaveLength(1);
       const areas = await http().get(`${C}/locations/cities/${city.id}/areas`).expect(200);
@@ -119,6 +124,9 @@ describe('locations, catalog and media (e2e)', () => {
       expect(replaced.urls.thumb).not.toBe(first.urls.thumb);
       await http().get(new URL(first.urls.thumb!).pathname).expect(404);
       await http().get(new URL(replaced.urls.thumb).pathname).expect(200);
+
+      expect((await admin(http().get(`${A}/media/${first.id}`)).expect(200)).body.data.id).toBe(first.id);
+      expect((await admin(http().get(`${A}/media`)).expect(200)).body.data.map((m: { id: string }) => m.id)).toContain(first.id);
 
       await admin(http().delete(`${A}/media/${first.id}`)).expect(200);
       await http().get(new URL(replaced.urls.thumb).pathname).expect(404);
@@ -233,6 +241,13 @@ describe('locations, catalog and media (e2e)', () => {
       expect(res.status).toBe(201);
       const r = await admin(http().delete(`${A}/categories/${category.id}`)).expect(409);
       expect(r.body.error.code).toBe('RESOURCE_IN_USE');
+      expect((await admin(http().get(`${A}/products/${res.body.data.id}`)).expect(200)).body.data.id).toBe(res.body.data.id);
+      expect((await admin(http().get(`${A}/products`)).expect(200)).body.data.length).toBeGreaterThan(0);
+      expect((await admin(http().get(`${A}/categories`)).expect(200)).body.data.length).toBeGreaterThan(0);
+      expect((await admin(http().get(`${A}/categories/${category.id}`)).expect(200)).body.data.id).toBe(category.id);
+      await admin(http().patch(`${A}/categories/${category.id}`)).send({ sortOrder: 4 }).expect(200);
+      const spare = (await admin(http().post(`${A}/categories`)).send({ name: { ar: 'ز', en: `Spare ${new Types.ObjectId().toString()}` }, description: { ar: 'و', en: 'w' } }).expect(201)).body.data;
+      await admin(http().delete(`${A}/categories/${spare.id}`)).expect(200);
     });
 
     it('validates input with the whitelist', async () => {

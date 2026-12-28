@@ -1,7 +1,10 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import { Controller, Get, Param, Query, Req, UseGuards } from '@nestjs/common';
 import { ApiOperation, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
+import { z } from 'zod';
 import { IsEnum, IsInt, IsMongoId, IsOptional, IsString, Matches, Min } from 'class-validator';
+import { OptionalCustomerAuthGuard } from '../../auth/guards.js';
+import type { AuthenticatedRequest } from '../../auth/auth-request.js';
 import { CategoryService } from '../../categories/application/category.service.js';
 import { MediaService } from '../../media/application/media.service.js';
 import { ProductService } from '../../products/application/product.service.js';
@@ -10,6 +13,10 @@ import { parseSort } from '../../shared/application/pagination.js';
 import { PaginationService } from '../../shared/application/pagination.service.js';
 import { ok, paginated } from '../../shared/presentation/http/api-result.js';
 import { PaginationQueryDto } from '../../shared/presentation/http/pagination-query.dto.js';
+import { CustomerCategory, CustomerProduct, CustomerProductCard } from './customer-views.schemas.js';
+import { CatalogHomeService } from './catalog-home.service.js';
+import { ApiData } from '../../shared/swagger/api-data.js';
+import { PageMeta } from '../../shared/swagger/common-schemas.js';
 import { customerCategoryView, customerProductCard, customerProductView, productMediaIds } from './customer-views.js';
 
 class ProductSlugParam {
@@ -34,10 +41,12 @@ export class CustomerCatalogController {
     private readonly products: ProductService,
     private readonly media: MediaService,
     private readonly pagination: PaginationService,
+    private readonly home: CatalogHomeService,
   ) {}
 
   @Get('categories')
   @ApiOperation({ summary: 'Active categories in display order.' })
+  @ApiData(z.array(CustomerCategory), { meta: PageMeta })
   async listCategories(@Query() q: PaginationQueryDto) {
     const page = this.pagination.resolve(q);
     const { items, total } = await this.categories.list({ isActive: true }, page, [
@@ -50,6 +59,7 @@ export class CustomerCatalogController {
 
   @Get('categories/:idOrSlug')
   @ApiOperation({ summary: 'One active category by id or slug.' })
+  @ApiData(CustomerCategory)
   async category(@Param() { idOrSlug }: ProductSlugParam) {
     const category = await this.categories.getActive(idOrSlug);
     const media = await this.media.views(category.imageId ? [category.imageId] : []);
@@ -76,19 +86,42 @@ export class CustomerCatalogController {
 
   @Get('products')
   @ApiOperation({ summary: 'Product cards with filters (category, price range, availability) and sorting (createdAt, price).' })
+  @ApiData(z.array(CustomerProductCard), { meta: PageMeta })
   list(@Query() q: ProductListQuery) {
     return this.listProducts(q, '-createdAt');
   }
 
   @Get('products/new-arrivals')
   @ApiOperation({ summary: 'Newest products first.' })
+  @ApiData(z.array(CustomerProductCard), { meta: PageMeta })
   newArrivals(@Query() q: ProductListQuery) {
     q.sort = undefined;
     return this.listProducts(q, '-createdAt');
   }
 
+  private async cards(items: Awaited<ReturnType<CatalogHomeService['bestSellers']>>) {
+    const media = await this.media.views(items.flatMap((p) => p.mediaIds.slice(0, 1)));
+    return ok(items.map((p) => customerProductCard(p, media)));
+  }
+
+  @Get('products/best-sellers')
+  @ApiOperation({ summary: 'Best sellers: units in delivered orders over the admin-set window (setting catalog.bestSellersWindowDays), most sold first. Not paginated.' })
+  @ApiData(z.array(CustomerProductCard))
+  async bestSellers() {
+    return this.cards(await this.home.bestSellers());
+  }
+
+  @Get('products/recommended')
+  @UseGuards(OptionalCustomerAuthGuard)
+  @ApiOperation({ summary: 'Recommended products. Guests get admin-flagged products; a signed-in customer (optional bearer token) also gets products from the categories of past orders and wishlist. Not paginated.' })
+  @ApiData(z.array(CustomerProductCard))
+  async recommended(@Req() request: AuthenticatedRequest) {
+    return this.cards(await this.home.recommended(request.customer?.id));
+  }
+
   @Get('products/:idOrSlug')
   @ApiOperation({ summary: 'Product detail. Draft and archived products return 404.' })
+  @ApiData(CustomerProduct)
   async product(@Param() { idOrSlug }: ProductSlugParam) {
     const product = await this.products.getPublic(idOrSlug);
     const media = await this.media.views(productMediaIds([product]));
@@ -97,6 +130,7 @@ export class CustomerCatalogController {
 
   @Get('products/:idOrSlug/related')
   @ApiOperation({ summary: 'Other products from the same category.' })
+  @ApiData(z.array(CustomerProductCard))
   async related(@Param() { idOrSlug }: ProductSlugParam) {
     const product = await this.products.getPublic(idOrSlug);
     const items = await this.products.related(product);

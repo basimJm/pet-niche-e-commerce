@@ -3,6 +3,7 @@ import { ModulesContainer } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule, type OpenAPIObject } from '@nestjs/swagger';
 import { AdminApiModule } from '../../admin/admin-api.module.js';
 import { CustomerApiModule } from '../../customer/customer-api.module.js';
+import { errorResponses, registeredSchemas } from './api-data.js';
 import { AppConfig } from '../config/app-config.module.js';
 import { SharedApiModule } from '../api/shared-api.module.js';
 
@@ -44,17 +45,23 @@ export function buildSwaggerDocuments(
       })
       .build();
 
+  const withSchemas = (doc: OpenAPIObject): OpenAPIObject => ({
+    ...doc,
+    paths: errorResponses(doc.paths),
+    components: { ...doc.components, schemas: { ...doc.components?.schemas, ...registeredSchemas() } },
+  });
+
   return {
-    customer: SwaggerModule.createDocument(
+    customer: withSchemas(SwaggerModule.createDocument(
       app,
       base('Customer API', 'Public storefront API. Prefix: /api/v1/customer'),
       { include: [...collectModules(app, CustomerApiModule), ...collectModules(app, SharedApiModule)] },
-    ),
-    admin: SwaggerModule.createDocument(
+    )),
+    admin: withSchemas(SwaggerModule.createDocument(
       app,
       base('Admin API', 'Admin panel API. Prefix: /api/v1/admin'),
       { include: [...collectModules(app, AdminApiModule), ...collectModules(app, SharedApiModule)] },
-    ),
+    )),
   };
 }
 

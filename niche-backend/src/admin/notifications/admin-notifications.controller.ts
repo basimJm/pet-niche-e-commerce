@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { Body, Controller, Get, HttpCode, Param, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiProperty, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
@@ -10,6 +11,9 @@ import { AppError } from '../../shared/domain/app-error.js';
 import { ok, paginated } from '../../shared/presentation/http/api-result.js';
 import { PaginationQueryDto } from '../../shared/presentation/http/pagination-query.dto.js';
 import { IdParam, LocalizedDto } from '../catalog/catalog.dto.js';
+import { ApiData } from '../../shared/swagger/api-data.js';
+import { PageMeta } from '../../shared/swagger/common-schemas.js';
+import { AdminNotificationBroadcast } from './admin-notifications.schemas.js';
 
 class BroadcastDto {
   @ApiProperty({ type: LocalizedDto }) @ValidateNested() @Type(() => LocalizedDto) title!: LocalizedDto;
@@ -30,6 +34,7 @@ export class AdminNotificationsController {
 
   @Post('broadcast')
   @HttpCode(202)
+  @ApiData(AdminNotificationBroadcast, { status: 202 })
   @ApiOperation({ summary: 'Send an offer to every active customer. Delivery runs in the background; poll the broadcast for its status.' })
   async broadcast(@CurrentAdmin() admin: Admin, @Body() dto: BroadcastDto) {
     for (const [key, value] of Object.entries(dto.data ?? {})) {
@@ -39,6 +44,7 @@ export class AdminNotificationsController {
   }
 
   @Get('broadcasts')
+  @ApiData(z.array(AdminNotificationBroadcast), { meta: PageMeta })
   @ApiOperation({ summary: 'Past broadcasts, newest first.' })
   async list(@Query() q: PaginationQueryDto) {
     const page = this.pagination.resolve(q);
@@ -47,6 +53,7 @@ export class AdminNotificationsController {
   }
 
   @Get('broadcasts/:id')
+  @ApiData(AdminNotificationBroadcast)
   @ApiOperation({ summary: 'One broadcast with its delivery status (`pending`, `sending`, `sent`) and recipient count.' })
   async get(@Param() { id }: IdParam) {
     return ok(await this.broadcasts.get(id));

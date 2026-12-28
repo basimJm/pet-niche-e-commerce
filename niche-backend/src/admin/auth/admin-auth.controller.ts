@@ -8,6 +8,8 @@ import { AuthCookies, publicTokens } from '../../auth/auth-cookies.js';
 import { AdminAuthGuard, CurrentAdmin, TrustedOriginGuard } from '../../auth/guards.js';
 import { ok } from '../../shared/presentation/http/api-result.js';
 import { RateLimit } from '../../shared/presentation/http/rate-limit.guard.js';
+import { ApiData } from '../../shared/swagger/api-data.js';
+import { AdminAuthLogin, AdminAuthLoggedOut, AdminAuthProfile, AdminAuthTokens } from './admin-auth.schemas.js';
 
 export class AdminLoginDto {
   @ApiProperty({ example: 'owner@example.test' }) @IsEmail() @MaxLength(200) email!: string;
@@ -25,6 +27,7 @@ export class AdminAuthController {
   @Post('login')
   @HttpCode(200)
   @RateLimit('AUTH')
+  @ApiData(AdminAuthLogin)
   @ApiOperation({ summary: 'Sign in with email and password.' })
   async login(@Body() dto: AdminLoginDto, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const { admin, tokens } = await this.auth.login(dto.email, dto.password, this.cookies.context(req));
@@ -36,6 +39,7 @@ export class AdminAuthController {
   @HttpCode(200)
   @RateLimit('AUTH')
   @UseGuards(TrustedOriginGuard)
+  @ApiData(AdminAuthTokens)
   @ApiOperation({ summary: 'Rotate the refresh cookie and return a new access token.' })
   async refresh(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     try {
@@ -51,6 +55,7 @@ export class AdminAuthController {
   @Post('logout')
   @HttpCode(200)
   @UseGuards(TrustedOriginGuard)
+  @ApiData(AdminAuthLoggedOut)
   @ApiOperation({ summary: 'End this session and clear the refresh cookie.' })
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     await this.auth.logout(this.cookies.read('admin', req));
@@ -61,6 +66,7 @@ export class AdminAuthController {
   @Get('me')
   @ApiBearerAuth()
   @UseGuards(AdminAuthGuard)
+  @ApiData(AdminAuthProfile)
   @ApiOperation({ summary: 'The signed-in admin.' })
   me(@CurrentAdmin() admin: Admin) {
     return ok(toAdminProfile(admin));

@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { Body, Controller, Get, HttpCode, Param, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
@@ -11,6 +12,9 @@ import { ok, paginated } from '../../shared/presentation/http/api-result.js';
 import { PaginationQueryDto } from '../../shared/presentation/http/pagination-query.dto.js';
 import { QueryBoolean } from '../../shared/presentation/http/query-boolean.js';
 import { IdParam } from '../catalog/catalog.dto.js';
+import { ApiData } from '../../shared/swagger/api-data.js';
+import { PageMeta } from '../../shared/swagger/common-schemas.js';
+import { AdminReview } from './admin-reviews.schemas.js';
 
 class AdminReviewListQuery extends PaginationQueryDto {
   @ApiPropertyOptional() @IsOptional() @IsMongoId() productId?: string;
@@ -37,6 +41,7 @@ export class AdminReviewsController {
   ) {}
 
   @Get()
+  @ApiData(z.array(AdminReview), { meta: PageMeta })
   @ApiOperation({ summary: 'List reviews, hidden ones included, with filters and sorting (createdAt, rating).' })
   async list(@Query() q: AdminReviewListQuery) {
     const page = this.pagination.resolve(q);
@@ -46,6 +51,7 @@ export class AdminReviewsController {
   }
 
   @Get(':id')
+  @ApiData(AdminReview)
   @ApiOperation({ summary: 'One review.' })
   async get(@Param() { id }: IdParam) {
     return ok(adminReviewView(await this.reviews.get(id)));
@@ -53,6 +59,7 @@ export class AdminReviewsController {
 
   @Post(':id/hide')
   @HttpCode(200)
+  @ApiData(AdminReview)
   @ApiOperation({ summary: 'Hide a review. It leaves the product page, the average and the count.' })
   async hide(@Param() { id }: IdParam, @Body() dto: HideReviewDto) {
     return ok(adminReviewView(await this.reviews.setHidden(id, true, dto.reason)));
@@ -60,6 +67,7 @@ export class AdminReviewsController {
 
   @Post(':id/unhide')
   @HttpCode(200)
+  @ApiData(AdminReview)
   @ApiOperation({ summary: 'Show a hidden review again.' })
   async unhide(@Param() { id }: IdParam) {
     return ok(adminReviewView(await this.reviews.setHidden(id, false)));

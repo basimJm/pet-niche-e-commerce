@@ -15,6 +15,11 @@ import { ok, paginated } from '../../shared/presentation/http/api-result.js';
 import { PaginationQueryDto } from '../../shared/presentation/http/pagination-query.dto.js';
 import { RateLimit } from '../../shared/presentation/http/rate-limit.guard.js';
 import { customerProductCard } from '../catalog/customer-views.js';
+import { ApiData } from '../../shared/swagger/api-data.js';
+import { z } from 'zod';
+import { Empty, pageMetaWith } from '../../shared/swagger/common-schemas.js';
+import { CustomerProductCard } from '../catalog/customer-views.schemas.js';
+import { CustomerRecentSearch, CustomerSearchSuggestion } from './customer-search.schemas.js';
 
 const SORTS: Record<string, SearchSort> = {
   relevance: 'relevance',
@@ -53,6 +58,7 @@ export class CustomerSearchController {
   @Get()
   @RateLimit('SEARCH')
   @UseGuards(OptionalCustomerAuthGuard)
+  @ApiData(z.array(CustomerProductCard), { meta: pageMetaWith({ popularSearches: z.array(z.string()).optional() }) })
   @ApiOperation({
     summary: 'Search products. Sort: relevance (default), price, -price, createdAt, -createdAt. Optional bearer token records recent searches.',
   })
@@ -79,6 +85,7 @@ export class CustomerSearchController {
 
   @Get('suggestions')
   @RateLimit('SEARCH')
+  @ApiData(z.array(CustomerSearchSuggestion))
   @ApiOperation({ summary: 'Autocomplete: up to SEARCH_SUGGESTIONS_LIMIT products matching the typed prefix. Short input returns an empty list.' })
   async suggestions(@Query() { q }: SuggestQuery) {
     const items = await this.search.suggest(q);
@@ -86,6 +93,7 @@ export class CustomerSearchController {
   }
 
   @Get('popular')
+  @ApiData(z.array(z.string()))
   @ApiOperation({ summary: 'Most searched terms.' })
   async popular() {
     return ok(await this.history.popular());
@@ -94,6 +102,7 @@ export class CustomerSearchController {
   @Get('recent')
   @UseGuards(CustomerAuthGuard)
   @ApiBearerAuth()
+  @ApiData(z.array(CustomerRecentSearch))
   @ApiOperation({ summary: 'The signed-in customer’s recent searches, newest first.' })
   async recent(@CurrentCustomer() customer: Customer) {
     return ok(await this.history.recent(customer.id));
@@ -103,6 +112,7 @@ export class CustomerSearchController {
   @HttpCode(200)
   @UseGuards(CustomerAuthGuard)
   @ApiBearerAuth()
+  @ApiData(Empty)
   @ApiOperation({ summary: 'Clear all recent searches.' })
   async clear(@CurrentCustomer() customer: Customer) {
     await this.history.clearRecent(customer.id);
@@ -113,6 +123,7 @@ export class CustomerSearchController {
   @HttpCode(200)
   @UseGuards(CustomerAuthGuard)
   @ApiBearerAuth()
+  @ApiData(Empty)
   @ApiOperation({ summary: 'Remove one recent search.' })
   async remove(@CurrentCustomer() customer: Customer, @Param() { id }: RecentParam) {
     if (!(await this.history.deleteRecent(customer.id, id))) throw new AppError('RESOURCE_NOT_FOUND');

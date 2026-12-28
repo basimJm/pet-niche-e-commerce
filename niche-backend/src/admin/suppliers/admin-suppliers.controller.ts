@@ -13,6 +13,17 @@ import { SupplierService } from '../../suppliers/application/supplier.service.js
 import type { Supplier } from '../../suppliers/domain/supplier.js';
 import { IdParam } from '../catalog/catalog.dto.js';
 import { PagedDayRangeQuery, resolveOptionalRange } from '../finance/report-range.js';
+import { z } from 'zod';
+import { ApiData } from '../../shared/swagger/api-data.js';
+import { PageMeta, pageMetaWith } from '../../shared/swagger/common-schemas.js';
+import { AdminDeleted } from '../catalog/admin-views.schemas.js';
+import {
+  AdminSupplier,
+  AdminSupplierDetail,
+  AdminSupplierPayable,
+  AdminSupplierPayablesPending,
+  AdminSupplierProduct,
+} from './admin-suppliers.schemas.js';
 
 const PHONE = /^\+?[0-9]{7,15}$/;
 
@@ -60,7 +71,7 @@ const supplierView = (s: Supplier) => ({
   address: s.address ?? null,
   isActive: s.isActive,
   notes: s.notes,
-  createdAt: s.createdAt,
+  createdAt: s.createdAt.toISOString(),
 });
 
 const SORT = { createdAt: 'createdAt', name: 'name' };
@@ -78,6 +89,7 @@ export class AdminSuppliersController {
   ) {}
 
   @Get()
+  @ApiData(z.array(AdminSupplier), { meta: PageMeta })
   @ApiOperation({ summary: 'List suppliers.' })
   async list(@Query() q: SupplierListQuery) {
     const page = this.pagination.resolve(q);
@@ -87,12 +99,14 @@ export class AdminSuppliersController {
   }
 
   @Post()
+  @ApiData(AdminSupplier, { status: 201 })
   @ApiOperation({ summary: 'Create a supplier.' })
   async create(@Body() dto: SupplierBodyDto) {
     return ok(supplierView(await this.suppliers.create(Object.assign({}, dto, { isActive: dto.isActive ?? true, notes: dto.notes ?? '' }))));
   }
 
   @Get(':id')
+  @ApiData(AdminSupplierDetail)
   @ApiOperation({ summary: 'Supplier details with product counts and the financial/performance summary.' })
   async get(@Param() { id }: IdParam) {
     const supplier = await this.suppliers.get(id);
@@ -101,12 +115,14 @@ export class AdminSuppliersController {
   }
 
   @Patch(':id')
+  @ApiData(AdminSupplier)
   @ApiOperation({ summary: 'Update a supplier. Set isActive=false to stop assigning it to new products.' })
   async update(@Param() { id }: IdParam, @Body() dto: SupplierPatchDto) {
     return ok(supplierView(await this.suppliers.update(id, dto)));
   }
 
   @Delete(':id')
+  @ApiData(AdminDeleted)
   @ApiOperation({ summary: 'Delete a supplier.', description: '409 RESOURCE_IN_USE while it has products or orders; deactivate it instead.' })
   async remove(@Param() { id }: IdParam) {
     await this.suppliers.delete(id);
@@ -114,6 +130,7 @@ export class AdminSuppliersController {
   }
 
   @Get(':id/products')
+  @ApiData(z.array(AdminSupplierProduct), { meta: PageMeta })
   @ApiOperation({ summary: 'Products of this supplier with price, cost and stock.' })
   async products(@Param() { id }: IdParam, @Query() q: PaginationQueryDto) {
     await this.suppliers.get(id);
@@ -123,6 +140,7 @@ export class AdminSuppliersController {
   }
 
   @Get(':id/payments')
+  @ApiData(z.array(AdminSupplierPayable), { meta: pageMetaWith({ pending: AdminSupplierPayablesPending }) })
   @ApiOperation({ summary: 'Payment history and outstanding balance per order. Order history: GET /admin/orders?supplierId=.' })
   async payments(@Param() { id }: IdParam, @Query() q: PaymentsQuery) {
     await this.suppliers.get(id);
@@ -130,6 +148,7 @@ export class AdminSuppliersController {
     const range = resolveOptionalRange(q.from, q.to, this.finance.timeZone);
     const direction = parseSort(q.sort, { deliveredAt: 'deliveredAt' }, [{ field: 'deliveredAt', direction: -1 }])[0]?.direction;
     const { items, total, pending } = await this.finance.listSupplierPayables({ supplierId: id, status: q.status, ...range }, page, direction);
-    return ok(items, { meta: { ...this.pagination.meta(page, total), pending } });
+    const rows = items.map((r) => ({ ...r, deliveredAt: r.deliveredAt.toISOString(), paidAt: r.paidAt?.toISOString() ?? null }));
+    return ok(rows, { meta: { ...this.pagination.meta(page, total), pending } });
   }
 }
