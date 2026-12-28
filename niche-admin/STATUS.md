@@ -85,9 +85,11 @@ Format: question, choice, why, how to change.
 - Page editor: unknown slug answers 404, the screen offers an empty new page. Customers tag filter is a select fed by `GET /admin/customers/tags` (the free-text filter option was removed from the table kit). Login sends the active locale as `Accept-Language`.
 - Totals: 172 unit tests at 100% coverage, 262 e2e, 5 mock-exclusion (6 node tests), 5 perf pages, 46 integration, 15 dev smoke; `build:node` and `cf:build` succeed (both need a temporary `.env.prod` copied from `.env.prod.example`).
 
+## Task 4 results (order area names)
+- Orders list has an Area column and the detail facts an Area row (`deliveryAreaName`, `deliveryCityName`, localized, dash fallback `admin.common.dash`). Mocks carry the fields. 173 unit tests at 100%, 262 e2e (order snapshots regenerated), 46 integration pass.
+
 ## Shared requests
 - `@testing-library/user-event` as a shared dev dependency.
 - `pnpm-lock.yaml` (root) changed because `lighthouse` and `chrome-launcher` were added as devDependencies of niche-admin only.
 - The seeded admin backend lists only `http://localhost:3200` and `3201` in `CORS_ORIGINS`; any other frontend port fails CORS.
 - CSP: the admin sends `frame-ancestors/base-uri/object-src/form-action` only. A full `script-src` needs a nonce setup in Next.js (later hardening).
-- Optional: orders could carry the delivery area name in the list for the table.

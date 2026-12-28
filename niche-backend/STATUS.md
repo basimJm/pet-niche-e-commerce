@@ -24,5 +24,8 @@ Reviewed customer/admin auth, cookies, CORS, rate limits, validation, mass assig
 ## Hardening 2 (task 6)
 `SWAGGER_ENABLED` unset: on outside production, off in production. OTP, login, refresh, register and order-creation rate limits fail closed (`503 SERVICE_UNAVAILABLE`) when Redis is down; other routes keep `RATE_LIMIT_FAIL_OPEN`. Client IP: `TRUSTED_PROXY_MODE=none|cloudflare` and `TRUSTED_PROXY_CIDRS` (default ignores spoofable headers; e2e proves it); setup in PRODUCTION.md. Frontend revalidation through the outbox (`REVALIDATE_URL`, `REVALIDATE_SECRET`, `REVALIDATE_TIMEOUT_MS`, `REVALIDATE_MAX_ATTEMPTS`; fake-receiver e2e). `GET /admin/pages/:slug` unknown slug is `404 RESOURCE_NOT_FOUND`; admin and customer login errors follow `Accept-Language` (tested); new `GET /admin/customers/tags` returns `string[]` (sorted, max 200). CI: backend.yml now has an e2e job with MongoDB rs0, Redis and Typesense containers; it could not be run locally (GitHub Actions), watch the first PR run.
 
+## Orders: delivery area (task 9)
+Admin order list, detail and every action response also carry `deliveryAreaName` and `deliveryCityName` (`{ ar, en } | null`, from the order's address snapshot).
+
 ## Next
 Owner asks: commit, push `server`, open a PR. Then start the customer and admin apps from [../docs/api/index.md](../docs/api/index.md).

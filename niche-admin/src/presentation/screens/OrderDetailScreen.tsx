@@ -327,7 +327,7 @@ function Refunds({ order }: { order: Order }) {
 }
 
 export function OrderView({ order, reload }: { order: Order; reload: () => void }) {
-  const { t, href, date } = useLocale();
+  const { t, href, date, text } = useLocale();
   const gateway = useGateway();
   const toast = useToast();
   const [dialog, setDialog] = useState<Dialog>(null);
@@ -361,6 +361,10 @@ export function OrderView({ order, reload }: { order: Order; reload: () => void 
                 <Link href={href(`/customers/${order.customerId}`)}>{order.customerName ?? order.customerId}</Link>
                 {order.customerPhone ? <small> <bdi>{order.customerPhone}</bdi></small> : null}
               </dd>
+            </div>
+            <div className="facts__row">
+              <dt>{t('admin.orders.area')}</dt>
+              <dd>{order.deliveryAreaName ? [text(order.deliveryAreaName), order.deliveryCityName ? text(order.deliveryCityName) : null].filter(Boolean).join(', ') : t('admin.common.dash')}</dd>
             </div>
             <div className="facts__row">
               <dt>{t('admin.orders.created')}</dt>

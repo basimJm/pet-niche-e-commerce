@@ -71,6 +71,8 @@ export function adminOrderView(order: Order, views: Views, detail: boolean, cust
     customerId: order.customerId,
     customerName: customer?.name ?? null,
     customerPhone: customer?.phone ?? null,
+    deliveryAreaName: order.address?.areaName ?? null,
+    deliveryCityName: order.address?.cityName ?? null,
     status: order.status,
     customerStatus: customerStatus(order.status, order.customerRank),
     preparationStarted: order.preparationStarted,

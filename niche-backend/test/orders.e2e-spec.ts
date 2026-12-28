@@ -273,8 +273,10 @@ describe('orders (e2e)', () => {
     const T = `${A}/orders/${ok.id}`;
     const listed = await admin(http().get(`${A}/orders?status=DELIVERED&limit=5`)).expect(200);
     expect(listed.body.data.length).toBeGreaterThan(0);
-    expect(listed.body.data[0]).toMatchObject({ customerName: 'A B', customerPhone: expect.stringMatching(/^\+962/) });
-    expect((await admin(http().get(T)).expect(200)).body.data).toMatchObject({ customerName: 'A B', customerPhone: expect.stringMatching(/^\+962/) });
+    expect(listed.body.data[0]).toMatchObject({ customerName: 'A B', customerPhone: expect.stringMatching(/^\+962/), deliveryAreaName: expect.objectContaining({ ar: expect.any(String), en: expect.any(String) }), deliveryCityName: expect.objectContaining({ ar: expect.any(String), en: expect.any(String) }) });
+    const place = { deliveryAreaName: expect.objectContaining({ ar: expect.any(String), en: expect.any(String) }), deliveryCityName: expect.objectContaining({ ar: expect.any(String), en: expect.any(String) }) };
+    expect((await admin(http().get(T)).expect(200)).body.data).toMatchObject({ customerName: 'A B', customerPhone: expect.stringMatching(/^\+962/), ...place });
+    expect((await admin(http().patch(`${T}/notes`)).send({ notes: 'place' }).expect(200)).body.data).toMatchObject(place);
     await admin(http().patch(`${T}/shipment`)).send({ cost: 350, trackingNumber: 'TRK1' }).expect(200);
     await admin(http().patch(`${T}/notes`)).send({ notes: 'internal' }).expect(200);
     const refunded = await admin(http().post(`${T}/refunds`)).send({ amount: 1000, supplierRefund: 500, note: 'damaged' }).expect(201);

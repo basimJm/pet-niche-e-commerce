@@ -146,7 +146,7 @@ export const shipment = (order: Order, body: Body): Response => {
 };
 
 export const listItem = (order: Order): S['AdminOrderListItem'] => ({
-  id: order.id, orderNumber: order.orderNumber, customerId: order.customerId, customerName: order.customerName, customerPhone: order.customerPhone, status: order.status, customerStatus: order.customerStatus, preparationStarted: order.preparationStarted,
+  id: order.id, orderNumber: order.orderNumber, customerId: order.customerId, customerName: order.customerName, customerPhone: order.customerPhone, deliveryAreaName: order.deliveryAreaName, deliveryCityName: order.deliveryCityName, status: order.status, customerStatus: order.customerStatus, preparationStarted: order.preparationStarted,
   version: order.version, total: order.total, deliveryFee: order.deliveryFee, returnKind: order.returnKind, suppliers: order.suppliers, createdAt: order.createdAt, updatedAt: order.updatedAt,
 });
 

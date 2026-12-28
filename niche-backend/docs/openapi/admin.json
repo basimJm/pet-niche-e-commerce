@@ -13441,6 +13441,22 @@
             "nullable": true,
             "type": "string"
           },
+          "deliveryAreaName": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedText"
+              }
+            ]
+          },
+          "deliveryCityName": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedText"
+              }
+            ]
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -13503,6 +13519,8 @@
           "customerId",
           "customerName",
           "customerPhone",
+          "deliveryAreaName",
+          "deliveryCityName",
           "status",
           "customerStatus",
           "preparationStarted",
@@ -13943,6 +13961,22 @@
             "nullable": true,
             "type": "string"
           },
+          "deliveryAreaName": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedText"
+              }
+            ]
+          },
+          "deliveryCityName": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedText"
+              }
+            ]
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -14068,6 +14102,8 @@
           "customerId",
           "customerName",
           "customerPhone",
+          "deliveryAreaName",
+          "deliveryCityName",
           "status",
           "customerStatus",
           "preparationStarted",
