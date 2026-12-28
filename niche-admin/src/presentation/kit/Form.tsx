@@ -200,3 +200,28 @@ export function FormDialog({ title, fields, row = null, mode = 'create', message
     </Modal>
   );
 }
+
+/** A form that lives on the page (notes, settings, one record) instead of in a dialog. */
+export function InlineForm({ fields, row = null, mode = 'update', onSubmit, label }: { fields: FieldSpec[]; row?: Values | null; mode?: 'create' | 'update'; onSubmit: (body: Values) => Promise<void>; label?: string }) {
+  const { t } = useLocale();
+  const form = useForm(fields, row);
+  return (
+    <form
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        void form.submit(mode, onSubmit);
+      }}
+    >
+      <FormFields fields={fields} form={form} mode={mode} />
+      {form.formError ? (
+        <p className="field__error" role="alert">
+          {form.formError}
+        </p>
+      ) : null}
+      <Button type="submit" variant="primary" disabled={form.busy}>
+        {form.busy ? t('admin.common.saving') : (label ?? t('admin.common.save'))}
+      </Button>
+    </form>
+  );
+}

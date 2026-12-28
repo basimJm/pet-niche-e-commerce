@@ -37,9 +37,9 @@ Shared package tasks are in [../packages/STATUS.md](../packages/STATUS.md).
 - [x] A-03 A2 Dashboard (API: cards, charts)
 - [x] A-04 A3 and A4 Orders list and detail with the state-machine actions allowed per status ([../docs/api/order-state-machine.md](../docs/api/order-state-machine.md))
 - [x] A-05 A5, A6, A7 Catalog: products (full-page form, variants, gallery, status, delete drafts), categories, media upload and replace
-- [ ] A-06 A8 Customers
-- [ ] A-07 A9, A10 Suppliers and delivery companies
-- [ ] A-08 A11 Finance
+- [x] A-06 A8 Customers
+- [x] A-07 A9, A10 Suppliers and delivery companies
+- [x] A-08 A11 Finance
 - [x] A-09 A12 Locations (cities and areas on one page)
 - [ ] A-10 A13, A14, A15, A16 Content: reviews, broadcasts, banners, pages
 - [ ] A-11 A17, A18 Settings and system tools

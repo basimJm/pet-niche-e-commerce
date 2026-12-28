@@ -16,4 +16,5 @@ export const ui = {
   recentDays: 30,
   maxChartRows: 8,
   optionsLimit: 100,
+  whatsappUrl: 'https://wa.me/',
 } as const;
