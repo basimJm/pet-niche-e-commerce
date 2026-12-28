@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Button, ButtonLink, StateMessage } from '@niche/ui';
+import { Button, StateMessage } from '@niche/ui';
 import { translate } from '@/i18n';
 import { errorMessage, isApiError, isNotFound } from '../../application/errors';
 import { imageUrl } from '../../domain/media';
@@ -12,6 +12,7 @@ import { Async } from '../states/Async';
 import { useLocale, useServices, useToast } from '../providers/AppProviders';
 import { date, money } from '../view-models';
 import { statusLabel } from './status';
+import { AppLink, ButtonLink } from '@/presentation/links';
 
 export function OrderDetailView({ number, justPlaced }: { number: string; justPlaced: boolean }) {
   const locale = useLocale();
@@ -52,7 +53,7 @@ export function OrderDetailView({ number, justPlaced }: { number: string; justPl
           return (
             <>
               {justPlaced ? <StateMessage kind="success" title={t('checkout.placed')} action={<p>{t('orders.thanks')}</p>} /> : null}
-              <a className="back-link" href={`/${locale}/orders`}>{t('orders.back')}</a>
+              <AppLink className="back-link" href={`/${locale}/orders`}>{t('orders.back')}</AppLink>
               <h1 className="section__title">{t('orders.number', { number: order.orderNumber })}</h1>
               <p className="ui-muted">{t('orders.placedOn', { date: date(order.createdAt, locale, true) })}</p>
               <p><span className="status" data-status={order.status}>{statusLabel(locale, order.status)}</span></p>

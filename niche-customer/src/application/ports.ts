@@ -1,6 +1,6 @@
 import type { Page } from '@niche/api-client';
 import type {
-  Address, AddressInput, AddressPatch, AppNotification, Area, Banner, Cart, Category, City, Order, OrderSummary, OwnReview, PageLink, PageMeta,
+  Address, AddressInput, AddressPatch, AppNotification, Area, Banner, Cart, Category, City, Order, OrderSummary, OwnReview, OwnReviewListItem, SitemapProduct, PageLink, PageMeta,
   PlaceOrderInput, Product, ProductCard, Profile, RatingSummary, RecentSearch, RegistrationInput, Review, StaticPage, Suggestion,
 } from '../domain/types';
 
@@ -33,6 +33,8 @@ export interface CatalogGateway {
   product(idOrSlug: string): Promise<Product | null>;
   related(idOrSlug: string): Promise<ProductCard[]>;
   reviews(idOrSlug: string, query: { page?: number; limit?: number; sort?: string; rating?: number }): Promise<ReviewsPage>;
+  /** Slug and last update of every published product, one page at a time (sitemap only). */
+  sitemapProducts(page: number, limit: number): Promise<Page<SitemapProduct[]>>;
 }
 
 export interface SearchResults {
@@ -105,7 +107,7 @@ export interface NotificationsGateway {
 }
 
 export interface ReviewsGateway {
-  mine(page: number, limit: number): Promise<Page<OwnReview[]>>;
+  mine(page: number, limit: number): Promise<Page<OwnReviewListItem[]>>;
   forProduct(idOrSlug: string): Promise<OwnReview | null>;
   save(idOrSlug: string, input: { rating: number; comment?: string }): Promise<OwnReview>;
 }

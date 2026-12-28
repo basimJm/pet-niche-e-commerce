@@ -10,7 +10,6 @@ import { WishlistButton } from './WishlistButton';
 import { Breadcrumb } from './catalog/Breadcrumb';
 import { CatalogSkeleton } from './catalog/CatalogSkeleton';
 import { Pagination, pageWindow } from './catalog/Pagination';
-import { LinkInterceptor } from './layout/LinkInterceptor';
 import { LocaleSwitch } from './layout/LocaleSwitch';
 import { statusLabel } from './orders/status';
 import { Stars } from './product/Stars';
@@ -127,47 +126,6 @@ describe('LocaleSwitch', () => {
     rerender(<LocaleSwitch locale="ar" />);
     expect(screen.getByRole('link')).toHaveAttribute('hreflang', 'en');
     window.history.pushState({}, '', '/');
-  });
-});
-
-describe('LinkInterceptor', () => {
-  const click = (a: HTMLAnchorElement, init: MouseEventInit = {}) => {
-    const event = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0, ...init });
-    a.dispatchEvent(event);
-    return event.defaultPrevented;
-  };
-  const anchor = (href: string, attrs: Record<string, string> = {}) => {
-    const a = document.createElement('a');
-    a.href = href;
-    for (const [k, v] of Object.entries(attrs)) a.setAttribute(k, v);
-    a.textContent = 'x';
-    document.body.append(a);
-    return a;
-  };
-
-  it('routes internal clicks through the router and leaves the rest alone', () => {
-    const view = render(<LinkInterceptor />);
-    expect(click(anchor('/en/cart?x=1#h'))).toBe(true);
-    expect(router.push).toHaveBeenCalledWith('/en/cart?x=1#h');
-    router.push.mockClear();
-    const skipped = [
-      click(anchor('https://other.test/x')),
-      click(anchor('/en/x', { target: '_blank' })),
-      click(anchor('/en/x', { download: '' })),
-      click(anchor('/en/x', { 'data-reload': '' })),
-      click(anchor('/en/x'), { button: 1 }),
-      click(anchor('/en/x'), { ctrlKey: true }),
-      click(anchor(`${window.location.pathname}${window.location.search}#only-hash`)),
-    ];
-    expect(skipped).toEqual(Array(7).fill(false));
-    const outside = document.createElement('div');
-    document.body.append(outside);
-    outside.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
-    document.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
-    expect(router.push).not.toHaveBeenCalled();
-    view.unmount();
-    expect(click(anchor('/en/y'))).toBe(false);
-    document.body.innerHTML = '';
   });
 });
 

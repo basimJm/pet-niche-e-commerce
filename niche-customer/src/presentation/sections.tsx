@@ -1,19 +1,19 @@
 import { type Locale } from '@niche/core';
 import { translate } from '@/i18n';
-import { ButtonLink, ProductCard, ProductCardSkeleton, StateMessage } from '@niche/ui';
+import { ProductCard, ProductCardSkeleton, StateMessage } from '@niche/ui';
 import type { Section } from '../application/home';
 import { imageUrl } from '../domain/media';
 import type { Category, ProductCard as ProductCardData } from '../domain/types';
 import { toCardProps } from './view-models';
 import { WishlistButton } from './WishlistButton';
+import { AppLink, ButtonLink } from '@/presentation/links';
 
 export function ProductGrid({ products, locale }: { products: ProductCardData[]; locale: Locale }) {
   return (
     <ul className="grid">
       {products.map((p) => (
         <li key={p.id} className="grid__item">
-          <ProductCard {...toCardProps(p, locale)} />
-          <WishlistButton productId={p.id} />
+          <ProductCard {...toCardProps(p, locale)} cornerAction={<WishlistButton productId={p.id} />} />
         </li>
       ))}
     </ul>
@@ -29,6 +29,16 @@ export function ProductGridSkeleton({ count = 4 }: { count?: number }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Placeholder while a section streams in; the title is known, the content is not. */
+export function SectionSkeleton({ title, locale, count = 4 }: { title: string; locale: Locale; count?: number }) {
+  return (
+    <section className="section" aria-busy="true" aria-label={translate(locale, 'common.loading')}>
+      <h2 className="section__title">{title}</h2>
+      <ProductGridSkeleton count={count} />
+    </section>
   );
 }
 
@@ -53,10 +63,10 @@ export function CategoryTiles({ categories, locale }: { categories: Category[]; 
         const src = imageUrl(c.image, 'thumb');
         return (
           <li key={c.id}>
-            <a className="tile" href={`/${locale}/categories/${encodeURIComponent(c.slug)}`}>
+            <AppLink className="tile" href={`/${locale}/categories/${encodeURIComponent(c.slug)}`}>
               {src ? <img src={src} alt="" loading="lazy" /> : null}
               <span>{c.name[locale]}</span>
-            </a>
+            </AppLink>
           </li>
         );
       })}

@@ -1,5 +1,6 @@
 import path from 'node:path';
 import type { NextConfig } from 'next';
+import { securityHeaders } from './security-headers';
 
 const monorepoRoot = path.resolve(import.meta.dirname, '..');
 
@@ -22,7 +23,7 @@ const config: NextConfig = {
   async headers() {
     return [
       { source: '/_next/static/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
-      { source: '/((?!_next/static).*)', headers: [{ key: 'Cache-Control', value: 'no-cache' }] },
+      { source: '/((?!_next/static).*)', headers: [{ key: 'Cache-Control', value: 'no-cache' }, ...securityHeaders({ apiBaseUrl: process.env.NEXT_PUBLIC_API_BASE_URL, development: process.env.NODE_ENV !== 'production' })] },
     ];
   },
   async redirects() {

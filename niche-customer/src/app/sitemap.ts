@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { LOCALES } from '@niche/core';
+import { allSitemapProducts } from '../application/sitemap';
 import { config } from '../infrastructure/config';
 import { createCatalogGateway } from '../infrastructure/catalog-gateway';
 import { createContentGateway } from '../infrastructure/content-gateway';
@@ -12,7 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const catalog = createCatalogGateway(locale);
     const [categories, products, pages] = await Promise.all([
       catalog.categories().catch(() => []),
-      catalog.products({ page: 1, limit: settings.sitemapProducts }).then((r) => r.items).catch(() => []),
+      allSitemapProducts(catalog, settings.sitemapPageSize),
       createContentGateway(locale).pages().catch(() => []),
     ]);
     const paths = [

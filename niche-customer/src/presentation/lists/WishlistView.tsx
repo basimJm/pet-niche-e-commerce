@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ButtonLink, ProductCard, StateMessage } from '@niche/ui';
+import { ProductCard, StateMessage } from '@niche/ui';
 import { translate } from '@/i18n';
 import { Pager } from '../Pager';
 import { useLoad } from '../hooks/useLoad';
@@ -9,6 +9,7 @@ import { Async, ListSkeleton } from '../states/Async';
 import { useLocale, useServices, useWishlist, useToast } from '../providers/AppProviders';
 import { errorMessage } from '../../application/errors';
 import { toCardProps } from '../view-models';
+import { ButtonLink } from '@/presentation/links';
 
 export function WishlistView({ pageSize }: { pageSize: number }) {
   const locale = useLocale();

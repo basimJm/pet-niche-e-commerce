@@ -1,5 +1,6 @@
 import type { Locale } from '@niche/core';
 import { translate } from '@/i18n';
+import { AppLink } from '@/presentation/links';
 
 export interface Crumb {
   name: string;
@@ -12,7 +13,7 @@ export function Breadcrumb({ locale, items }: { locale: Locale; items: Crumb[] }
       <ol>
         {items.map((item, index) => (
           <li key={item.name}>
-            {item.href && index < items.length - 1 ? <a href={item.href}>{item.name}</a> : <span aria-current="page">{item.name}</span>}
+            {item.href && index < items.length - 1 ? <AppLink href={item.href}>{item.name}</AppLink> : <span aria-current="page">{item.name}</span>}
           </li>
         ))}
       </ol>

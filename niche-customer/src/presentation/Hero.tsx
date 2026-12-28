@@ -1,9 +1,10 @@
 import { localized, type BrandConfig, type Locale } from '@niche/core';
 import { translate } from '@/i18n';
-import { ButtonLink } from '@niche/ui';
+
 import type { Banner } from '../domain/types';
 import { safeInternalPath } from '../domain/links';
 import { imageUrl } from '../domain/media';
+import { ButtonLink } from '@/presentation/links';
 
 /** Uses the first banner from the API; only relative links the API returns are followed. */
 export function Hero({ banner, brand, locale }: { banner: Banner | null; brand: BrandConfig; locale: Locale }) {

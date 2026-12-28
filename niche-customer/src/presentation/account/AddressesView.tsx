@@ -9,6 +9,7 @@ import { AddressForm } from '../forms/AddressForm';
 import { useLoad } from '../hooks/useLoad';
 import { Async } from '../states/Async';
 import { useLocale, useServices, useToast } from '../providers/AppProviders';
+import { AppLink } from '@/presentation/links';
 
 export function AddressesView({ limit }: { limit: number }) {
   const locale = useLocale();
@@ -31,7 +32,7 @@ export function AddressesView({ limit }: { limit: number }) {
 
   return (
     <section className="section">
-      <a className="back-link" href={`/${locale}/account`}>{t('account.title')}</a>
+      <AppLink className="back-link" href={`/${locale}/account`}>{t('account.title')}</AppLink>
       <h1 className="section__title">{t('account.addresses')}</h1>
       <p className="ui-muted">{t('account.addressesText')}</p>
       <Async state={state} retry={retry}>

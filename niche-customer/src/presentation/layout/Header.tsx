@@ -4,19 +4,20 @@ import { Container, PreferencesControl } from '@niche/ui';
 import { HeaderActions } from './HeaderActions';
 import { LocaleSwitch } from './LocaleSwitch';
 import { SearchBar } from './SearchBar';
+import { AppLink } from '@/presentation/links';
 
 export function Header({ locale, brand }: { locale: Locale; brand: BrandConfig }) {
   return (
     <header className="site-header">
       <Container>
         <div className="site-header__bar">
-          <a className="brand" href={`/${locale}`}>
+          <AppLink className="brand" href={`/${locale}`}>
             <img src={brand.logo.src} alt="" width={36} height={36} />
             <span>{localized(brand.name, locale)}</span>
-          </a>
+          </AppLink>
           <nav aria-label={translate(locale, 'nav.main')} className="nav">
-            <a href={`/${locale}`}>{translate(locale, 'nav.home')}</a>
-            <a href={`/${locale}/products`}>{translate(locale, 'nav.shop')}</a>
+            <AppLink href={`/${locale}`}>{translate(locale, 'nav.home')}</AppLink>
+            <AppLink href={`/${locale}/products`}>{translate(locale, 'nav.shop')}</AppLink>
           </nav>
           <div className="site-header__search">
             <SearchBar locale={locale} />

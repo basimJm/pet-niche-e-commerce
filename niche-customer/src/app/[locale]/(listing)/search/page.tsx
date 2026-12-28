@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { isLocale } from '@niche/core';
-import { ButtonLink, StateMessage } from '@niche/ui';
+import { StateMessage } from '@niche/ui';
 import { translate } from '@/i18n';
 import { loadSearch } from '../../../../application/catalog';
 import { parseFilters, type RawParams } from '../../../../domain/catalog-query';
@@ -8,6 +8,7 @@ import { createSearchResultsGateway } from '../../../../infrastructure/content-g
 import { settings } from '../../../../infrastructure/settings';
 import { CatalogView } from '../../../../presentation/catalog/CatalogView';
 import { ServerError } from '../../../../presentation/states/ServerError';
+import { AppLink, ButtonLink } from '@/presentation/links';
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<RawParams> };
 
@@ -54,9 +55,9 @@ export default async function SearchPage({ params, searchParams }: Props) {
                   <ul className="chips">
                     {outcome.data.popularSearches.map((term) => (
                       <li key={term}>
-                        <a className="chip" href={`${path}?q=${encodeURIComponent(term)}`}>
+                        <AppLink className="chip" href={`${path}?q=${encodeURIComponent(term)}`}>
                           {term}
-                        </a>
+                        </AppLink>
                       </li>
                     ))}
                   </ul>

@@ -2,7 +2,6 @@ import { unwrap, unwrapPage } from '@niche/api-client';
 import type { Locale } from '@niche/core';
 import type { Services } from '../application/ports';
 import { isNotFound } from '../application/errors';
-import { withMeta } from './envelope';
 import { getBrowserApi } from './http';
 import { settings } from './settings';
 
@@ -86,7 +85,7 @@ export function createBrowserServices(locale: Locale): Services {
     },
     notifications: {
       async list(query) {
-        const { data, meta } = await withMeta(client.GET(`${P}/notifications`, { params: { query } }));
+        const { items: data, meta } = await unwrapPage(client.GET(`${P}/notifications`, { params: { query } }));
         return { items: data, meta: { page: meta.page, limit: meta.limit, total: meta.total, totalPages: meta.totalPages }, unread: meta.unread };
       },
       async unreadCount() {

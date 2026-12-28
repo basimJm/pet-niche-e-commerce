@@ -191,6 +191,14 @@ describe('MyReviewsView', () => {
     expect(screen.getByRole('link', { name: 'Edit' })).toHaveAttribute('href', expect.stringContaining('#reviews'));
   });
 
+  it('names a review whose product is gone without a link', async () => {
+    renderApp(guarded(<MyReviewsView pageSize={5} />), { signedIn: true });
+    mutate((s) => void s.reviews.push({ id: 'gone', productId: 'no-such-product', rating: 3, comment: 'Gone', hidden: false, createdAt: '2026-12-12T10:00:00.000Z', editedAt: null }));
+    await flush(150);
+    expect(await screen.findByText('This product is no longer available')).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'Edit' })).toHaveLength(1);
+  });
+
   it('shows the empty state', async () => {
     renderApp(guarded(<MyReviewsView pageSize={5} />), { signedIn: true });
     mutate((s) => void (s.reviews = []));

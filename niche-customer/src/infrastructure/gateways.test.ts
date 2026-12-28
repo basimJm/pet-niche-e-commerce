@@ -11,6 +11,13 @@ afterEach(() => vi.unstubAllEnvs());
 describe('server gateways', () => {
   const catalog = createCatalogGateway('en');
 
+  it('reads the sitemap product pages', async () => {
+    const page = await createCatalogGateway('en').sitemapProducts(1, 5);
+    expect(page.items).toHaveLength(5);
+    expect(page.items[0]).toEqual({ slug: expect.any(String), updatedAt: expect.any(String) });
+    expect(page.meta.totalPages).toBeGreaterThan(1);
+  });
+
   it('loads category, related and review data', async () => {
     expect((await catalog.category('dogs'))?.slug).toBe('dogs');
     expect(await catalog.category('missing')).toBeNull();

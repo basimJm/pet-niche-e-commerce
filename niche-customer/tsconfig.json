@@ -7,6 +7,6 @@
     "incremental": true,
     "allowJs": false
   },
-  "include": ["next-env.d.ts", "src", "e2e", "*.ts", ".next/types/**/*.ts", ".next/dev/types/**/*.ts"],
+  "include": ["next-env.d.ts", "src", "e2e", "e2e-dev", "integration", "*.ts", ".next/types/**/*.ts", ".next/dev/types/**/*.ts"],
   "exclude": ["node_modules", "deploy"]
 }

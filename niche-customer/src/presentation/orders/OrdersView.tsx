@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ButtonLink, StateMessage } from '@niche/ui';
+import { StateMessage } from '@niche/ui';
 import { translate } from '@/i18n';
 import { Pager } from '../Pager';
 import { useLoad } from '../hooks/useLoad';
@@ -10,6 +10,7 @@ import { useLocale, useServices } from '../providers/AppProviders';
 import { settings } from '../../infrastructure/settings';
 import { date, money } from '../view-models';
 import { statusLabel } from './status';
+import { AppLink, ButtonLink } from '@/presentation/links';
 
 export function OrdersView() {
   const locale = useLocale();
@@ -39,9 +40,9 @@ export function OrdersView() {
                 {data.items.map((order) => (
                   <li key={order.id} className="order-card">
                     <div>
-                      <a className="order-card__number" href={`/${locale}/orders/${encodeURIComponent(order.orderNumber)}`}>
+                      <AppLink className="order-card__number" href={`/${locale}/orders/${encodeURIComponent(order.orderNumber)}`}>
                         {t('orders.number', { number: order.orderNumber })}
-                      </a>
+                      </AppLink>
                       <p className="ui-muted">
                         {t('orders.placedOn', { date: date(order.createdAt, locale) })} · {t('orders.items', { count: order.itemCount })}
                       </p>

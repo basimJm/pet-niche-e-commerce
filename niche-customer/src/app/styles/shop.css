@@ -124,9 +124,6 @@ main {
   display: grid;
 }
 .heart {
-  position: absolute;
-  inset-block-start: var(--space-3);
-  inset-inline-end: var(--space-3);
   display: grid;
   place-items: center;
   width: 2.75rem;
