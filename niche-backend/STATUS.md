@@ -16,5 +16,8 @@ Admin orders (list, detail, actions) carry `customerName` and `customerPhone`; c
 ## Findings from the end-to-end check against the seeded dev backend
 Customer catalog, search, OTP login, cart, address, order with `Idempotency-Key` (replay returns the same order, other body is `IDEMPOTENCY_KEY_REUSED`, missing key is `IDEMPOTENCY_KEY_REQUIRED`), admin login, order list, search and `CONFIRMED` transition all matched docs/api. No missing endpoint for either app. Notes for the frontends: the OTP is single use (request again before every login; 60 s resend and 5 per hour per phone by default, see AGENTS.md for relaxed dev limits); the admin order list filters by internal status (`NEW`, not `RECEIVED`); order detail has no `allowedActions`, the admin derives actions from `docs/api/order-state-machine.md`; `GET /customer/products/:id/reviews/me` is `404` when there is no review (documented).
 
+## Seeded dev instances (task 4)
+`scripts/dev-seeded.sh` (`npm run dev:seeded`) starts, seeds, health-checks, stops and reseeds the customer (3110) and admin (3111) dev backends; see AGENTS.md. Both were started and answer `/health` and `/customer/products`.
+
 ## Next
 Owner asks: commit, push `server`, open a PR. Then start the customer and admin apps from [../docs/api/index.md](../docs/api/index.md).
