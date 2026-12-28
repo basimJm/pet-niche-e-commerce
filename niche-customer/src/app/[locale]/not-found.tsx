@@ -1,6 +1,12 @@
-import { StateMessage, ButtonLink } from '@niche/ui';
+'use client';
+
+import { usePathname } from 'next/navigation';
+import { DEFAULT_LOCALE, isLocale } from '@niche/core';
+import { ButtonLink, StateMessage } from '@niche/ui';
 import { translate } from '@/i18n';
 
 export default function NotFound() {
-  return <StateMessage kind="empty" title={translate('en', 'common.empty')} action={<ButtonLink href="/">{translate('en', 'nav.home')}</ButtonLink>} />;
+  const segment = usePathname().split('/')[1] ?? '';
+  const locale = isLocale(segment) ? segment : DEFAULT_LOCALE;
+  return <StateMessage kind="empty" title={translate(locale, 'states.notFoundTitle')} action={<ButtonLink href={`/${locale}`}>{translate(locale, 'states.home')}</ButtonLink>} />;
 }

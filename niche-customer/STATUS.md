@@ -30,27 +30,56 @@ G1 (best sellers), G2 (recommended) and G3 (typed response schemas for every ope
 ## Pending tasks
 Shared package tasks are in [../packages/STATUS.md](../packages/STATUS.md).
 - [x] C-01 App skeleton, i18n routing `/ar` `/en`, brand config, themes (after foundation)
-- [ ] C-02 Layout: header, footer, mobile nav, search bar, theme and language switch
-- [ ] C-03 S1 Home (API: banners, categories, new arrivals; best sellers and recommended after G1, G2)
-- [ ] C-04 S2 Catalog and category (API: products, categories)
-- [ ] C-05 S3 Product page and reviews (API: product, related, reviews, review upsert)
-- [ ] C-06 S4 Search (API: search, suggestions, popular, recent)
-- [ ] C-07 S5 Auth (API: OTP request, verify, register, refresh, logout); session restore on load
-- [ ] C-08 S6 Cart (API: cart); update the UI after every mutation
-- [ ] C-09 S7 Checkout (API: addresses, locations, orders with Idempotency-Key, `expectedTotal`)
-- [ ] C-10 S8 Orders and tracking (API: orders, cancel); customer-facing status labels
-- [ ] C-11 S9 Account and addresses (API: me, addresses)
-- [ ] C-12 S10 Wishlist (API: wishlist)
-- [ ] C-13 S11 Notifications (API: notifications)
-- [ ] C-14 S12 My reviews
-- [ ] C-15 S13 Static pages with safe Markdown (API: pages)
-- [ ] C-16 S14 Error, offline, maintenance states; new-deployment detection
-- [ ] C-17 SEO: hreflang, metadata, sitemap, robots, structured data (Product, BreadcrumbList, Organization)
-- [ ] C-18 Mock data and handlers for every endpoint above, all states (mock environment only)
-- [ ] C-19 Unit and component tests (100% coverage threshold)
-- [ ] C-20 Playwright: every screen and critical flow, ar and en, mobile and desktop, both themes, snapshots
+- [x] C-02 Layout: header, footer, mobile nav, search bar, theme and language switch
+- [x] C-03 S1 Home (API: banners, categories, new arrivals; best sellers and recommended after G1, G2)
+- [x] C-04 S2 Catalog and category (API: products, categories)
+- [x] C-05 S3 Product page and reviews (API: product, related, reviews, review upsert)
+- [x] C-06 S4 Search (API: search, suggestions, popular, recent)
+- [x] C-07 S5 Auth (API: OTP request, verify, register, refresh, logout); session restore on load
+- [x] C-08 S6 Cart (API: cart); update the UI after every mutation
+- [x] C-09 S7 Checkout (API: addresses, locations, orders with Idempotency-Key, `expectedTotal`)
+- [x] C-10 S8 Orders and tracking (API: orders, cancel); customer-facing status labels
+- [x] C-11 S9 Account and addresses (API: me, addresses)
+- [x] C-12 S10 Wishlist (API: wishlist)
+- [x] C-13 S11 Notifications (API: notifications)
+- [x] C-14 S12 My reviews
+- [x] C-15 S13 Static pages with safe Markdown (API: pages)
+- [x] C-16 S14 Error, offline, maintenance states; new-deployment detection
+- [x] C-17 SEO: hreflang, metadata, sitemap, robots, structured data (Product, BreadcrumbList, Organization)
+- [x] C-18 Mock data and handlers for every endpoint above, all states (mock environment only)
+- [x] C-19 Unit and component tests (100% coverage threshold)
+- [x] C-20 Playwright: every screen and critical flow, ar and en, mobile and desktop, both themes, snapshots
 - [ ] C-21 Integration tests against the real dev backend
 - [ ] C-22 Lighthouse and Web Vitals budgets enforced in tests
 
 ## Next
-Phase 2 on branch `customer`: build every screen C-02 to C-18, then tests (C-19, C-20), integration (C-21) and budgets (C-22).
+Phase 2 done (C-02..C-20). Later phases: integration against the real backend (C-21), budgets (C-22).
+
+Tests: 226 unit and component tests at 100% coverage; 253 Playwright tests (1 desktop-only hover test skipped on mobile by design) across ar/en, mobile/desktop, light/dark with axe and macOS snapshots.
+
+## Decisions
+Each: question, choice, why, how to change.
+- Token storage: access token only in memory; session restored from the httpOnly refresh cookie on mount. Safest; no localStorage. Change in `infrastructure/auth-gateway` and `AppProviders`.
+- Private pages are client-guarded (`RequireAuth`) and redirect guests to `/login?next=` (validated by `safeNext`). After a deliberate sign-out status `left` prevents bouncing back to login.
+- Guests adding to cart or wishlist are sent to login with `next`, nothing is stored locally. Reversible: local guest cart would need a merge endpoint.
+- Filters are server-rendered links plus a GET form; price typed in JOD is converted to fils; filtered and search variants are `noindex`.
+- Category and product pages live outside `(listing)` so unknown ones return a real 404 and have no loading.tsx.
+- `LinkInterceptor` routes internal anchors through the Next router so the in-memory token survives (`data-reload` opts out).
+- Deployment detection: BUILD_ID inlined, `/api/version` polled and on visibilitychange; a banner offers reload, auto-reload only on route change when no `form[data-dirty="true"]` exists.
+- Idempotency-Key per distinct checkout payload, reset after a definitive answer. The checkout notes field is dropped (ConfirmOrderDto has none).
+- Reviews list state lives in `rsort/rrating/rpage` query params.
+- "My reviews" edit links to the product page `#reviews` (own-review API has no product name or slug).
+- Markdown subset: no raw HTML, no images, only safe-scheme links.
+- Sitemap lists at most `settings.sitemapProducts` (50) products (listing page cap).
+- Browser mock scenario is selected with `?mock=ok|empty|error` (stored in sessionStorage); the mock accepts a product id or a slug.
+- Address limit: UI shows a hint; the API limit is authoritative.
+
+## Shared requests
+- `packages/ui`: ProductCard and ButtonLink should accept a link component or slot; ProductCard needs a corner-action slot (wishlist heart).
+- `packages/api-client`: `unwrap`/`unwrapPage` should expose endpoint-specific `meta` (local `withMeta` workaround).
+- Backend: own-review items should include product name and slug.
+- Backend: bulk product-slugs endpoint for the sitemap (listing capped at 50 per page).
+- Tooling: `@testing-library/user-event` is not a devDependency; a local `fireEvent` wrapper (`src/testing/user.ts`) is used.
+
+## Unfinished or untested
+- C-21 and C-22 intentionally not started. Nothing runs against a real backend yet.

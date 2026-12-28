@@ -1,7 +1,8 @@
 /**
  * Development seed. Fills an empty dev database with realistic data by driving the real HTTP API
  * in-process, so every record passes the same validation and business rules as production traffic.
- * It refuses to run when NODE_ENV is production or when the database already has catalog data.
+ * It refuses to run when NODE_ENV is production. It is idempotent: a seeded database is left untouched,
+ * and a half-filled one (a failed earlier run) is refused so it can be dropped and re-seeded.
  */
 import { Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
@@ -12,16 +13,11 @@ import sharp from 'sharp';
 import { AdminAuthService } from './admins/application/admin-auth.service.js';
 import { AppModule } from './app.module.js';
 import { configureApp } from './configure-app.js';
+import { assertSeedAllowed, seedDecision } from './seed-guard.js';
 import { AppConfig, AppConfigModule } from './shared/config/app-config.module.js';
 
 @Module({ imports: [AppConfigModule] })
 class SeedGuardModule {}
-
-/** Throws unless it is safe to seed; runs before the application (and its database connection) starts. */
-export function assertSeedAllowed(env: { NODE_ENV: string }, fixedOtp: boolean): void {
-  if (env.NODE_ENV === 'production') throw new Error('Refusing to seed: NODE_ENV is production. The seed is for development only.');
-  if (!fixedOtp) throw new Error('The seed signs in customers with the fixed OTP code; set OTP_FIXED_CODE_ENABLED=true in the dev environment.');
-}
 
 // Checked before any config parsing so the refusal is explicit even when production env validation would also fail.
 assertSeedAllowed({ NODE_ENV: process.env.NODE_ENV ?? '' }, true);
@@ -44,9 +40,17 @@ const base = `${await app.getUrl()}/api/v1`;
 const db = app.get<Connection>(getConnectionToken());
 
 try {
-  if ((await db.collection('products').countDocuments()) > 0 || (await db.collection('orders').countDocuments()) > 0) {
-    throw new Error('The database already has products or orders. Seed an empty database (drop it first).');
+  const count = (name: string) => db.collection(name).countDocuments();
+  const decision = seedDecision({
+    products: await count('products'),
+    orders: await count('orders'),
+    other: (await Promise.all(['cities', 'areas', 'suppliers', 'categories', 'banners', 'pages'].map(count))).reduce((sum, n) => sum + n, 0),
+  });
+  if (decision === 'skip') {
+    console.log('The database is already seeded; nothing changed. Drop it to re-seed.');
+    process.exit(0);
   }
+  if (decision === 'dirty') throw new Error('The database has partial data from a failed seed. Drop it and run the seed again.');
   await app.get(AdminAuthService).ensureAdmin(adminEmail, adminPassword, 'Owner');
 
   let adminToken = '';
@@ -125,6 +129,13 @@ try {
     { en: 'Sport Watch', ar: 'ساعة رياضية', cat: 2, sup: 2, price: 45000, cost: 27000, variants: [{ quantity: 14 }] },
     { en: 'Sunglasses', ar: 'نظارات شمسية', cat: 3, sup: 0, price: 18000, cost: 9000, variants: [{ quantity: 25 }] },
     { en: 'Leather Belt', ar: 'حزام جلد', cat: 3, sup: 1, price: 12000, cost: 6000, rec: true, variants: [{ size: '95', quantity: 18 }, { size: '105', quantity: 18 }] },
+    { en: 'Slim Wallet', ar: 'محفظة نحيفة', cat: 0, sup: 0, price: 9500, cost: 4500, discount: { type: 'percentage', value: 10 }, variants: [{ color: ['Navy', 'كحلي', '#1f2a44'], quantity: 30 }] },
+    { en: 'Coin Purse', ar: 'محفظة نقود', cat: 0, sup: 1, price: 5000, cost: 2000, variants: [{ quantity: 22 }] },
+    { en: 'Laptop Bag', ar: 'حقيبة لابتوب', cat: 1, sup: 1, price: 42000, cost: 25000, rec: true, variants: [{ size: '14"', quantity: 10 }, { size: '16"', quantity: 7 }] },
+    { en: 'Crossbody Bag', ar: 'حقيبة كتف', cat: 1, sup: 1, price: 29000, cost: 15000, discount: { type: 'fixed', value: 3000 }, variants: [{ color: ['Olive', 'زيتوني', '#6b7a3a'], quantity: 11 }] },
+    { en: 'Minimal Watch', ar: 'ساعة بسيطة', cat: 2, sup: 2, price: 52000, cost: 30000, variants: [{ color: ['Black', 'أسود', '#111111'], quantity: 13 }] },
+    { en: 'Smart Band', ar: 'سوار ذكي', cat: 2, sup: 2, price: 33000, cost: 19000, rec: true, variants: [{ quantity: 35 }] },
+    { en: 'Silk Scarf', ar: 'وشاح حرير', cat: 3, sup: 1, price: 14000, cost: 7000, variants: [{ quantity: 16 }] },
     { en: 'Sold Out Keychain', ar: 'ميدالية نفدت', cat: 3, sup: 0, price: 2500, cost: 800, variants: [{ quantity: 0 }] },
     { en: 'Draft Scarf', ar: 'وشاح مسودة', cat: 3, sup: 1, price: 9000, cost: 4000, status: 'draft', variants: [{ quantity: 5 }] },
   ];
