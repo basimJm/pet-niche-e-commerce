@@ -42,4 +42,14 @@ See [../niche-backend/PRODUCTION.md](../niche-backend/PRODUCTION.md). Behind a p
 
 ## Revalidation after admin changes
 - Customer app: set `REVALIDATE_SECRET` (min 16 characters). Backend: set `REVALIDATE_URL=https://<store domain>/api/revalidate` and the same `REVALIDATE_SECRET`; unset URL disables it.
-- Node with several instances: the call must reach every instance. Cloudflare (OpenNext) has no tag cache binding configured yet, so the 60 s expiry is the freshness guarantee there; add an incremental/tag cache binding in `niche-customer/deploy/cloudflare/` for instant invalidation.
+- Node with several instances: the call must reach every instance. Cloudflare (OpenNext) uses the R2 + D1 cache bindings below for instant invalidation (untested until deployed); the 60 s expiry remains the fallback.
+
+## Cloudflare resources to create (customer store)
+Config: `niche-customer/deploy/cloudflare/` (placeholders only; nothing is deployed). Run from `niche-customer/`:
+1. R2 bucket (incremental cache): `npx wrangler r2 bucket create <name>`, then set `r2_buckets[0].bucket_name` in `wrangler.jsonc`.
+2. D1 database (tag cache for `revalidateTag`): `npx wrangler d1 create <name>`, then set `d1_databases[0].database_name` and the printed `database_id`. Do not create tables; the OpenNext deploy step creates `revalidations`.
+3. Durable Object queue (`DOQueueHandler`) needs no manual resource; the migration tag `v1` is already in the config.
+4. `services[0].service` must equal the worker `name` (`niche-customer`).
+5. Worker secrets and env: `REVALIDATE_SECRET` (same value as the backend) plus the variables from `.env.prod`.
+6. Deploy with `opennextjs-cloudflare deploy` (or `upload`), not plain `wrangler deploy`, so the cache population runs. Backend: `REVALIDATE_URL=https://<store domain>/api/revalidate`.
+7. Not tested end to end: invalidation through D1 needs a deployed worker. See `niche-customer/STATUS.md` "Cloudflare resources".
