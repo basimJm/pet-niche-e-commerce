@@ -43,3 +43,8 @@ Decisions taken autonomously (owner's standing instruction). Each entry: the que
 - Chosen: apps build screen components locally (`src/presentation/`); when both apps need the same component, the orchestrator promotes it into `packages/ui` in a separate PR (hardening phase).
 - Why: avoids blocking the agents on shared changes. Alternative: design every shared component up front.
 
+
+## D-09 user-event dependency
+- Question: both apps asked for `@testing-library/user-event` as a shared dev dependency.
+- Chosen: not added; apps keep their small local wrapper around `fireEvent`.
+- Why: fewer dependencies, tests already pass at 100%. Alternative: add it to each app's devDependencies. Change: `pnpm --filter ./niche-* add -D @testing-library/user-event` and replace the wrapper.

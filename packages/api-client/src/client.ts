@@ -45,10 +45,10 @@ export async function unwrap<T>(call: Promise<{ data?: ApiBody<T>; error?: unkno
   return result.data.data;
 }
 
-/** Same as `unwrap` for paginated lists. */
-export async function unwrapPage<T>(
-  call: Promise<{ data?: ApiBody<T> & { meta: Page<T>['meta'] }; error?: unknown; response: Response }>,
-): Promise<Page<T>> {
+/** Same as `unwrap` for paginated lists; `M` types extra endpoint-specific `meta` fields (e.g. finance `pending`). */
+export async function unwrapPage<T, M extends object = object>(
+  call: Promise<{ data?: ApiBody<T> & { meta: Page<T>['meta'] & M }; error?: unknown; response: Response }>,
+): Promise<{ items: T; meta: Page<T>['meta'] & M }> {
   const result = await call;
   if (result.data === undefined || !result.response.ok) throw toError(result);
   return { items: result.data.data, meta: result.data.meta };
