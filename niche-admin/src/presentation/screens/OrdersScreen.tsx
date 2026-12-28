@@ -17,7 +17,7 @@ export function StatusBadge({ status }: { status: OrderStatus }) {
 
 /** Orders list: server-side search by number prefix, status filter, sorting and paging. */
 export function OrdersScreen({ fixed, level = 1 }: { fixed?: Record<string, string>; level?: 1 | 2 } = {}) {
-  const { t, money, date, href } = useLocale();
+  const { t, money, date, href, text } = useLocale();
   const columns: Column<S['AdminOrderListItem']>[] = [
     { key: 'number', header: 'admin.orders.number', sort: 'orderNumber', render: (row) => <Link href={href(`/orders/${row.id}`)}><bdi>{row.orderNumber}</bdi></Link> },
     {
@@ -29,6 +29,11 @@ export function OrdersScreen({ fixed, level = 1 }: { fixed?: Record<string, stri
           {row.customerPhone ? <small className="muted"> <bdi>{row.customerPhone}</bdi></small> : null}
         </Link>
       ),
+    },
+    {
+      key: 'area',
+      header: 'admin.orders.area',
+      render: (row) => (row.deliveryAreaName ? [text(row.deliveryAreaName), row.deliveryCityName ? text(row.deliveryCityName) : null].filter(Boolean).join(', ') : t('admin.common.dash')),
     },
     { key: 'status', header: 'admin.common.status', sort: 'status', render: (row) => <StatusBadge status={row.status} /> },
     { key: 'total', header: 'admin.common.total', sort: 'total', render: (row) => <span className="num">{money(row.total)}</span> },

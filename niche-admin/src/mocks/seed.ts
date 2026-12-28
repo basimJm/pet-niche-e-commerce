@@ -115,6 +115,7 @@ function buildOrder(index: number, status: OrderStatus, store: Pick<Store, 'prod
   }
   return {
     id: `order-${index + 1}`, orderNumber: `ORD-${2601 + index}`, customerId: `customer-${(index % 6) + 1}`, customerName: CUSTOMER_NAMES[index % 6] as string, customerPhone: `+9627912345${60 + (index % 6)}`, status, customerStatus: customerStatusOf(status),
+    deliveryAreaName: text('الجبيهة', 'Jubeiha'), deliveryCityName: text('عمّان', 'Amman'),
     preparationStarted: ['PREPARING', 'READY_FOR_PICKUP', ...AFTER_READY].includes(status), version: 1, total: subtotal + deliveryFee, deliveryFee,
     returnKind: status === 'RETURNED' || status === 'REFUNDED' ? 'AFTER_DELIVERY' : null,
     suppliers: supplierIds.map((supplierId) => ({ supplierId, status: supplierStatus })), createdAt: created, updatedAt: iso(17 - index, 2), source: 'cart', items,

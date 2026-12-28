@@ -268,4 +268,30 @@ describe('OrderDetailScreen optional data', () => {
     expect(screen.getByRole('link', { name: /Omar Haddad/ })).toBeInTheDocument();
     expect(screen.getByText('+962791234560')).toBeInTheDocument();
   });
+
+  it('shows the delivery area with its city, the area alone, or a dash', async () => {
+    const withAreas = (area: unknown, city: unknown) => {
+      const patch = (row: Record<string, unknown>) => ({ ...row, deliveryAreaName: area, deliveryCityName: city });
+      return {
+        ...adminGateway,
+        list: async (path: string, query?: Record<string, string>) => {
+          const page = await adminGateway.list<Record<string, unknown>>(path, query);
+          return { ...page, items: page.items.map(patch) };
+        },
+        get: async (path: string, query?: Record<string, string>) => patch(await adminGateway.get<Record<string, unknown>>(path, query)),
+      } as unknown as typeof adminGateway;
+    };
+    await open('order-1');
+    expect(screen.getAllByText('Jubeiha, Amman').length).toBeGreaterThan(0);
+    const named = { ar: 'ب', en: 'Beach' };
+    await renderApp(<OrderDetailScreen id="order-1" />, { gateway: withAreas(named, null) });
+    expect((await screen.findAllByText('Beach')).length).toBeGreaterThan(0);
+    const view = await renderApp(<OrdersScreen />, { gateway: withAreas(null, null) });
+    expect((await screen.findAllByText('—')).length).toBeGreaterThan(0);
+    view.unmount();
+    await renderApp(<OrderDetailScreen id="order-1" />, { gateway: withAreas(null, null) });
+    expect((await screen.findAllByText('—')).length).toBeGreaterThan(0);
+    await renderApp(<OrdersScreen />, { gateway: withAreas(named, null) });
+    expect((await screen.findAllByText('Beach')).length).toBeGreaterThan(0);
+  });
 });
