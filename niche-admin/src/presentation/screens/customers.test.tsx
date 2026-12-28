@@ -127,11 +127,11 @@ describe('sparse customer data', () => {
     expect(await screen.findByRole('alert')).toBeInTheDocument();
   });
 
-  it('filters by tag with the text filter', async () => {
+  it('filters by one of the tags in use', async () => {
     await renderApp(<CustomersScreen />);
     await screen.findByRole('link', { name: 'Omar Haddad' });
-    fireEvent.change(screen.getByLabelText('Tags'), { target: { value: ' vip ' } });
-    fireEvent.submit(screen.getByRole('search'));
+    expect(await within(screen.getByLabelText('Tags')).findByRole('option', { name: 'vip' })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Tags'), { target: { value: 'vip' } });
     await waitFor(() => expect(screen.getAllByRole('row')).toHaveLength(2));
     expect(screen.getByText('Omar Haddad')).toBeInTheDocument();
   });

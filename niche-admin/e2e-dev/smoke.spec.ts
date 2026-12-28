@@ -62,11 +62,22 @@ for (const [path, heading] of [
   });
 }
 
-test('filters customers by tag against the real API', async ({ page }) => {
+test('lists the tags in use for the customer filter', async ({ page }) => {
   await signIn(page);
   await page.goto('/en/customers');
   await expect(page.getByRole('table')).toBeVisible();
-  await page.getByLabel('Tags').fill('no-such-tag');
-  await page.getByRole('search').getByRole('button', { name: 'Search' }).click();
-  await expect(page.getByText('Nothing here yet')).toBeVisible();
+  const tags = page.getByLabel('Tags');
+  await expect(tags).toBeVisible();
+  const options = await tags.locator('option').allTextContents();
+  expect(options.length).toBeGreaterThanOrEqual(1);
+});
+
+test('the sign-in request carries the active language', async ({ page }) => {
+  await page.goto('/ar/login');
+  const request = page.waitForRequest((req) => req.url().includes('/admin/auth/login'));
+  await page.getByLabel('البريد الإلكتروني').fill(email);
+  await page.getByLabel('كلمة المرور').fill('not-the-password');
+  await page.getByRole('button', { name: 'دخول' }).click();
+  expect((await request).headers()['accept-language']).toBe('ar');
+  await expect(page.getByRole('alert').filter({ hasText: /./ })).toBeVisible();
 });

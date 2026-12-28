@@ -76,17 +76,18 @@ Format: question, choice, why, how to change.
 - Snapshots are macOS-only; CI runs with `--ignore-snapshots`.
 
 ## Test commands for phases 3 and 4
-- `BACKEND_URL=http://localhost:3111 ADMIN_SEED_EMAIL=... ADMIN_SEED_PASSWORD=... pnpm test:integration`: 21 API tests plus 23 mock-parity tests against the seeded dev backend (skipped without `BACKEND_URL`). Mutations clean up after themselves; the order test confirms a NEW order and corrects it back, so reseed (`npm run dev:seeded:reseed -- admin`) when the seed is needed pristine.
+- `BACKEND_URL=http://localhost:3111 ADMIN_SEED_EMAIL=... ADMIN_SEED_PASSWORD=... pnpm test:integration`: 23 API tests plus 23 mock-parity tests against the seeded dev backend (skipped without `BACKEND_URL`). Mutations clean up after themselves; the order test confirms a NEW order and corrects it back, so reseed (`npm run dev:seeded:reseed -- admin`) when the seed is needed pristine.
 - `pnpm e2e:dev`: Playwright smoke of `next dev` against the real backend on port 3201 (copy `.env.dev.example` to `.env.dev`, set `NEXT_PUBLIC_API_BASE_URL`; the backend `CORS_ORIGINS` must list `http://localhost:3201`).
 - `pnpm test:perf`: Lighthouse budgets (`perf/budgets.ts`) on the production mock build (`pnpm build:mock` first), own port 3203.
 - Security checks (headers, noindex, no-store, storage) are in `e2e/security.spec.ts`; new-deployment detection (`/api/version`, `VersionWatcher`) in `src/presentation/VersionWatcher.tsx`.
 
+## Task 3 results (backend alignment)
+- Page editor: unknown slug answers 404, the screen offers an empty new page. Customers tag filter is a select fed by `GET /admin/customers/tags` (the free-text filter option was removed from the table kit). Login sends the active locale as `Accept-Language`.
+- Totals: 172 unit tests at 100% coverage, 262 e2e, 5 mock-exclusion (6 node tests), 5 perf pages, 46 integration, 15 dev smoke; `build:node` and `cf:build` succeed (both need a temporary `.env.prod` copied from `.env.prod.example`).
+
 ## Shared requests
 - `@testing-library/user-event` as a shared dev dependency.
 - `pnpm-lock.yaml` (root) changed because `lighthouse` and `chrome-launcher` were added as devDependencies of niche-admin only.
-- API mismatch: `GET /admin/pages/:slug` with an unknown slug answers `422`, the docs say the slug must be one of seven but give no status; the mock answers 404 (harmless, the UI only uses known slugs).
-- API mismatch: wrong login returns `INVALID_CREDENTIALS` with an Arabic message whatever `Accept-Language` is; the UI shows its own translated text, so it is fine. Docs/mock wording differ slightly ("wrong" vs "not correct").
 - The seeded admin backend lists only `http://localhost:3200` and `3201` in `CORS_ORIGINS`; any other frontend port fails CORS.
 - CSP: the admin sends `frame-ancestors/base-uri/object-src/form-action` only. A full `script-src` needs a nonce setup in Next.js (later hardening).
-- Customer tag filter is now in the UI (free text). A tag list endpoint would allow a select.
 - Optional: orders could carry the delivery area name in the list for the table.

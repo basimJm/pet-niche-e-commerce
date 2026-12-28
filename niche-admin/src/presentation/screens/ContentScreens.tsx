@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import type { AdminComponents } from '@niche/api-client';
-import { localized } from '@niche/core';
+import { ApiError, localized } from '@niche/core';
 import { Button } from '@niche/ui';
 import type { FieldSpec } from '../../domain/form';
 import { useGateway, useLocale, useToast } from '../context';
@@ -152,7 +152,15 @@ export function PageEditorScreen({ slug }: { slug: string }) {
   const { t, href } = useLocale();
   const gateway = useGateway();
   const toast = useToast();
-  const state = useAsync(() => gateway.get<Page>(`/pages/${slug}`), [slug]);
+  // A page that cannot be found is offered as a new, empty page; saving it creates it (or reports why it cannot).
+  const state = useAsync(
+    () =>
+      gateway.get<Page>(`/pages/${slug}`).catch((error: unknown): Page => {
+        if (error instanceof ApiError && error.status === 404) return { slug: slug as Page['slug'], title: { ar: '', en: '' }, content: { ar: '', en: '' }, isPublished: false, exists: false, updatedAt: null };
+        throw error;
+      }),
+    [slug],
+  );
   return (
     <AsyncView state={state}>
       {(page) => (

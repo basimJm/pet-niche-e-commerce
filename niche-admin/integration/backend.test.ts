@@ -143,12 +143,23 @@ describe.skipIf(!BACKEND_URL)('admin API against the seeded dev backend', () => 
       expect(detail.body.data.addresses).toEqual(expect.any(Array));
       expect((await api.patch(`/customers/${customer.id}/tags`, { tags: ['integration'] })).status).toBe(200);
       expect((await api.get('/customers?tag=integration')).body.data.map((c: any) => c.id)).toContain(customer.id);
+      expect((await api.get('/customers/tags')).body.data).toContain('integration');
       expect((await api.patch(`/customers/${customer.id}/tags`, { tags: [] })).status).toBe(200);
       expect((await api.patch(`/customers/${customer.id}/notes`, { notes: 'integration' })).status).toBe(200);
       expect((await api.post(`/customers/${customer.id}/block`, { reason: 'integration' })).status).toBe(201);
       expect((await api.get(`/customers?status=blocked`)).body.data.map((c: any) => c.id)).toContain(customer.id);
       expect((await api.post(`/customers/${customer.id}/unblock`)).status).toBe(201);
     });
+  });
+
+  it('answers wrong credentials in the language asked for', async () => {
+    const ask = async (locale: string) => {
+      const res = await fetch(`${process.env.BACKEND_URL}/api/v1/admin/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json', 'accept-language': locale }, body: JSON.stringify({ email: 'nobody@example.test', password: 'wrong-password' }) });
+      return ((await res.json()) as { error: { message: string } }).error.message;
+    };
+    const [en, ar] = [await ask('en'), await ask('ar')];
+    expect(en).not.toEqual(ar);
+    expect(en).toMatch(/[A-Za-z]/);
   });
 
   describe('partners', () => {
@@ -239,7 +250,9 @@ describe.skipIf(!BACKEND_URL)('admin API against the seeded dev backend', () => 
       const page = pages.body.data.find((p: any) => p.exists);
       const saved = await api.put(`/pages/${page.slug}`, { title: page.title, content: page.content, isPublished: page.isPublished });
       expect(saved.status).toBe(200);
-      expect([404, 422]).toContain((await api.get('/pages/not-a-page')).status);
+      const missing = await api.get('/pages/not-a-page');
+      expect(missing.status).toBe(404);
+      expect(missing.body.error?.code).toBe('RESOURCE_NOT_FOUND');
     });
 
     it('sends and lists a broadcast', async () => {
