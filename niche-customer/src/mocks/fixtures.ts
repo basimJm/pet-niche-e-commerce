@@ -72,11 +72,12 @@ export const banners: S['CustomerBanner'][] = [
   },
 ];
 
-const hueOf = (slug: string) => names.find((n) => n[0] === slug)?.[4] ?? 0;
+const hueOf = (slug: string) => names.find((n) => n[0] === slug)?.[4] as number;
 
-export const productDetail = (slug: string): S['CustomerProduct'] | null => {
-  const card = products.find((p) => p.slug === slug);
+export const productDetail = (idOrSlug: string): S['CustomerProduct'] | null => {
+  const card = products.find((p) => p.slug === idOrSlug || p.id === idOrSlug);
   if (!card) return null;
+  const slug = card.slug;
   const hue = hueOf(slug);
   const extra = (n: number) => image(`${card.id}-img-${n}`, (hue + 40 * n) % 360, card.name.en);
   return {

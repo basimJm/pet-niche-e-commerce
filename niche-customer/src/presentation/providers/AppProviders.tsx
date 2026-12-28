@@ -126,7 +126,7 @@ export function AppProviders({ locale, services, children }: { locale: Locale; s
           void loadPrivate();
         } else setStatus('guest');
       })
-      .catch(() => live && setStatus('guest'));
+      .catch(() => setStatus('guest'));
     return () => {
       live = false;
     };
@@ -192,7 +192,7 @@ export function AppProviders({ locale, services, children }: { locale: Locale; s
           setCartStatus('ready');
         } catch (error) {
           if (isUnauthorized(error)) reset();
-          setCartStatus('error');
+          else setCartStatus('error');
         }
       },
       add: (productId, variantId, quantity) => mutateCart(() => resolved.cart.add(productId, variantId, quantity)),

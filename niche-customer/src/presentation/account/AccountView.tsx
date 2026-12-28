@@ -14,14 +14,14 @@ export function AccountView() {
   const { auth: gateway } = useServices();
   const auth = useAuth();
   const toast = useToast();
-  const customer = auth.customer;
-  const [firstName, setFirstName] = useState(customer?.firstName ?? '');
-  const [lastName, setLastName] = useState(customer?.lastName ?? '');
+  const customer = auth.customer as NonNullable<typeof auth.customer>; // rendered behind RequireAuth
+  const [firstName, setFirstName] = useState(customer.firstName);
+  const [lastName, setLastName] = useState(customer.lastName);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const t = (key: Parameters<typeof translate>[1], params?: Record<string, string | number>) => translate(locale, key, params);
-  const dirty = !!customer && (firstName !== customer.firstName || lastName !== customer.lastName);
+  const dirty = firstName !== customer.firstName || lastName !== customer.lastName;
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
@@ -72,7 +72,7 @@ export function AccountView() {
       </ul>
       <form className="form auth-card" onSubmit={save} noValidate data-dirty={dirty ? 'true' : undefined}>
         <h2>{t('account.profile')}</h2>
-        <p className="ui-muted" dir="ltr">{customer?.phone}</p>
+        <p className="ui-muted" dir="ltr">{customer.phone}</p>
         <TextField label={t('auth.firstName')} value={firstName} error={errors.firstName} autoComplete="given-name" onChange={(e) => setFirstName(e.target.value)} />
         <TextField label={t('auth.lastName')} value={lastName} error={errors.lastName} autoComplete="family-name" onChange={(e) => setLastName(e.target.value)} />
         <FormError message={error} />

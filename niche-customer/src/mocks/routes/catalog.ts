@@ -68,7 +68,7 @@ export const catalogRoutes = (): MockRoute[] => [
       ...(emptyScenario(c) ? [] : seedReviews(base.id)),
     ].filter((r) => !rating || r.rating === Number(rating));
     const key = sort.replace('-', '') as 'rating' | 'createdAt';
-    all.sort((a, b) => (sort.startsWith('-') ? -1 : 1) * (a[key] < b[key] ? -1 : a[key] > b[key] ? 1 : 0));
+    all.sort((a, b) => (sort.startsWith('-') ? -1 : 1) * (a[key] < b[key] ? -1 : 1));
     return paged(all, c.query, { summary: emptyScenario(c) ? { average: 0, count: 0, distribution: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } } : summary(base.id) }, 5);
   }),
   route('GET', '/customer/search', (c) => {

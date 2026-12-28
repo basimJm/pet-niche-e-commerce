@@ -2,7 +2,6 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Locale } from '@niche/core';
 import { Button, ButtonLink, StateMessage } from '@niche/ui';
 import { translate } from '@/i18n';
 import { checkoutTotal, createIdempotencyKeys, type BuyNowParams } from '../../application/checkout';
@@ -76,8 +75,7 @@ export function CheckoutView({ buyNow }: { buyNow: BuyNowParams | null }) {
   const total = useMemo(() => (state.status === 'ready' ? checkoutTotal(state.data.subtotal, fee) : 0), [state, fee]);
 
   const place = async () => {
-    if (!chosenId || !area) return;
-    const input: PlaceOrderInput = { addressId: chosenId, expectedTotal: total, ...(buyNow ? { buyNow } : {}) };
+    const input: PlaceOrderInput = { addressId: chosenId as string, expectedTotal: total, ...(buyNow ? { buyNow } : {}) };
     setBusy(true);
     setError(null);
     try {

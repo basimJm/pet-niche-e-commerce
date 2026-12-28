@@ -3,6 +3,7 @@ import { ApiError, type Locale } from '@niche/core';
 import type { CatalogGateway } from '../application/ports';
 import { serverClient } from './http';
 import { withMeta } from './envelope';
+import { settings } from './settings';
 
 export { CATALOG_REVALIDATE_SECONDS, CATALOG_TAG } from './http';
 
@@ -34,7 +35,7 @@ export function createCatalogGateway(locale: Locale): CatalogGateway {
       return unwrap((await serverClient(locale, 'fresh')).GET('/api/v1/customer/products/best-sellers'));
     },
     async newArrivals() {
-      return (await unwrapPage((await serverClient(locale, 'fresh')).GET('/api/v1/customer/products/new-arrivals', { params: { query: { limit: 8 } } }))).items;
+      return (await unwrapPage((await serverClient(locale, 'fresh')).GET('/api/v1/customer/products/new-arrivals', { params: { query: { limit: settings.newArrivalsLimit } } }))).items;
     },
     async recommended() {
       return unwrap((await serverClient(locale, 'fresh')).GET('/api/v1/customer/products/recommended'));

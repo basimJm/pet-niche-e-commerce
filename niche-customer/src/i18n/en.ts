@@ -77,7 +77,7 @@ export const en = {
   errors: {
     OTP_INVALID: 'That code is not right', OTP_EXPIRED: 'That code expired. Request a new one.', OTP_HOURLY_LIMIT_REACHED: 'Too many codes requested. Try again later.',
     OTP_RESEND_TOO_SOON: 'Please wait before requesting a new code', OTP_BLOCKED: 'Too many wrong codes. Try again in 15 minutes.', OTP_DELIVERY_FAILED: 'We could not send the code. Try again shortly.',
-    VALIDATION_ERROR: 'Please check the highlighted fields', CART_EMPTY: 'Your cart is empty', ORDER_MIN_VALUE_NOT_MET: 'Your cart is below the minimum order',
+    VALIDATION_FAILED: 'Please check the highlighted fields', CART_EMPTY: 'Your cart is empty', ORDER_MIN_VALUE_NOT_MET: 'Your cart is below the minimum order',
     ORDER_TOTAL_CHANGED: 'The total changed. Review it and try again.', ORDER_CANNOT_CANCEL: 'This order can no longer be cancelled', ORDER_STATE_CHANGED: 'This order was just updated. Reloaded the latest status.',
     CART_QUANTITY_LIMIT: 'That is more than you can add of this item', LOCATION_INVALID: 'That area is not available', ADDRESS_LIMIT_REACHED: 'You reached the address limit',
     SEARCH_UNAVAILABLE: 'Search is temporarily unavailable', UNKNOWN: 'Something went wrong. Please try again.',

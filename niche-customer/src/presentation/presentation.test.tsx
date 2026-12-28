@@ -1,12 +1,13 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { defaultBrand } from '@niche/core';
 import type { Banner, Category, Product, ProductCard } from '../domain/types';
 import { renderApp } from '../testing/render';
 import { Hero } from './Hero';
 import { CategoryTiles, ProductGrid, ProductGridSkeleton, ProductSection } from './sections';
-import { alternates, jsonLdScript, productJsonLd } from './seo';
-import { money, productPath, toCardProps } from './view-models';
+import { notFound } from '../testing/navigation';
+import { alternates, breadcrumbJsonLd, jsonLdScript, organizationJsonLd, productJsonLd } from './seo';
+import { date, money, productPath, toCardProps } from './view-models';
 
 const media = { id: 'i', kind: 'image' as const, width: 1, height: 1, urls: { medium: '/m.png', large: '/l.png', thumb: '/t.png' } };
 const card = (over: Partial<ProductCard> = {}): ProductCard => ({
@@ -74,7 +75,14 @@ describe('Hero', () => {
   });
 });
 
-describe('seo', () => {
+describe('seo and helpers', () => {
+  it('builds Organization and BreadcrumbList data and formats dates', () => {
+    expect(organizationJsonLd(defaultBrand, 'en', 'https://s.test')).toMatchObject({ '@type': 'Organization', url: 'https://s.test/en' });
+    expect(breadcrumbJsonLd([{ name: 'A', url: 'u' }]).itemListElement[0]).toMatchObject({ position: 1, name: 'A', item: 'u' });
+    expect(date('2026-01-05T10:00:00.000Z', 'en', true)).toContain('2026');
+    expect(() => notFound()).toThrow('NEXT_NOT_FOUND');
+  });
+
   it('builds hreflang alternates', () => {
     expect(alternates('https://s.test', 'en', '/products')).toEqual({
       canonical: 'https://s.test/en/products',

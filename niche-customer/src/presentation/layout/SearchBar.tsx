@@ -77,16 +77,17 @@ export function SearchBar({ locale, initial = '' }: { locale: Locale; initial?: 
     else go(value);
   };
 
+  // Only reachable from the recent searches list, which exists only in the idle panel.
   const removeRecent = async (item: RecentSearch) => {
-    if (panel.kind !== 'idle') return;
+    const idle = panel as Extract<Panel, { kind: 'idle' }>;
     await services.search.removeRecent(item.id).catch(() => undefined);
-    setPanel({ ...panel, recent: panel.recent.filter((r) => r.id !== item.id) });
+    setPanel({ ...idle, recent: idle.recent.filter((r) => r.id !== item.id) });
   };
 
   const clearRecent = async () => {
-    if (panel.kind !== 'idle') return;
+    const idle = panel as Extract<Panel, { kind: 'idle' }>;
     await services.search.clearRecent().catch(() => undefined);
-    setPanel({ ...panel, recent: [] });
+    setPanel({ ...idle, recent: [] });
   };
 
   return (

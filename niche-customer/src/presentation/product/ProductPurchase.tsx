@@ -27,6 +27,7 @@ export function ProductPurchase({ product, locale, maxQuantity = settings.quanti
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<'cart' | 'buy' | null>(null);
   const variant = product.variants.find((v) => v.id === variantId) ?? null;
+  const picked = variant as NonNullable<typeof variant>; // the buttons are disabled until a variant is chosen
   const canBuy = product.inStock && variant !== null && variant.inStock;
   const name = product.name[locale];
   const t = (key: Parameters<typeof translate>[1], params?: Record<string, string | number>) => translate(locale, key, params);
@@ -36,12 +37,11 @@ export function ProductPurchase({ product, locale, maxQuantity = settings.quanti
   };
 
   const addToCart = async () => {
-    if (!variant) return;
     if (auth.status !== 'authed') return needLogin();
     setPending('cart');
     setError(null);
     try {
-      await cart.add(product.id, variant.id, quantity);
+      await cart.add(product.id, picked.id, quantity);
       toast(t('product.added'));
     } catch (e) {
       setError(errorMessage(locale, e));
@@ -51,8 +51,7 @@ export function ProductPurchase({ product, locale, maxQuantity = settings.quanti
   };
 
   const buyNow = () => {
-    if (!variant) return;
-    const target = `/${locale}/checkout?buyNow=1&productId=${encodeURIComponent(product.id)}&variantId=${encodeURIComponent(variant.id)}&quantity=${quantity}`;
+    const target = `/${locale}/checkout?buyNow=1&productId=${encodeURIComponent(product.id)}&variantId=${encodeURIComponent(picked.id)}&quantity=${quantity}`;
     if (auth.status !== 'authed') router.push(`/${locale}/login?next=${encodeURIComponent(target)}`);
     else router.push(target);
   };

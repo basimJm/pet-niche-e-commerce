@@ -85,7 +85,7 @@ export function AddressForm({ locale, mode, initial, submitLabel, onSubmit, onCa
       });
       setDirty(false);
     } catch (error) {
-      if (error instanceof ApiError && error.code === 'VALIDATION_ERROR') setErrors(error.fieldErrors());
+      if (error instanceof ApiError && error.code === 'VALIDATION_FAILED') setErrors(error.fieldErrors());
       setFormError(errorMessage(locale, error));
     } finally {
       setBusy(false);

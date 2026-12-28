@@ -19,11 +19,9 @@ export function checkAddress(body: AddressBody, partial = false): Response | nul
   for (const field of ['cityId', 'areaId', 'street'] as const) {
     if (!partial && !body[field]?.trim()) return validation(field, `${field} is required.`);
   }
-  if (body.cityId !== undefined || body.areaId !== undefined) {
-    const area = areas.find((a) => a.id === body.areaId);
-    if (!cities.some((c) => c.id === body.cityId) || !area || area.cityId !== body.cityId) {
-      return failure(422, 'LOCATION_INVALID', 'The selected city or area is not valid.');
-    }
+  const area = areas.find((a) => a.id === body.areaId);
+  if (!cities.some((c) => c.id === body.cityId) || !area || area.cityId !== body.cityId) {
+    return failure(422, 'LOCATION_INVALID', 'The selected city or area is not valid.');
   }
   return null;
 }

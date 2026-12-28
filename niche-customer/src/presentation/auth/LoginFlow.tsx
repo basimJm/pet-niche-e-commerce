@@ -121,7 +121,7 @@ export function LoginFlow({ locale, next }: { locale: Locale; next: string }) {
   const register = async (address: AddressInput) => {
     if (!names.firstName.trim() || !names.lastName.trim()) {
       setFieldError(translate(locale, 'auth.nameRequired'));
-      throw new ApiError('VALIDATION_ERROR', translate(locale, 'auth.nameRequired'), 422);
+      throw new ApiError('VALIDATION_FAILED', translate(locale, 'auth.nameRequired'), 422);
     }
     setFieldError(undefined);
     const profile = await gateway.register({ registrationToken: step.token, firstName: names.firstName.trim(), lastName: names.lastName.trim(), address });

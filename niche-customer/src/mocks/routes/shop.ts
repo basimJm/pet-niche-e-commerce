@@ -109,7 +109,7 @@ export const shopRoutes = (): MockRoute[] => [
     const sort = c.query.get('sort') ?? '-createdAt';
     const list = getState().orders.filter((o) => !group || (group === 'closed') === CLOSED.includes(o.status));
     const key = sort.replace('-', '') as 'createdAt' | 'total';
-    list.sort((a, b) => (sort.startsWith('-') ? -1 : 1) * (a[key] < b[key] ? -1 : a[key] > b[key] ? 1 : 0));
+    list.sort((a, b) => (sort.startsWith('-') ? -1 : 1) * (a[key] < b[key] ? -1 : 1));
     return paged(list.map(summary), c.query, {}, 10);
   })),
   route('GET', '/customer/orders/:idOrNumber', authed(({ params }) => {
@@ -147,14 +147,14 @@ export const shopRoutes = (): MockRoute[] => [
     if (resolved.some((r) => !r.found || !r.found.variant.inStock)) return failure(409, 'PRODUCT_UNAVAILABLE', 'A product in your order is no longer available.');
     const subtotal = resolved.reduce((sum, r) => sum + (r.found as NonNullable<typeof r.found>).card.salePrice * r.l.quantity, 0);
     if (subtotal < MIN_ORDER_VALUE) return failure(422, 'ORDER_MIN_VALUE_NOT_MET', 'The order is below the minimum value.');
-    const fee = areas.find((a) => a.id === address.areaId)?.deliveryFee ?? 0;
+    const fee = areas.find((a) => a.id === address.areaId)?.deliveryFee as number;
     if (input.expectedTotal !== undefined && input.expectedTotal !== subtotal + fee) return failure(409, 'ORDER_TOTAL_CHANGED', 'The total changed. Review your order and try again.');
     return created(mutate((next) => {
       const number = next.counter++;
       const order = buildOrder({ id: `mock-order-${number}`, number: `ORD-${String(number).padStart(6, '0')}`, status: 'RECEIVED', createdAt: new Date().toISOString(), canCancel: true, lines: [], timeline: ['RECEIVED'] }, address, fee);
       order.items = resolved.map(({ l, found }, index) => {
         const { card, variant } = found as NonNullable<typeof found>;
-        return { id: `${order.id}-item-${index}`, productId: card.id, variantId: variant.id, name: card.name, variant: { ...(variant.color ? { color: variant.color.name } : {}), ...(variant.size ? { size: variant.size } : {}) }, image: card.image, quantity: l.quantity, unitPrice: card.price, salePrice: card.salePrice, lineTotal: card.salePrice * l.quantity };
+        return { id: `${order.id}-item-${index}`, productId: card.id, variantId: variant.id, name: card.name, variant: { color: (variant.color as NonNullable<typeof variant.color>).name as never, size: variant.size as string }, image: card.image, quantity: l.quantity, unitPrice: card.price, salePrice: card.salePrice, lineTotal: card.salePrice * l.quantity };
       });
       order.itemCount = order.items.reduce((sum, i) => sum + i.quantity, 0);
       order.subtotal = subtotal;

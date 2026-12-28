@@ -80,7 +80,7 @@ export const ar: Shape<typeof en> = {
   errors: {
     OTP_INVALID: 'الرمز غير صحيح', OTP_EXPIRED: 'انتهت صلاحية الرمز. اطلب رمزاً جديداً.', OTP_HOURLY_LIMIT_REACHED: 'طلبت رموزاً كثيرة. حاول لاحقاً.',
     OTP_RESEND_TOO_SOON: 'انتظر قبل طلب رمز جديد', OTP_BLOCKED: 'رموز خاطئة كثيرة. حاول بعد 15 دقيقة.', OTP_DELIVERY_FAILED: 'تعذر إرسال الرمز. حاول بعد قليل.',
-    VALIDATION_ERROR: 'تحقق من الحقول المظللة', CART_EMPTY: 'سلتك فارغة', ORDER_MIN_VALUE_NOT_MET: 'سلتك أقل من الحد الأدنى للطلب',
+    VALIDATION_FAILED: 'تحقق من الحقول المظللة', CART_EMPTY: 'سلتك فارغة', ORDER_MIN_VALUE_NOT_MET: 'سلتك أقل من الحد الأدنى للطلب',
     ORDER_TOTAL_CHANGED: 'تغيّر الإجمالي. راجعه وحاول مجدداً.', ORDER_CANNOT_CANCEL: 'لم يعد بالإمكان إلغاء هذا الطلب', ORDER_STATE_CHANGED: 'تم تحديث الطلب للتو. حمّلنا أحدث حالة.',
     CART_QUANTITY_LIMIT: 'الكمية أكبر مما يمكنك إضافته من هذا المنتج', LOCATION_INVALID: 'هذه المنطقة غير متاحة', ADDRESS_LIMIT_REACHED: 'وصلت إلى حد العناوين',
     SEARCH_UNAVAILABLE: 'البحث غير متاح مؤقتاً', UNKNOWN: 'حدث خطأ ما. حاول مرة أخرى.',
