@@ -1,5 +1,5 @@
 import { Controller, Delete, Get, HttpCode, Param, Query, Req, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiProperty, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsEnum, IsInt, IsMongoId, IsOptional, IsString, Min } from 'class-validator';
 import { CurrentCustomer, CustomerAuthGuard, OptionalCustomerAuthGuard } from '../../auth/guards.js';
@@ -42,7 +42,7 @@ class SuggestQuery {
 }
 
 class RecentParam {
-  @IsMongoId() id!: string;
+  @ApiProperty() @IsMongoId() id!: string;
 }
 
 @ApiTags('Customer / Search')

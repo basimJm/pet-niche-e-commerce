@@ -16,7 +16,7 @@ import { pageMetaWith, PageMeta } from '../../shared/swagger/common-schemas.js';
 import { CustomerOwnReview, CustomerRatingSummary, CustomerReview } from './customer-reviews.schemas.js';
 
 class ProductRef {
-  @IsString() @Matches(/^[A-Za-z0-9-]{1,100}$/) idOrSlug!: string;
+  @ApiProperty() @IsString() @Matches(/^[A-Za-z0-9-]{1,100}$/) idOrSlug!: string;
 }
 
 class ReviewListQuery extends PaginationQueryDto {
