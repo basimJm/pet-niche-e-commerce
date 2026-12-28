@@ -5266,6 +5266,23 @@
         "operationId": "AdminPagesController_get",
         "parameters": [
           {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "contact",
+                "about",
+                "faq",
+                "shipping-policy",
+                "return-policy",
+                "privacy",
+                "terms"
+              ]
+            }
+          },
+          {
             "name": "Accept-Language",
             "in": "header",
             "required": false,
@@ -5339,6 +5356,23 @@
       "put": {
         "operationId": "AdminPagesController_save",
         "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "contact",
+                "about",
+                "faq",
+                "shipping-policy",
+                "return-policy",
+                "privacy",
+                "terms"
+              ]
+            }
+          },
           {
             "name": "Accept-Language",
             "in": "header",
