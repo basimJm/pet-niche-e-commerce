@@ -35,8 +35,8 @@ Shared package tasks are in [../packages/STATUS.md](../packages/STATUS.md).
 - [x] A-01 App skeleton, i18n (ar, en), brand config, themes, `noindex`, shell: sidebar, topbar, command search (after foundation)
 - [x] A-02 A1 Auth and route guard (API: login, refresh, logout, me)
 - [x] A-03 A2 Dashboard (API: cards, charts)
-- [ ] A-04 A3 and A4 Orders list and detail with the state-machine actions allowed per status ([../docs/api/order-state-machine.md](../docs/api/order-state-machine.md))
-- [ ] A-05 A5, A6, A7 Catalog: products, categories, media upload and replace
+- [x] A-04 A3 and A4 Orders list and detail with the state-machine actions allowed per status ([../docs/api/order-state-machine.md](../docs/api/order-state-machine.md))
+- [x] A-05 A5, A6, A7 Catalog: products (full-page form, variants, gallery, status, delete drafts), categories, media upload and replace
 - [ ] A-06 A8 Customers
 - [ ] A-07 A9, A10 Suppliers and delivery companies
 - [ ] A-08 A11 Finance

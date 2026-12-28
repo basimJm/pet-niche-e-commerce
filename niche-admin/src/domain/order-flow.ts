@@ -44,3 +44,26 @@ export const canSwitchSupplier = (status: OrderStatus): boolean => SWITCHABLE.in
 export const canRefund = (status: OrderStatus): boolean => ['DELIVERED', 'RETURNED', 'REFUNDED'].includes(status);
 export const canEditShipment = (status: OrderStatus): boolean => ['DELIVERY_ASSIGNED', 'SHIPPED', 'ON_DELIVERY', 'DELIVERED', 'DELIVERY_FAILED'].includes(status);
 export const ORDER_STATUSES = Object.keys(FLOW) as OrderStatus[];
+
+export type StatusTone = 'neutral' | 'good' | 'warn' | 'bad' | 'info';
+
+const TONES: Record<OrderStatus, StatusTone> = {
+  NEW: 'info',
+  CONFIRMED: 'info',
+  SUPPLIER_ASSIGNED: 'info',
+  SUPPLIER_ACCEPTED: 'info',
+  PREPARING: 'warn',
+  READY_FOR_PICKUP: 'warn',
+  DELIVERY_ASSIGNED: 'warn',
+  SHIPPED: 'warn',
+  ON_DELIVERY: 'warn',
+  DELIVERED: 'good',
+  DELIVERY_FAILED: 'bad',
+  RETURNED: 'bad',
+  REFUNDED: 'neutral',
+  REJECTED: 'bad',
+  CANCELLED: 'neutral',
+};
+
+/** Badge colour of an order status: green when done, red when something went wrong. */
+export const statusTone = (status: OrderStatus): StatusTone => TONES[status];

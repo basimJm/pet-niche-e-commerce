@@ -39,7 +39,11 @@ export function useForm(fields: FieldSpec[], row: Values | null): FormState {
     } catch (error) {
       const mapped = isApiError(error) ? error.fieldErrors() : {};
       setErrors(mapped);
+      // A server message about something the form does not show (e.g. "variants") would otherwise vanish.
+      const shown = new Set(fields.flatMap((field) => (isLocalizedKind(field.kind) ? [`${field.name}.ar`, `${field.name}.en`] : [field.name])));
+      const hidden = Object.entries(mapped).find(([path]) => !shown.has(path));
       if (Object.keys(mapped).length === 0) setFormError(errorText(error));
+      else if (hidden) setFormError(hidden[1]);
     } finally {
       setBusy(false);
     }

@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { thumbUrl } from './media';
+import { buildDiscount, discountValues, moveId, withKeywords, withoutDiscountFields } from './product';
 import { getPath, setPath, toBody, toValues, validateForm, validateValue, type FieldSpec } from './form';
 import { moneyInput, parseMoney } from './money';
 import { renderMarkdown, safeUrl } from './markdown';
@@ -166,5 +167,32 @@ describe('thumbUrl', () => {
   it('treats a non-empty list as present for required rules', () => {
     expect(validateValue([], { required: true })).toBe('required');
     expect(validateValue(['a'], { required: true })).toBeNull();
+  });
+});
+
+describe('product helpers', () => {
+  it('flattens and rebuilds discounts', () => {
+    expect(discountValues(null, 3)).toEqual({ discountType: '', discountValue: '', discountStartsAt: '', discountEndsAt: '' });
+    expect(discountValues(undefined, 3).discountType).toBe('');
+    expect(discountValues({ type: 'fixed', value: 1500, startsAt: null, endsAt: '2026-01-02T10:00' }, 3)).toMatchObject({ discountType: 'fixed', discountValue: '1.500', discountEndsAt: '2026-01-02T10:00' });
+    expect(discountValues({ type: 'percentage', value: 15, startsAt: null, endsAt: null }, 3).discountValue).toBe('15');
+    expect(buildDiscount({ discountType: '' })).toEqual({ ok: true, discount: null });
+    expect(buildDiscount({})).toEqual({ ok: true, discount: null });
+    expect(buildDiscount({ discountType: 'percentage', discountValue: '15' })).toEqual({ ok: true, discount: { type: 'percentage', value: 15 } });
+    expect(buildDiscount({ discountType: 'fixed', discountValue: '1.5', discountStartsAt: '2026-01-01T00:00', discountEndsAt: '2026-02-01T00:00' })).toMatchObject({ ok: true, discount: { type: 'fixed', value: 1500, startsAt: expect.any(String), endsAt: expect.any(String) } });
+    for (const bad of [{ discountType: 'percentage' }, { discountType: 'percentage', discountValue: '100' }, { discountType: 'percentage', discountValue: '1.5' }, { discountType: 'percentage', discountValue: 'x' }, { discountType: 'fixed', discountValue: '' }, { discountType: 'fixed', discountValue: '0' }]) {
+      expect(buildDiscount(bad)).toEqual({ ok: false, field: 'discountValue' });
+    }
+  });
+
+  it('cleans bodies and moves gallery ids', () => {
+    expect(withoutDiscountFields({ a: 1, discountType: 'x', discountValue: 'y', discountStartsAt: '', discountEndsAt: '' })).toEqual({ a: 1 });
+    expect(withKeywords({})).toEqual({ seo: { keywords: { ar: [], en: [] } } });
+    expect(withKeywords({ seo: { title: 't', keywords: { ar: ['a'] } } })).toEqual({ seo: { title: 't', keywords: { ar: ['a'], en: [] } } });
+    expect(moveId(['a', 'b', 'c'], 'b', -1)).toEqual(['b', 'a', 'c']);
+    expect(moveId(['a', 'b', 'c'], 'b', 1)).toEqual(['a', 'c', 'b']);
+    expect(moveId(['a', 'b'], 'a', -1)).toEqual(['a', 'b']);
+    expect(moveId(['a', 'b'], 'b', 1)).toEqual(['a', 'b']);
+    expect(moveId(['a'], 'zz', 1)).toEqual(['a']);
   });
 });
