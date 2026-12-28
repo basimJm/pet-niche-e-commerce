@@ -11,7 +11,7 @@ import { ApiData } from '../../shared/swagger/api-data.js';
 import { AdminPage } from './admin-content.schemas.js';
 
 class PageSlugParam {
-  @IsIn(PAGE_SLUGS) slug!: PageSlug;
+  @ApiProperty({ enum: PAGE_SLUGS }) @IsIn(PAGE_SLUGS) slug!: PageSlug;
 }
 
 class PageTitleDto {

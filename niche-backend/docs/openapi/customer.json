@@ -1796,6 +1796,14 @@
         "operationId": "CustomerCatalogController_category",
         "parameters": [
           {
+            "name": "idOrSlug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "Accept-Language",
             "in": "header",
             "required": false,
@@ -2313,6 +2321,14 @@
         "operationId": "CustomerCatalogController_product",
         "parameters": [
           {
+            "name": "idOrSlug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "Accept-Language",
             "in": "header",
             "required": false,
@@ -2383,6 +2399,14 @@
       "get": {
         "operationId": "CustomerCatalogController_related",
         "parameters": [
+          {
+            "name": "idOrSlug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
           {
             "name": "Accept-Language",
             "in": "header",
@@ -2457,6 +2481,14 @@
       "get": {
         "operationId": "CustomerReviewsController_list",
         "parameters": [
+          {
+            "name": "idOrSlug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
           {
             "name": "page",
             "required": false,
@@ -2595,6 +2627,14 @@
         "operationId": "CustomerReviewsController_submit",
         "parameters": [
           {
+            "name": "idOrSlug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "Accept-Language",
             "in": "header",
             "required": false,
@@ -2689,6 +2729,14 @@
       "get": {
         "operationId": "CustomerReviewsController_mine",
         "parameters": [
+          {
+            "name": "idOrSlug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
           {
             "name": "Accept-Language",
             "in": "header",
@@ -3425,6 +3473,14 @@
       "get": {
         "operationId": "CustomerContentController_page",
         "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
           {
             "name": "Accept-Language",
             "in": "header",
@@ -4368,6 +4424,14 @@
       "delete": {
         "operationId": "CustomerSearchController_remove",
         "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
           {
             "name": "Accept-Language",
             "in": "header",

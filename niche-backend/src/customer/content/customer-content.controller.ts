@@ -1,5 +1,5 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiProperty, ApiTags } from '@nestjs/swagger';
 import { IsString, Matches } from 'class-validator';
 import { BannerService } from '../../banners/application/banner.service.js';
 import { MediaService } from '../../media/application/media.service.js';
@@ -13,7 +13,7 @@ import { PageMeta } from '../../shared/swagger/common-schemas.js';
 import { CustomerBanner, CustomerPage, CustomerPageLink } from './customer-content.schemas.js';
 
 class PageSlugParam {
-  @IsString() @Matches(/^[a-z-]{1,40}$/) slug!: string;
+  @ApiProperty() @IsString() @Matches(/^[a-z-]{1,40}$/) slug!: string;
 }
 
 @ApiTags('Customer / Content')

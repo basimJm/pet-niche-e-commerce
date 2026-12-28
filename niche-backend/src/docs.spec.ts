@@ -62,6 +62,21 @@ describe('documentation stays in sync', () => {
       expect(untyped).toEqual([]);
     });
 
+    it('declares a typed path parameter for every path template variable', () => {
+      interface Operation {
+        parameters?: { name: string; in: string; schema?: unknown }[];
+      }
+      const spec = JSON.parse(read(`docs/openapi/${audience}.json`)) as { paths: Record<string, Record<string, Operation>> };
+      const undeclared = Object.entries(spec.paths).flatMap(([path, methods]) =>
+        Object.entries(methods).flatMap(([method, operation]) =>
+          [...path.matchAll(/\{(\w+)\}/g)].flatMap(([, name]) =>
+            operation.parameters?.some((p) => p.in === 'path' && p.name === name && p.schema !== undefined) ? [] : [`${method.toUpperCase()} ${path} {${name}}`],
+          ),
+        ),
+      );
+      expect(undeclared).toEqual([]);
+    });
+
     it('documents the shared error body on every operation', () => {
       const spec = JSON.parse(read(`docs/openapi/${audience}.json`)) as { paths: Record<string, Record<string, { responses: Record<string, { content?: { 'application/json'?: { schema?: { $ref?: string } } } }> }>> };
       const without = Object.entries(spec.paths).flatMap(([path, methods]) =>

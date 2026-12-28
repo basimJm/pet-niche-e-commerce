@@ -1,5 +1,5 @@
 import { Controller, Get, Param, Query, Req, UseGuards } from '@nestjs/common';
-import { ApiOperation, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiProperty, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { z } from 'zod';
 import { IsEnum, IsInt, IsMongoId, IsOptional, IsString, Matches, Min } from 'class-validator';
@@ -20,7 +20,7 @@ import { PageMeta } from '../../shared/swagger/common-schemas.js';
 import { customerCategoryView, customerProductCard, customerProductView, productMediaIds } from './customer-views.js';
 
 class ProductSlugParam {
-  @IsString() @Matches(/^[A-Za-z0-9-]{1,100}$/) idOrSlug!: string;
+  @ApiProperty() @IsString() @Matches(/^[A-Za-z0-9-]{1,100}$/) idOrSlug!: string;
 }
 
 class ProductListQuery extends PaginationQueryDto {
