@@ -5,13 +5,15 @@ import type { Section } from '../application/home';
 import { imageUrl } from '../domain/media';
 import type { Category, ProductCard as ProductCardData } from '../domain/types';
 import { toCardProps } from './view-models';
+import { WishlistButton } from './WishlistButton';
 
 export function ProductGrid({ products, locale }: { products: ProductCardData[]; locale: Locale }) {
   return (
     <ul className="grid">
       {products.map((p) => (
-        <li key={p.id}>
+        <li key={p.id} className="grid__item">
           <ProductCard {...toCardProps(p, locale)} />
+          <WishlistButton productId={p.id} />
         </li>
       ))}
     </ul>
@@ -51,7 +53,7 @@ export function CategoryTiles({ categories, locale }: { categories: Category[]; 
         const src = imageUrl(c.image, 'thumb');
         return (
           <li key={c.id}>
-            <a className="tile" href={`/${locale}/products?categoryId=${encodeURIComponent(c.id)}`}>
+            <a className="tile" href={`/${locale}/categories/${encodeURIComponent(c.slug)}`}>
               {src ? <img src={src} alt="" loading="lazy" /> : null}
               <span>{c.name[locale]}</span>
             </a>

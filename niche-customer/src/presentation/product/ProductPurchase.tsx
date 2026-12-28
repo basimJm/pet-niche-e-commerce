@@ -1,0 +1,127 @@
+'use client';
+
+import { usePathname, useRouter } from 'next/navigation';
+import { useState } from 'react';
+import type { Locale } from '@niche/core';
+import { Button, StateMessage } from '@niche/ui';
+import { translate } from '@/i18n';
+import { errorMessage } from '../../application/errors';
+import { defaultVariant, galleryFor, quantityOptions, variantLabel } from '../../domain/product';
+import type { Product } from '../../domain/types';
+import { settings } from '../../infrastructure/settings';
+import { money } from '../view-models';
+import { useAuth, useCart, useToast } from '../providers/AppProviders';
+import { WishlistButton } from '../WishlistButton';
+import { Gallery } from './Gallery';
+import { Stars } from './Stars';
+
+/** Gallery, price and the buying controls. Price and stock come straight from the API response. */
+export function ProductPurchase({ product, locale, maxQuantity = settings.quantityFallbackMax }: { product: Product; locale: Locale; maxQuantity?: number }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const auth = useAuth();
+  const cart = useCart();
+  const toast = useToast();
+  const [variantId, setVariantId] = useState(defaultVariant(product)?.id ?? null);
+  const [quantity, setQuantity] = useState(1);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState<'cart' | 'buy' | null>(null);
+  const variant = product.variants.find((v) => v.id === variantId) ?? null;
+  const canBuy = product.inStock && variant !== null && variant.inStock;
+  const name = product.name[locale];
+  const t = (key: Parameters<typeof translate>[1], params?: Record<string, string | number>) => translate(locale, key, params);
+
+  const needLogin = () => {
+    router.push(`/${locale}/login?next=${encodeURIComponent(pathname)}`);
+  };
+
+  const addToCart = async () => {
+    if (!variant) return;
+    if (auth.status !== 'authed') return needLogin();
+    setPending('cart');
+    setError(null);
+    try {
+      await cart.add(product.id, variant.id, quantity);
+      toast(t('product.added'));
+    } catch (e) {
+      setError(errorMessage(locale, e));
+    } finally {
+      setPending(null);
+    }
+  };
+
+  const buyNow = () => {
+    if (!variant) return;
+    const target = `/${locale}/checkout?buyNow=1&productId=${encodeURIComponent(product.id)}&variantId=${encodeURIComponent(variant.id)}&quantity=${quantity}`;
+    if (auth.status !== 'authed') router.push(`/${locale}/login?next=${encodeURIComponent(target)}`);
+    else router.push(target);
+  };
+
+  return (
+    <article className="detail">
+      <Gallery locale={locale} name={name} images={galleryFor(product, variant)} />
+      <div className="detail__info">
+        <div className="detail__head">
+          <h1>{name}</h1>
+          <WishlistButton productId={product.id} />
+        </div>
+        {product.rating.count > 0 ? (
+          <a className="detail__rating" href="#reviews">
+            <Stars locale={locale} average={product.rating.average} />
+            <span>{t('product.reviewsCount', { count: product.rating.count })}</span>
+          </a>
+        ) : null}
+        <p className="ui-price detail__price">
+          <span>{money(product.salePrice, locale)}</span>
+          {product.onSale ? <del>{money(product.price, locale)}</del> : null}
+          {product.onSale ? <span className="ui-badge detail__badge">{t('product.sale')}</span> : null}
+        </p>
+        <p className="detail__description">{product.description[locale]}</p>
+
+        {product.variants.length > 0 ? (
+          <fieldset className="variants">
+            <legend>{t('product.variants')}</legend>
+            {product.variants.map((v) => (
+              <label key={v.id} className="variant" data-in-stock={v.inStock}>
+                <input type="radio" name="variant" value={v.id} checked={v.id === variantId} disabled={!v.inStock} onChange={() => setVariantId(v.id)} />
+                <span>{variantLabel(v, locale) || v.sku}</span>
+                {!v.inStock ? <small>{t('product.outOfStock')}</small> : null}
+              </label>
+            ))}
+          </fieldset>
+        ) : null}
+
+        {product.inStock ? (
+          <>
+            <label className="quantity">
+              <span>{t('product.quantity')}</span>
+              <select value={quantity} onChange={(e) => setQuantity(Number(e.target.value))}>
+                {quantityOptions(maxQuantity).map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {error ? (
+              <p className="form-error" role="alert">
+                {error}
+              </p>
+            ) : null}
+            <div className="detail__actions">
+              <Button variant="primary" disabled={!canBuy || pending !== null || cart.busy} onClick={addToCart}>
+                {t('product.addToCart')}
+              </Button>
+              <Button disabled={!canBuy || pending !== null} onClick={buyNow}>
+                {t('product.buyNow')}
+              </Button>
+            </div>
+            {!variant && product.variants.length > 0 ? <p className="ui-muted">{t('product.chooseVariant')}</p> : null}
+          </>
+        ) : (
+          <StateMessage kind="empty" title={t('product.outOfStock')} />
+        )}
+      </div>
+    </article>
+  );
+}

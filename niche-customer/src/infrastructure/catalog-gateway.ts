@@ -1,30 +1,19 @@
-import { createClient, createTransport, unwrap, unwrapPage } from '@niche/api-client';
-import type { CustomerPaths } from '@niche/api-client';
+import { unwrap, unwrapPage } from '@niche/api-client';
 import { ApiError, type Locale } from '@niche/core';
 import type { CatalogGateway } from '../application/ports';
-import { config } from './config';
-import { loadMockFetch } from './mock-loader';
+import { serverClient } from './http';
+import { withMeta } from './envelope';
 
-const MOCK_BASE_URL = 'http://mock.local';
+export { CATALOG_REVALIDATE_SECONDS, CATALOG_TAG } from './http';
 
-/** Structural catalog data changes rarely: short, tagged revalidation. */
-export const CATALOG_REVALIDATE_SECONDS = 60;
-export const CATALOG_TAG = 'catalog';
-
-type Cache = 'catalog' | 'fresh';
-
-async function clientFor(locale: Locale, cache: Cache) {
-  const scenario = (process.env.MOCK_SCENARIO ?? 'ok') as 'ok' | 'empty' | 'error' | 'slow';
-  const fetchImpl = await loadMockFetch(scenario);
-  const transport = createTransport({
-    baseUrl: config.apiBaseUrl ?? MOCK_BASE_URL,
-    timeoutMs: config.requestTimeoutMs,
-    getLocale: () => locale,
-    ...(fetchImpl ? { fetchImpl } : {}),
-    init: cache === 'fresh' ? { cache: 'no-store' } : ({ next: { revalidate: CATALOG_REVALIDATE_SECONDS, tags: [CATALOG_TAG] } } as RequestInit),
-  });
-  return createClient<CustomerPaths>({ baseUrl: config.apiBaseUrl ?? MOCK_BASE_URL, fetch: transport });
-}
+const nullOn404 = async <T>(call: Promise<T>): Promise<T | null> => {
+  try {
+    return await call;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  }
+};
 
 /**
  * Price and stock are always fresh, so everything that carries them (cards, product detail) is never cached.
@@ -33,32 +22,35 @@ async function clientFor(locale: Locale, cache: Cache) {
 export function createCatalogGateway(locale: Locale): CatalogGateway {
   return {
     async banners() {
-      return unwrap((await clientFor(locale, 'catalog')).GET('/api/v1/customer/banners'));
+      return unwrap((await serverClient(locale, 'catalog')).GET('/api/v1/customer/banners'));
     },
     async categories() {
-      return unwrap((await clientFor(locale, 'catalog')).GET('/api/v1/customer/categories'));
+      return unwrap((await serverClient(locale, 'catalog')).GET('/api/v1/customer/categories'));
+    },
+    async category(idOrSlug) {
+      return nullOn404(unwrap((await serverClient(locale, 'catalog')).GET('/api/v1/customer/categories/{idOrSlug}', { params: { path: { idOrSlug } } })));
     },
     async bestSellers() {
-      return unwrap((await clientFor(locale, 'fresh')).GET('/api/v1/customer/products/best-sellers'));
+      return unwrap((await serverClient(locale, 'fresh')).GET('/api/v1/customer/products/best-sellers'));
     },
     async newArrivals() {
-      return unwrap((await clientFor(locale, 'fresh')).GET('/api/v1/customer/products/new-arrivals'));
+      return (await unwrapPage((await serverClient(locale, 'fresh')).GET('/api/v1/customer/products/new-arrivals', { params: { query: { limit: 8 } } }))).items;
     },
     async recommended() {
-      return unwrap((await clientFor(locale, 'fresh')).GET('/api/v1/customer/products/recommended'));
+      return unwrap((await serverClient(locale, 'fresh')).GET('/api/v1/customer/products/recommended'));
     },
     async products(query) {
-      return unwrapPage((await clientFor(locale, 'fresh')).GET('/api/v1/customer/products', { params: { query } }));
+      return unwrapPage((await serverClient(locale, 'fresh')).GET('/api/v1/customer/products', { params: { query } }));
     },
     async product(idOrSlug) {
-      try {
-        return await unwrap((await clientFor(locale, 'fresh')).GET('/api/v1/customer/products/{idOrSlug}', {
-          params: { path: { idOrSlug } },
-        }));
-      } catch (error) {
-        if (error instanceof ApiError && error.status === 404) return null;
-        throw error;
-      }
+      return nullOn404(unwrap((await serverClient(locale, 'fresh')).GET('/api/v1/customer/products/{idOrSlug}', { params: { path: { idOrSlug } } })));
+    },
+    async related(idOrSlug) {
+      return unwrap((await serverClient(locale, 'fresh')).GET('/api/v1/customer/products/{idOrSlug}/related', { params: { path: { idOrSlug } } }));
+    },
+    async reviews(idOrSlug, query) {
+      const { data, meta } = await withMeta((await serverClient(locale, 'fresh')).GET('/api/v1/customer/products/{idOrSlug}/reviews', { params: { path: { idOrSlug }, query } }));
+      return { items: data, meta: { page: meta.page, limit: meta.limit, total: meta.total, totalPages: meta.totalPages }, summary: meta.summary };
     },
   };
 }

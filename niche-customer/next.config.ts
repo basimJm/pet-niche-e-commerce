@@ -3,7 +3,14 @@ import type { NextConfig } from 'next';
 
 const monorepoRoot = path.resolve(import.meta.dirname, '..');
 
+// One id per build, shared by server and client bundles, so a running tab can tell when a newer deployment replaced it.
+// Set before Next forks its workers so they all inherit the same value.
+process.env.BUILD_ID ??= new Date().toISOString().replace(/\D/g, '').slice(0, 14);
+const buildId = process.env.BUILD_ID;
+
 const config: NextConfig = {
+  generateBuildId: async () => buildId,
+  env: { NEXT_PUBLIC_BUILD_ID: buildId },
   // BUILD_TARGET=node produces a self-contained server (`.next/standalone`) that runs on any Node host.
   // The Cloudflare adapter is configured in deploy/cloudflare only and needs no code here.
   ...(process.env.BUILD_TARGET === 'node' ? { output: 'standalone' as const } : {}),

@@ -1,18 +1,25 @@
 import type { Metadata, Viewport } from 'next';
-import { Cairo, Nunito } from 'next/font/google';
+import { Cairo, Fraunces, Nunito } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import { directionOf, isLocale, localized, LOCALES } from '@niche/core';
 import { translate } from '@/i18n';
 import { Container, SkipLink, preferencesScript } from '@niche/ui';
 import { brand } from '../../infrastructure/brand';
 import { config } from '../../infrastructure/config';
-import { Header } from '../../presentation/Header';
-import { alternates } from '../../presentation/seo';
+import { createContentGateway } from '../../infrastructure/content-gateway';
+import { Footer } from '../../presentation/layout/Footer';
+import { Header } from '../../presentation/layout/Header';
+import { LinkInterceptor } from '../../presentation/layout/LinkInterceptor';
+import { MobileNav } from '../../presentation/layout/MobileNav';
+import { StatusBanners } from '../../presentation/layout/StatusBanners';
+import { AppProviders } from '../../presentation/providers/AppProviders';
+import { alternates, jsonLdScript, organizationJsonLd } from '../../presentation/seo';
 import '../globals.css';
 
 // next/font needs literal options; the names mirror brand.fonts in the brand config.
 const arabic = Cairo({ subsets: ['arabic'], variable: '--font-ar', display: 'swap' });
 const latin = Nunito({ subsets: ['latin'], variable: '--font-en', display: 'swap' });
+const display = Fraunces({ subsets: ['latin'], variable: '--font-display-a', display: 'swap' });
 
 export const dynamicParams = false;
 export const generateStaticParams = () => LOCALES.map((locale) => ({ locale }));
@@ -35,22 +42,28 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
 
+  const pages = await createContentGateway(locale).pages().catch(() => []);
+
   return (
-    <html lang={locale} dir={directionOf(locale)} className={`${arabic.variable} ${latin.variable}`} suppressHydrationWarning>
+    <html lang={locale} dir={directionOf(locale)} className={`${arabic.variable} ${latin.variable} ${display.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: preferencesScript }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(organizationJsonLd(brand, locale, config.siteUrl)) }} />
       </head>
       <body>
         <SkipLink href="#main">{translate(locale, 'common.skipToContent')}</SkipLink>
-        <Header locale={locale} brand={brand} />
-        <Container as="main">
-          <div id="main" tabIndex={-1}>
-            {children}
-          </div>
-        </Container>
-        <footer className="footer">
-          <Container>{localized(brand.name, locale)}</Container>
-        </footer>
+        <AppProviders locale={locale}>
+          <LinkInterceptor />
+          <StatusBanners locale={locale} />
+          <Header locale={locale} brand={brand} />
+          <Container as="main">
+            <div id="main" tabIndex={-1}>
+              {children}
+            </div>
+          </Container>
+          <Footer locale={locale} brand={brand} pages={pages} />
+          <MobileNav locale={locale} />
+        </AppProviders>
       </body>
     </html>
   );
