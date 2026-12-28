@@ -7,7 +7,6 @@ All nine delivery phases: foundation, auth and customers, locations/catalog/medi
 - Git: done. `main`, `server`, `admin`, `customer` are on `origin` (basimJm/pet-niche-e-commerce); the pre-push hook (`core.hooksPath=.githooks`, set per clone) and the `protect-main` ruleset (PR required, no force push, no deletion, no bypass) are active. The repo is still public; the owner will make it private. Work only on branches and open pull requests.
 - Not tested against real services: ARQAM (fields confirmed from their docs, no real OTP sent), R2 and Cloudflare cache purge, SMTP.
 - Not done: load tests, backup restore rehearsal, multi-instance run, README on Windows/WSL and Ubuntu.
-- Page Markdown is stored as text and not sanitized by the server; the frontends must render it safely.
 - Example responses in `docs/api` were checked for routes and error codes, not field by field.
 
 ## Frontend additions (task 3)
@@ -21,6 +20,9 @@ Customer catalog, search, OTP login, cart, address, order with `Idempotency-Key`
 
 ## Hardening (task 5)
 Reviewed customer/admin auth, cookies, CORS, rate limits, validation, mass assignment and error bodies: already sound (whitelist plus forbidNonWhitelisted on every DTO, httpOnly path-scoped refresh cookie, origin check on refresh/logout, no stack in errors, production env guards). Added: a docs test that walks every customer OpenAPI response schema and fails on supplier, cost, margin, notes, tags and similar field names; admin page content now rejects raw HTML tags and `javascript:`/`vbscript:`/`data:` links (`isSafeMarkdown`, VALIDATION_FAILED); `seed:admin` refuses a `change-me` password in production; `.github/workflows/backend.yml` (lint, typecheck, unit, build; e2e is skipped in CI because it needs a MongoDB replica set, Redis and Typesense with fixed ports and settings, run it locally); [PRODUCTION.md](PRODUCTION.md). Open decisions: `SWAGGER_ENABLED` and `RATE_LIMIT_FAIL_OPEN` default to true and `TRUST_PROXY` to false; set them explicitly in production (see PRODUCTION.md).
+
+## Hardening 2 (task 6)
+`SWAGGER_ENABLED` unset: on outside production, off in production. OTP, login, refresh, register and order-creation rate limits fail closed (`503 SERVICE_UNAVAILABLE`) when Redis is down; other routes keep `RATE_LIMIT_FAIL_OPEN`. Client IP: `TRUSTED_PROXY_MODE=none|cloudflare` and `TRUSTED_PROXY_CIDRS` (default ignores spoofable headers; e2e proves it); setup in PRODUCTION.md. Frontend revalidation through the outbox (`REVALIDATE_URL`, `REVALIDATE_SECRET`, `REVALIDATE_TIMEOUT_MS`, `REVALIDATE_MAX_ATTEMPTS`; fake-receiver e2e). `GET /admin/pages/:slug` unknown slug is `404 RESOURCE_NOT_FOUND`; admin and customer login errors follow `Accept-Language` (tested); new `GET /admin/customers/tags` returns `string[]` (sorted, max 200). CI: backend.yml now has an e2e job with MongoDB rs0, Redis and Typesense containers; it could not be run locally (GitHub Actions), watch the first PR run.
 
 ## Next
 Owner asks: commit, push `server`, open a PR. Then start the customer and admin apps from [../docs/api/index.md](../docs/api/index.md).

@@ -42,6 +42,7 @@ All endpoints need an admin Bearer token (`401 UNAUTHENTICATED` otherwise). Unli
 | Method | Path | Notes |
 | --- | --- | --- |
 | GET | `/admin/customers` | Paginated. Filters: `status` (`active` or `blocked`), `tag`, `search` (name or phone). Sort: `createdAt`, `firstName`, `lastName`, `lastLoginAt` (default `-createdAt`). |
+| GET | `/admin/customers/tags` | Distinct tags in use, sorted A to Z, at most 200: `data` is `string[]`. For the `tag` filter. |
 | GET | `/admin/customers/:id` | Customer plus `addresses` (customer address objects). |
 | POST | `/admin/customers/:id/block` | Body `{ "reason": "..." }` optional -> `201`. Ends all their sessions immediately and prevents sign-in. |
 | POST | `/admin/customers/:id/unblock` | -> `201`. |

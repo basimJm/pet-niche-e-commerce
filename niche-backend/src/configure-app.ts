@@ -5,6 +5,7 @@ import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { API_PREFIX } from './shared/api-prefix.js';
 import { AppConfig } from './shared/config/app-config.module.js';
+import { clientIpMiddleware } from './shared/presentation/http/client-ip.middleware.js';
 import { requestContextMiddleware } from './shared/presentation/http/request-context.middleware.js';
 import { setupSwagger } from './shared/swagger/swagger.setup.js';
 
@@ -16,6 +17,7 @@ export function configureApp(app: INestApplication): void {
   const config = app.get(AppConfig);
 
   express.set('trust proxy', config.get('TRUST_PROXY'));
+  express.use(clientIpMiddleware(config.get('TRUSTED_PROXY_MODE'), config.get('TRUSTED_PROXY_CIDRS')));
   // Must be first so every later middleware, log line and error sees the request id.
   express.use(requestContextMiddleware(config.get('DEFAULT_LANGUAGE')));
   express.use(helmet());

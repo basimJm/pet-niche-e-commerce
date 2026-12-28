@@ -91,6 +91,16 @@ export class MongoCustomerRepository extends CustomerRepository {
     return this.update(id, { $set: { notes } });
   }
 
+  async distinctTags(limit: number) {
+    const rows = await this.model.aggregate<{ _id: string }>([
+      { $unwind: '$tags' },
+      { $group: { _id: '$tags' } },
+      { $sort: { _id: 1 } },
+      { $limit: limit },
+    ]);
+    return rows.map((row) => row._id);
+  }
+
   setTags(id: string, tags: string[]) {
     return this.update(id, { $set: { tags } });
   }

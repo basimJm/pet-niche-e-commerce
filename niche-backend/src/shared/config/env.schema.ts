@@ -1,3 +1,4 @@
+import { isIP } from 'node:net';
 import { z } from 'zod';
 
 const bool = z
@@ -27,6 +28,18 @@ const trustProxy = z
     return z.NEVER;
   });
 
+/** Parses `ip` or `ip/prefix`; null when it is neither. */
+export function parseCidr(value: string): { address: string; prefix: number | null; family: 'ipv4' | 'ipv6' } | null {
+  const [address = '', rawPrefix, ...rest] = value.split('/');
+  const version = isIP(address);
+  if (!version || rest.length) return null;
+  const family = version === 4 ? 'ipv4' : 'ipv6';
+  if (rawPrefix === undefined) return { address, prefix: null, family };
+  const prefix = Number(rawPrefix);
+  const max = version === 4 ? 32 : 128;
+  return /^\d+$/.test(rawPrefix) && prefix <= max ? { address, prefix, family } : null;
+}
+
 const secret = z.string().min(32, 'must be at least 32 characters');
 const optionalString = z.string().min(1).optional();
 
@@ -47,7 +60,11 @@ const shape = {
   CORS_ORIGINS: csv.default(() => []),
   TRUST_PROXY: trustProxy.default(() => false),
   BODY_LIMIT: z.string().min(1).default('1mb'),
-  SWAGGER_ENABLED: bool.default(true),
+  /** Unset: on outside production, off in production (see AppConfig.swaggerEnabled). */
+  SWAGGER_ENABLED: bool.optional(),
+  /** `cloudflare`: take the client IP from CF-Connecting-IP, but only when the connection comes from TRUSTED_PROXY_CIDRS. */
+  TRUSTED_PROXY_MODE: z.enum(['none', 'cloudflare']).default('none'),
+  TRUSTED_PROXY_CIDRS: csv.default(() => []),
 
   LOG_LEVEL: z
     .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
@@ -195,6 +212,11 @@ const shape = {
   ARQAM_TIMEOUT_MS: positiveInt.default(5000),
   ARQAM_CONNECT_RETRIES: z.coerce.number().int().min(0).default(2),
 
+  REVALIDATE_URL: z.string().url().optional(),
+  REVALIDATE_SECRET: z.string().min(16, 'must be at least 16 characters').optional(),
+  REVALIDATE_TIMEOUT_MS: positiveInt.default(5000),
+  REVALIDATE_MAX_ATTEMPTS: positiveInt.default(5),
+
   ADMIN_LOGIN_MAX_ATTEMPTS: positiveInt.default(5),
   ADMIN_LOGIN_LOCK_SECONDS: positiveInt.default(900),
   ADMIN_SEED_EMAIL: z.string().email().optional(),
@@ -214,6 +236,20 @@ const shape = {
 };
 
 export const envSchema = z.object(shape).superRefine((env, ctx) => {
+  if (env.TRUSTED_PROXY_MODE === 'cloudflare') {
+    if (!env.TRUSTED_PROXY_CIDRS.length) {
+      ctx.addIssue({ code: 'custom', path: ['TRUSTED_PROXY_CIDRS'], message: 'is required when TRUSTED_PROXY_MODE=cloudflare' });
+    }
+    for (const cidr of env.TRUSTED_PROXY_CIDRS) {
+      if (!parseCidr(cidr)) ctx.addIssue({ code: 'custom', path: ['TRUSTED_PROXY_CIDRS'], message: `${cidr} is not an IP address or CIDR range` });
+    }
+  }
+  if (env.REVALIDATE_URL && !env.REVALIDATE_SECRET) {
+    ctx.addIssue({ code: 'custom', path: ['REVALIDATE_SECRET'], message: 'is required when REVALIDATE_URL is set' });
+  }
+  if (env.NODE_ENV === 'production' && env.REVALIDATE_URL && !env.REVALIDATE_URL.startsWith('https://')) {
+    ctx.addIssue({ code: 'custom', path: ['REVALIDATE_URL'], message: 'must use https in production' });
+  }
   if (env.PAGINATION_DEFAULT_LIMIT > env.PAGINATION_MAX_LIMIT) {
     ctx.addIssue({
       code: 'custom',

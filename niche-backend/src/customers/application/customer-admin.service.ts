@@ -5,6 +5,9 @@ import { AppError } from '../../shared/domain/app-error.js';
 import type { Customer } from '../domain/customer.js';
 import { CustomerRepository, type CustomerFilter } from './customer.repository.js';
 
+/** Upper bound for the tag list, so one odd data set cannot make the response huge. */
+export const TAG_LIST_LIMIT = 200;
+
 @Injectable()
 export class CustomerAdminService {
   constructor(
@@ -20,6 +23,10 @@ export class CustomerAdminService {
   async labels(ids: string[]): Promise<Map<string, { name: string; phone: string }>> {
     const customers = await this.customers.findByIds([...new Set(ids)]);
     return new Map(customers.map((c) => [c.id, { name: `${c.firstName} ${c.lastName}`.trim(), phone: c.phone }]));
+  }
+
+  distinctTags() {
+    return this.customers.distinctTags(TAG_LIST_LIMIT);
   }
 
   private required(customer: Customer | null): Customer {

@@ -20,6 +20,8 @@ export abstract class CustomerRepository {
   ): Promise<Customer | null>;
   abstract setBlocked(id: string, blocked: boolean, reason?: string): Promise<Customer | null>;
   abstract setNotes(id: string, notes: string): Promise<Customer | null>;
+  /** Distinct tags in use, sorted, at most `limit`. */
+  abstract distinctTags(limit: number): Promise<string[]>;
   abstract setTags(id: string, tags: string[]): Promise<Customer | null>;
   abstract recordLogin(id: string, at: Date): Promise<void>;
   abstract list(

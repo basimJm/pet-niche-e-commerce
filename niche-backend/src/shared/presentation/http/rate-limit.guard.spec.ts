@@ -61,4 +61,19 @@ describe('RateLimitGuard', () => {
     const guard = new RateLimitGuard(reflector, config, { consume } as RateLimiter);
     await expect(guard.canActivate(ctx)).resolves.toBe(true);
   });
+
+  it.each(['AUTH', 'OTP', 'ORDER'])('fails closed with SERVICE_UNAVAILABLE for the %s profile even when fail-open is enabled', async (profile) => {
+    const consume = vi.fn().mockRejectedValue(new Error('redis down'));
+    const { ctx, reflector } = context({ rateLimitProfile: profile });
+    const guard = new RateLimitGuard(reflector, config, { consume } as RateLimiter);
+    await expect(guard.canActivate(ctx)).rejects.toMatchObject({ code: 'SERVICE_UNAVAILABLE' });
+  });
+
+  it('fails closed for any profile when fail-open is disabled', async () => {
+    const consume = vi.fn().mockRejectedValue(new Error('redis down'));
+    const { ctx, reflector } = context({ rateLimitProfile: 'SEARCH' });
+    const strict = { get: () => false } as never;
+    const guard = new RateLimitGuard(reflector, strict, { consume } as RateLimiter);
+    await expect(guard.canActivate(ctx)).rejects.toMatchObject({ code: 'SERVICE_UNAVAILABLE' });
+  });
 });

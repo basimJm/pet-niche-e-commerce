@@ -1,11 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { AppError } from '../../shared/domain/app-error.js';
+import { FrontendRevalidation } from '../../shared/infrastructure/revalidation/frontend-revalidation.js';
 import { emptyPage, PAGE_SLUGS, type Page, type PageInput, type PageSlug } from '../domain/page.js';
 import { PageRepository } from './page.repository.js';
 
 @Injectable()
 export class PageService {
-  constructor(private readonly repo: PageRepository) {}
+  constructor(
+    private readonly repo: PageRepository,
+    private readonly revalidation: FrontendRevalidation,
+  ) {}
 
   /** Every known page in a fixed order, with a blank placeholder for those not written yet. */
   async listAll(): Promise<Page[]> {
@@ -28,10 +32,12 @@ export class PageService {
   }
 
   /** Publishing needs text in both languages. */
-  save(slug: PageSlug, input: PageInput): Promise<Page> {
+  async save(slug: PageSlug, input: PageInput): Promise<Page> {
     if (input.isPublished && (!input.title.ar.trim() || !input.title.en.trim() || !input.content.ar.trim() || !input.content.en.trim())) {
       throw new AppError('VALIDATION_FAILED', { details: [{ field: 'content', rule: 'isNotEmpty' }] });
     }
-    return this.repo.upsert(slug, input);
+    const page = await this.repo.upsert(slug, input);
+    await this.revalidation.requestSafely('pages');
+    return page;
   }
 }

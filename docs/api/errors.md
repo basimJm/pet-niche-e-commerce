@@ -19,7 +19,7 @@ Every error has a stable `code`, an HTTP status and a message in Arabic or Engli
 | `PAYLOAD_TOO_LARGE` | 413 | Body exceeds the size limit. |
 | `UNSUPPORTED_MEDIA_TYPE` | 415 | Unsupported `Content-Type` or encoding. |
 | `RATE_LIMITED` | 429 | Too many requests; wait `Retry-After` seconds. |
-| `SERVICE_UNAVAILABLE` | 503 | A dependency is temporarily down; retry shortly. |
+| `SERVICE_UNAVAILABLE` | 503 | A dependency is temporarily down; retry shortly. Also returned by OTP, login, refresh and order creation when the rate limiter (Redis) is down: they fail closed. |
 | `OTP_RESEND_TOO_SOON` | 429 | A new code was requested before the resend delay. `Retry-After` and the message give the seconds left. |
 | `OTP_HOURLY_LIMIT_REACHED` | 429 | Too many codes requested for this phone or IP in the last hour. |
 | `OTP_BLOCKED` | 429 | Too many wrong codes; the phone is blocked for 15 minutes (`Retry-After`). |

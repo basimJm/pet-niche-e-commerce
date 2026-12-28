@@ -17,7 +17,7 @@ Updated in the same step as any endpoint change. Published contracts are never b
 | Swagger (admin) | `/docs/admin` (JSON: `/docs/admin.json`) |
 | Postman | `niche-backend/docs/postman/*.postman_collection.json` + `dev.postman_environment.json` |
 
-Swagger is served only when `SWAGGER_ENABLED=true`.
+Swagger is served when `SWAGGER_ENABLED=true`; unset, it is on outside production and off in production.
 
 # 2. Headers
 
@@ -85,7 +85,9 @@ Endpoint-specific filters are documented per endpoint. Paginated responses put t
 
 # 6. Rate limiting
 
-Fixed window per client IP. Stricter profiles apply to auth, OTP, search and order creation; all limits come from environment variables. Exceeding a limit returns `429 RATE_LIMITED` with `Retry-After`.
+Fixed window per client IP. Stricter profiles apply to auth, OTP, search and order creation; all limits come from environment variables. Exceeding a limit returns `429 RATE_LIMITED` with `Retry-After`. The client IP is the connection address; `X-Forwarded-For` and `CF-Connecting-IP` are used only when the operator configured trusted proxies (`TRUST_PROXY`, `TRUSTED_PROXY_MODE`), see `niche-backend/PRODUCTION.md`.
+
+If the limiter's Redis is unreachable, OTP, login (admin and customer), refresh and order-creation routes **fail closed** with `503 SERVICE_UNAVAILABLE` (no request is served unchecked); every other route stays available (`RATE_LIMIT_FAIL_OPEN`, default true). Clients should show a retry message for that `503`.
 
 # 7. Money, dates, language
 

@@ -21,5 +21,5 @@ All routes need the admin token (`401 UNAUTHENTICATED`; `422 VALIDATION_FAILED`;
 | PATCH | `/admin/banners/:id` | any body field | A new `imageId` replaces the old image (the old one is released and cleaned up). Send `ctaLabel: null` and `ctaLink: null` together to remove the button. |
 | DELETE | `/admin/banners/:id` | | `200` `{ id, deleted: true }`; releases the image. |
 | GET | `/admin/pages` | | All seven pages in a fixed order; `exists: false` for pages not written yet. |
-| GET | `/admin/pages/:slug` | | One page (`slug` must be one of the seven). |
+| GET | `/admin/pages/:slug` | | One page. An unknown `slug` (not one of the seven) is `404 RESOURCE_NOT_FOUND`. |
 | PUT | `/admin/pages/:slug` | `{ title: {ar, en}, content: {ar, en}, isPublished }` | Creates or replaces. Publishing needs non-empty text in both languages. Pages cannot be deleted; unpublish instead. Content is Markdown: raw HTML tags and `javascript:`, `vbscript:`, `data:` links are rejected with `422 VALIDATION_FAILED`. |

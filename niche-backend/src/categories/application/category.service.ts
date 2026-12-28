@@ -3,6 +3,7 @@ import { MediaService } from '../../media/application/media.service.js';
 import type { PageRequest, SortSpec } from '../../shared/application/pagination.js';
 import { AppError } from '../../shared/domain/app-error.js';
 import { slugify } from '../../shared/domain/slug.js';
+import { FrontendRevalidation } from '../../shared/infrastructure/revalidation/frontend-revalidation.js';
 import type { Category } from '../domain/category.js';
 import { CategoryRepository, type CategoryFilter, type CategoryInput } from './category.repository.js';
 
@@ -13,6 +14,7 @@ export class CategoryService {
   constructor(
     private readonly repo: CategoryRepository,
     private readonly media: MediaService,
+    private readonly revalidation: FrontendRevalidation,
   ) {}
 
   list(filter: CategoryFilter, page: PageRequest, sort: SortSpec[]) {
@@ -69,6 +71,7 @@ export class CategoryService {
         throw error;
       }
     }
+    await this.revalidation.requestSafely('categories');
     return category;
   }
 
@@ -84,6 +87,7 @@ export class CategoryService {
     if (patch.imageId !== undefined && current.imageId && current.imageId !== patch.imageId) {
       await this.media.release([current.imageId], owner);
     }
+    await this.revalidation.requestSafely('categories');
     return updated;
   }
 
@@ -92,5 +96,6 @@ export class CategoryService {
     if ((await this.repo.countProducts(id)) > 0) throw new AppError('RESOURCE_IN_USE');
     await this.repo.delete(id);
     if (category.imageId) await this.media.release([category.imageId], { type: 'category', id });
+    await this.revalidation.requestSafely('categories');
   }
 }
