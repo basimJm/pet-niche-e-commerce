@@ -14,8 +14,11 @@
     "start:node": "node .next/standalone/niche-admin/server.js",
     "typecheck": "next typegen && tsc -p tsconfig.json",
     "test": "vitest run --coverage",
+    "test:integration": "vitest run -c vitest.integration.config.ts",
     "e2e": "playwright test",
     "e2e:update": "playwright test --update-snapshots",
+    "e2e:dev": "playwright test -c playwright.dev.config.ts",
+    "test:perf": "vitest run -c vitest.perf.config.ts",
     "cf:build": "dotenv -e .env.prod -- opennextjs-cloudflare build --config deploy/cloudflare/wrangler.jsonc --openNextConfigPath deploy/cloudflare/open-next.config.ts",
     "cf:preview": "opennextjs-cloudflare preview --config deploy/cloudflare/wrangler.jsonc --openNextConfigPath deploy/cloudflare/open-next.config.ts"
   },
@@ -37,8 +40,10 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitest/coverage-v8": "^4.0.0",
+    "chrome-launcher": "^1.2.3",
     "dotenv-cli": "^8.0.0",
     "jsdom": "^27.0.0",
+    "lighthouse": "^13.9.1",
     "vitest": "^4.0.0",
     "wrangler": "^4.0.0"
   }

@@ -160,4 +160,22 @@ describe('SystemScreen', () => {
     confirm();
     expect(await within(dialog()).findByRole('alert')).toBeInTheDocument();
   });
+
+  it('names the product in the active language and falls back to its slug or id', async () => {
+    const view = await renderApp(<ReviewsScreen />, { locale: 'ar' });
+    expect((await screen.findAllByRole('link', { name: 'علف كلاب بالدجاج' })).length).toBeGreaterThan(0);
+    view.unmount();
+    const bare = (productSlug: string | null) => ({
+      ...adminGateway,
+      list: async (path: string, query?: Record<string, string>) => {
+        const page = await adminGateway.list<Record<string, unknown>>(path, query);
+        return { ...page, items: page.items.map((row) => ({ ...row, productName: null, productSlug })) };
+      },
+    }) as unknown as typeof adminGateway;
+    const slugged = await renderApp(<ReviewsScreen />, { gateway: bare('dog-food') });
+    expect((await screen.findAllByRole('link', { name: 'dog-food' })).length).toBeGreaterThan(0);
+    slugged.unmount();
+    await renderApp(<ReviewsScreen />, { gateway: bare(null) });
+    expect((await screen.findAllByRole('link', { name: /^product-/ })).length).toBeGreaterThan(0);
+  });
 });

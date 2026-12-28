@@ -31,6 +31,8 @@ export const en = {
       remove: 'Remove',
       logout: 'Sign out',
       mainNav: 'Main navigation',
+      newVersion: 'A new version of the admin is available',
+      reload: 'Reload',
       menu: 'Menu',
       previous: 'Previous',
       next: 'Next',

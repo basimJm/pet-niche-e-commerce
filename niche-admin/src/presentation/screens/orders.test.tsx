@@ -245,4 +245,27 @@ describe('OrderDetailScreen optional data', () => {
     confirm();
     expect(await screen.findByText('Order updated')).toBeInTheDocument();
   });
+
+  it('falls back to the customer id and omits a missing phone', async () => {
+    const strip = (row: Record<string, unknown>) => ({ ...row, customerName: null, customerPhone: null });
+    const gateway = {
+      ...adminGateway,
+      list: async (path: string, query?: Record<string, string>) => {
+        const page = await adminGateway.list<Record<string, unknown>>(path, query);
+        return { ...page, items: page.items.map(strip) };
+      },
+      get: async (path: string, query?: Record<string, string>) => strip(await adminGateway.get<Record<string, unknown>>(path, query)),
+    } as unknown as typeof adminGateway;
+    const view = await renderApp(<OrdersScreen />, { gateway });
+    expect((await screen.findAllByRole('link', { name: /^customer-/ })).length).toBeGreaterThan(0);
+    view.unmount();
+    await renderApp(<OrderDetailScreen id="order-1" />, { gateway });
+    expect(await screen.findByRole('link', { name: /^customer-/ })).toBeInTheDocument();
+  });
+
+  it('shows the customer name and phone', async () => {
+    await open('order-1');
+    expect(screen.getByRole('link', { name: /Omar Haddad/ })).toBeInTheDocument();
+    expect(screen.getByText('+962791234560')).toBeInTheDocument();
+  });
 });
