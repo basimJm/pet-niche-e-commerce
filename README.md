@@ -140,7 +140,9 @@ Domain code depends on no framework. External services (OTP, storage, search, ma
 
 ## Dev seed
 
-`npm run seed:dev` fills an **empty** dev database through the real HTTP API (so every record passes production validation): Jordan cities and areas with fees, 3 suppliers, 2 delivery companies with zone costs, 4 categories, 10 products with variants and generated images, 5 customers (OTP `123456`), one order in every state (NEW to REFUNDED), reviews, a cart, a wishlist, 2 banners and the 7 standard pages. It also creates the admin from `ADMIN_SEED_EMAIL`/`ADMIN_SEED_PASSWORD`.
+For the frontends, run two ready-made seeded instances from `niche-backend/`: `npm run dev:seeded -- customer` (port 3110, db `niche_dev_seeded_customer`) and `npm run dev:seeded -- admin` (port 3111, db `niche_dev_seeded_admin`); stop/status/reseed via `dev:seeded:stop|status|reseed`. Details and the relaxed OTP and rate-limit variables: `niche-backend/AGENTS.md`, section "Dev backend with sample data".
+
+`npm run seed:dev-data` (alias `seed:dev`) fills an **empty** dev database through the real HTTP API (so every record passes production validation): Jordan cities and areas with fees, 3 suppliers, 2 delivery companies with zone costs, 4 categories, 17 products (16 published) with variants and generated images, 5 customers (OTP `123456`), one order in every state (NEW to REFUNDED), reviews, a cart, a wishlist, 2 banners and the 7 standard pages. It also creates the admin from `ADMIN_SEED_EMAIL`/`ADMIN_SEED_PASSWORD`.
 
 - Needs `npm run infra:start` and `OTP_FIXED_CODE_ENABLED=true`.
 - It refuses to run when `NODE_ENV=production` (checked before anything else) and when the database already has products or orders. To re-seed, drop the dev database first: `mongosh --port 27018 niche_dev --eval 'db.dropDatabase()'`.
