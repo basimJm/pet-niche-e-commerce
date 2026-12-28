@@ -15,7 +15,7 @@ Environments: `.env.mock.example` (used directly), `.env.dev.example`, `.env.pro
 | `pnpm dev:mock` / `pnpm dev` | local server on port 3000 (mock / real dev backend) |
 | `pnpm build:mock` / `build:dev` / `build` | production build per environment |
 | `pnpm build:node` + `pnpm start:node` | standalone Node server build |
-| `pnpm cf:build` / `cf:preview` | OpenNext Cloudflare build and local preview (config in `deploy/cloudflare/`) |
+| `pnpm cf:build` / `cf:preview` | OpenNext Cloudflare build and local preview (config in `deploy/cloudflare/`: R2 incremental cache, DO queue, D1 tag cache; placeholders to fill, see STATUS.md) |
 | `pnpm typecheck`, `pnpm test` | types; unit and component tests with 100% coverage |
 | `pnpm test:integration` | real-backend API tests in `integration/` (needs `BACKEND_URL`, else skipped) |
 | `pnpm test:dev-smoke` | Playwright smoke in `e2e-dev/` against the dev backend (`.env.dev`, `build:dev`, port 3101) |
