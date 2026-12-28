@@ -41,8 +41,8 @@ Shared package tasks are in [../packages/STATUS.md](../packages/STATUS.md).
 - [x] A-07 A9, A10 Suppliers and delivery companies
 - [x] A-08 A11 Finance
 - [x] A-09 A12 Locations (cities and areas on one page)
-- [ ] A-10 A13, A14, A15, A16 Content: reviews, broadcasts, banners, pages
-- [ ] A-11 A17, A18 Settings and system tools
+- [x] A-10 A13, A14, A15, A16 Content: reviews, broadcasts, banners, pages
+- [x] A-11 A17, A18 Settings and system tools
 - [x] A-12 Reusable data table, filters, forms, confirm dialogs, toasts, empty, error, skeleton states
 - [x] A-13 Mock data and handlers for every endpoint above, all states (mock environment only)
 - [ ] A-14 Unit and component tests (100% coverage threshold)

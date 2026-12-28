@@ -57,7 +57,7 @@ function MarkdownPane({ id, value, onChange, label, error, lang }: { id: string;
   return (
     <div className="field__md">
       <div className="field__md-bar">
-        <span>{label}</span>
+        <span id={`${id}-label`}>{label}</span>
         <button type="button" className="link-button" aria-pressed={preview} onClick={() => setPreview(!preview)}>
           {t('admin.common.preview')}
         </button>
@@ -67,7 +67,7 @@ function MarkdownPane({ id, value, onChange, label, error, lang }: { id: string;
           {renderMarkdown(value)}
         </div>
       ) : (
-        <textarea id={id} rows={8} value={value} lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} aria-invalid={error ? true : undefined} onChange={(event) => onChange(event.target.value)} />
+        <textarea id={id} aria-labelledby={`${id}-label`} rows={8} value={value} lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} aria-invalid={error ? true : undefined} onChange={(event) => onChange(event.target.value)} />
       )}
     </div>
   );
