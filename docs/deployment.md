@@ -36,3 +36,6 @@ Subdomains of one domain, taken from env (no domain in code): `store.<domain>` (
 - Backend cookies: `COOKIE_SECURE=true`. The refresh cookies (`customer_rt`, `admin_rt`) are httpOnly and scoped by path. Store, admin and api share the registrable domain, so they are same-site: keep `COOKIE_SAME_SITE=lax` (or `strict`); `none` is only needed for different registrable domains. `COOKIE_DOMAIN` can stay unset (the cookie belongs to `api.<domain>`).
 - Access tokens live in memory only; nothing is stored in `localStorage`.
 - Cloudflare: proxy the three hostnames, set SSL to Full (strict), and exclude HTML and API responses from caching.
+
+## Backend production settings
+See [../niche-backend/PRODUCTION.md](../niche-backend/PRODUCTION.md). Behind a proxy or Cloudflare set `TRUST_PROXY` so rate limits see client IPs, and set `SWAGGER_ENABLED=false` in production.
