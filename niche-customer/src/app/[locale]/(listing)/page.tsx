@@ -1,4 +1,5 @@
-import { isLocale, translate } from '@niche/core';
+import { isLocale } from '@niche/core';
+import { translate } from '@/i18n';
 import { notFound } from 'next/navigation';
 import { loadHomePage } from '../../../application/home';
 import { brand } from '../../../infrastructure/brand';

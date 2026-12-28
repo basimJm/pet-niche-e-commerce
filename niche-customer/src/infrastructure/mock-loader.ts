@@ -6,6 +6,6 @@ import type { MockScenario } from '@niche/api-client/mocks';
  */
 export async function loadMockFetch(scenario: MockScenario): Promise<typeof fetch | undefined> {
   if (process.env.NEXT_PUBLIC_APP_ENV !== 'mock') return undefined;
-  const { createMockFetch } = await import('@niche/api-client/mocks');
-  return createMockFetch(scenario);
+  const { createCustomerMockFetch } = await import('@/mocks');
+  return createCustomerMockFetch(scenario);
 }

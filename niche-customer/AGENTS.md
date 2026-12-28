@@ -31,3 +31,7 @@ Always [../docs/api/common.md](../docs/api/common.md), then only the files for t
 - [../docs/api/customer/catalog-search.md](../docs/api/customer/catalog-search.md), [../docs/api/customer/cart-wishlist.md](../docs/api/customer/cart-wishlist.md), [../docs/api/customer/orders.md](../docs/api/customer/orders.md), [../docs/api/customer/addresses-locations.md](../docs/api/customer/addresses-locations.md), [../docs/api/customer/content.md](../docs/api/customer/content.md): by screen
 
 Business behaviour: [../docs/business.md](../docs/business.md) (section 2). System design: [../docs/architecture.md](../docs/architecture.md).
+
+## Messages and mocks (owned by this app)
+- Texts: `src/i18n/{en,ar}.ts` extend the shared `common` messages from `@niche/core`; import `translate` and `MessageKey` from `@/i18n`. The parity test fails if ar and en keys differ.
+- Mocks: `src/mocks/` (fixtures, routes, entry) built on the shared engine `@niche/api-client/mocks` (`route`, `ok`, `page`, `failure`, `createMockFetch`). Only `src/infrastructure/mock-loader.ts` may import `@/mocks`, behind `NEXT_PUBLIC_APP_ENV === 'mock'`. Mocks follow the API contract, are stateful where the flow needs it, and cover the `ok`, `empty`, `error` and `slow` scenarios.

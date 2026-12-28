@@ -1,4 +1,5 @@
-import { formatMoney, translate, type Locale } from '@niche/core';
+import { formatMoney, type Locale } from '@niche/core';
+import { translate } from '@/i18n';
 import type { ProductCardProps } from '@niche/ui';
 import { imageUrl } from '../domain/media';
 import type { ProductCard } from '../domain/types';

@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { defaultBrand } from '@niche/core';
 import { NAVIGATION } from '../domain/navigation';
-import { messages } from '@niche/core';
+import { messages } from '@/i18n';
 import { AdminShell } from './AdminShell';
 import { LoginForm } from './LoginForm';
 

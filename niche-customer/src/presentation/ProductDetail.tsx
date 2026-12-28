@@ -1,4 +1,5 @@
-import { translate, type Locale } from '@niche/core';
+import { type Locale } from '@niche/core';
+import { translate } from '@/i18n';
 import { Button, StateMessage } from '@niche/ui';
 import { imageUrl } from '../domain/media';
 import type { Product } from '../domain/types';

@@ -1,9 +1,8 @@
-import type { components } from '../generated/customer';
+import type { CustomerComponents as components } from '@niche/api-client';
 
 type S = components['schemas'];
 
 /** Mock data lives only in this folder; it is imported only when APP_ENV is `mock`. */
-export const MOCK_MARKER = 'niche-mock-data-marker';
 
 const svg = (hue: number, label: string) =>
   `data:image/svg+xml;utf8,${encodeURIComponent(

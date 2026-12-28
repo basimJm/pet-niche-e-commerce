@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MOCK_MARKER, createMockFetch } from './index';
+import { createCustomerMockFetch as createMockFetch } from './index';
 
 const get = async (scenario: Parameters<typeof createMockFetch>[0], path: string) => {
   const response = await createMockFetch(scenario)(`http://mock/api/v1${path}`);
@@ -46,7 +46,6 @@ describe('mock adapter', () => {
     expect((await get('ok', '/customer/products/cat-toy')).body.data).toMatchObject({ status: 'out_of_stock', discount: null });
     expect((await get('ok', '/customer/products/nope')).status).toBe(404);
     expect((await get('ok', '/customer/unknown')).body.error?.code).toBe('ROUTE_NOT_FOUND');
-    expect(MOCK_MARKER).toBeTruthy();
   });
 
   it('defaults to the ok scenario', async () => {

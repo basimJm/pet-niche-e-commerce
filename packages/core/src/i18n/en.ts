@@ -1,4 +1,5 @@
-export const en = {
+/** Messages shared by every app. Each app adds its own in `src/i18n`. */
+export const commonEn = {
   common: {
     loading: 'Loading',
     retry: 'Try again',
@@ -9,30 +10,5 @@ export const en = {
     theme: 'Theme',
     light: 'Light',
     dark: 'Dark',
-  },
-  nav: { home: 'Home', shop: 'Shop', cart: 'Cart', account: 'Account' },
-  home: { bestSellers: 'Best sellers', newArrivals: 'New arrivals', recommended: 'Recommended for you', shopNow: 'Shop now' },
-  product: { addToCart: 'Add to cart', outOfStock: 'Out of stock', from: 'From {price}' },
-  admin: {
-    nav: {
-      dashboard: 'Dashboard',
-      orders: 'Orders',
-      products: 'Products',
-      categories: 'Categories',
-      media: 'Media',
-      customers: 'Customers',
-      suppliers: 'Suppliers',
-      delivery: 'Delivery companies',
-      finance: 'Finance',
-      locations: 'Locations',
-      reviews: 'Reviews',
-      notifications: 'Notifications',
-      banners: 'Banners',
-      pages: 'Pages',
-      settings: 'Settings',
-      system: 'System',
-    },
-    login: { title: 'Sign in', email: 'Email', password: 'Password', submit: 'Sign in' },
-    dashboard: { title: 'Dashboard', empty: 'No data for this period yet' },
   },
 };

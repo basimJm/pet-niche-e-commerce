@@ -1,4 +1,5 @@
-import { translate, type Locale } from '@niche/core';
+import { type Locale } from '@niche/core';
+import { translate } from '@/i18n';
 import { ButtonLink, ProductCard, ProductCardSkeleton, StateMessage } from '@niche/ui';
 import type { Section } from '../application/home';
 import { imageUrl } from '../domain/media';

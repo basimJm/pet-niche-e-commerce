@@ -33,3 +33,13 @@ Decisions taken autonomously (owner's standing instruction). Each entry: the que
 ## D-06 Worktrees location
 - Chosen: agent worktrees live in `.worktrees/` inside the repository (git-ignored), so nothing is created or deleted outside the project.
 - Alternative: a sibling folder. Change: `git worktree move`.
+
+## D-07 Who owns mocks and texts
+- Question: parallel agents may not edit `packages/`, but both apps need their own mock routes and texts.
+- Chosen: the shared package keeps only the generic mock engine (`@niche/api-client/mocks`) and the `common` messages plus `createI18n`; each app owns `src/mocks/` and `src/i18n/`.
+- Why: no cross-app edit conflicts and no cross-app leakage of admin or customer data into the other build. Alternative: all mocks and texts in `packages/`, which makes every screen a shared change. Change: move a folder into `packages/` and re-export it.
+
+## D-08 App-local components first
+- Chosen: apps build screen components locally (`src/presentation/`); when both apps need the same component, the orchestrator promotes it into `packages/ui` in a separate PR (hardening phase).
+- Why: avoids blocking the agents on shared changes. Alternative: design every shared component up front.
+

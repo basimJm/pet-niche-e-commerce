@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { messages, translate } from './i18n';
+import { commonAr, commonEn, createI18n, messageKeys, translate } from './i18n';
 import { ApiError, NetworkError, isApiError, isErrorCode } from './errors';
 import { DEFAULT_LOCALE, directionOf, isLocale } from './locale';
 import { defaultBrand, localized } from './brand';
@@ -71,19 +71,25 @@ describe('formatting', () => {
 });
 
 describe('i18n', () => {
-  const keys = (node: unknown, prefix = ''): string[] =>
-    Object.entries(node as Record<string, unknown>).flatMap(([k, v]) => (typeof v === 'string' ? [prefix + k] : keys(v, `${prefix}${k}.`)));
+  const sample = createI18n({
+    en: { nav: { home: 'Home' }, product: { from: 'From {price}' } },
+    ar: { nav: { home: 'الرئيسية' }, product: { from: 'ابتداءً من {price}' } },
+  });
 
-  it('has the same keys in Arabic and English', () => {
-    expect(keys(messages.ar).sort()).toEqual(keys(messages.en).sort());
+  it('has the same common keys in Arabic and English', () => {
+    expect(messageKeys(commonAr).sort()).toEqual(messageKeys(commonEn).sort());
+  });
+
+  it('lists nested keys', () => {
+    expect(messageKeys({ a: { b: 'x' }, c: 'y' })).toEqual(['a.b', 'c']);
   });
 
   it('translates, fills params and falls back to the key', () => {
     expect(translate('en', 'common.retry')).toBe('Try again');
-    expect(translate('en', 'product.from', { price: '1' })).toBe('From 1');
-    expect(translate('en', 'product.from')).toBe('From {price}');
-    expect(translate('ar', 'nav.home')).toBe('الرئيسية');
-    expect(translate('en', 'nav' as never)).toBe('nav');
-    expect(translate('en', 'x.y' as never)).toBe('x.y');
+    expect(sample.translate('en', 'product.from', { price: '1' })).toBe('From 1');
+    expect(sample.translate('en', 'product.from')).toBe('From {price}');
+    expect(sample.translate('ar', 'nav.home')).toBe('الرئيسية');
+    expect(sample.translate('en', 'nav' as never)).toBe('nav');
+    expect(sample.translate('en', 'x.y' as never)).toBe('x.y');
   });
 });

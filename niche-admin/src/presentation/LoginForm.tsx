@@ -1,4 +1,5 @@
-import { translate, type Locale } from '@niche/core';
+import { type Locale } from '@niche/core';
+import { translate } from '@/i18n';
 import { Button } from '@niche/ui';
 
 /** Static form for now; the auth flow is task A-02. */

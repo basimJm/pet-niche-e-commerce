@@ -1,4 +1,5 @@
-import { localized, translate, type BrandConfig, type Locale } from '@niche/core';
+import { localized, type BrandConfig, type Locale } from '@niche/core';
+import { translate } from '@/i18n';
 import { PreferencesControl, SkipLink } from '@niche/ui';
 import { NAVIGATION } from '../domain/navigation';
 

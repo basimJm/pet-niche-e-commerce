@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import { Cairo, Nunito } from 'next/font/google';
 import { notFound } from 'next/navigation';
-import { directionOf, isLocale, localized, LOCALES, translate } from '@niche/core';
+import { directionOf, isLocale, localized, LOCALES } from '@niche/core';
+import { translate } from '@/i18n';
 import { Container, SkipLink, preferencesScript } from '@niche/ui';
 import { brand } from '../../infrastructure/brand';
 import { config } from '../../infrastructure/config';
