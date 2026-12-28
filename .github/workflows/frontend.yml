@@ -1,8 +1,8 @@
 name: frontend
 
+# No path filter: these jobs are required status checks, so they must report on every pull request.
 on:
   pull_request:
-    paths: ['niche-admin/**', 'niche-customer/**', 'packages/**', 'pnpm-lock.yaml', 'package.json', '.github/workflows/frontend.yml']
 
 jobs:
   check:

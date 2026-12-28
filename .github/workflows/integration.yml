@@ -1,17 +1,9 @@
 name: integration
 
 # Frontend integration tests against a real, seeded backend (customer on 3110, admin on 3111).
+# No path filter: these jobs are required status checks, so they must report on every pull request.
 on:
   pull_request:
-    paths:
-      - 'niche-admin/**'
-      - 'niche-customer/**'
-      - 'niche-backend/**'
-      - 'packages/**'
-      - 'pnpm-lock.yaml'
-      - 'pnpm-workspace.yaml'
-      - 'package.json'
-      - '.github/workflows/integration.yml'
 
 jobs:
   integration:
