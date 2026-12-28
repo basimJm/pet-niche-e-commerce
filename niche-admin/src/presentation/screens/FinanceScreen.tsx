@@ -15,7 +15,7 @@ import { RangeForm } from '../kit/RangeForm';
 import { AsyncView, PageHeader } from '../kit/states';
 import { useAsync } from '../kit/useAsync';
 import { SettledAmount, StateBadge } from './ledger';
-import type { ListResult } from '../../application/ports';
+import type { ListResult, PendingMeta } from '../../application/ports';
 
 type S = AdminComponents['schemas'];
 type Payable = S['AdminFinanceSupplierPayable'];
@@ -26,8 +26,7 @@ const BUCKETS: readonly Bucket[] = ['day', 'week', 'month'];
 const STATES = ['PENDING', 'SETTLED'] as const;
 const MONEY_ROWS = ['gross', 'discounts', 'netSales', 'refunds', 'supplierCost', 'supplierRefunds', 'shippingRevenue', 'deliveryCost', 'failedDeliveryLoss', 'profit'] as const;
 
-/** The list endpoints add the open balance to `meta.pending` (not in the generated types yet). */
-const pendingOf = (page: ListResult<unknown>): { count: number; amount: number } | null => (page.meta as { pending?: { count: number; amount: number } }).pending ?? null;
+const pendingOf = (page: ListResult<unknown, PendingMeta>): NonNullable<PendingMeta['pending']> | null => page.meta.pending ?? null;
 
 type Dialog =
   | { kind: 'pay'; row: Payable }
@@ -159,7 +158,7 @@ export function FinanceScreen() {
       <section aria-labelledby="finance-suppliers">
         <h2 id="finance-suppliers">{t('admin.finance.supplierPayments')}</h2>
         {supplierPending ? <p className="muted">{t('admin.finance.pendingLine', { amount: money(supplierPending.amount), count: number(supplierPending.count) })}</p> : null}
-        <DataList<Payable>
+        <DataList<Payable, PendingMeta>
           path="/finance/supplier-payments"
           columns={payables}
           rowKey={(row) => `${row.orderId}:${row.supplierId}`}

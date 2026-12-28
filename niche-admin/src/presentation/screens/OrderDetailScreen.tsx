@@ -358,7 +358,8 @@ export function OrderView({ order, reload }: { order: Order; reload: () => void 
             <div className="facts__row">
               <dt>{t('admin.orders.customer')}</dt>
               <dd>
-                <Link href={href(`/customers/${order.customerId}`)}>{order.customerId}</Link>
+                <Link href={href(`/customers/${order.customerId}`)}>{order.customerName ?? order.customerId}</Link>
+                {order.customerPhone ? <small> <bdi>{order.customerPhone}</bdi></small> : null}
               </dd>
             </div>
             <div className="facts__row">

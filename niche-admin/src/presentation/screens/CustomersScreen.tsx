@@ -40,7 +40,7 @@ export function CustomersScreen() {
         caption={t('admin.nav.customers')}
         sort="-createdAt"
         searchable
-        filters={[{ name: 'status', label: 'admin.common.status', options: [{ value: 'active', label: t('admin.customers.status.active') }, { value: 'blocked', label: t('admin.customers.status.blocked') }] }]}
+        filters={[{ name: 'tag', label: 'admin.customers.tags', options: [], text: true }, { name: 'status', label: 'admin.common.status', options: [{ value: 'active', label: t('admin.customers.status.active') }, { value: 'blocked', label: t('admin.customers.status.blocked') }] }]}
         actions={(row) => (
           <Link className="ui-button" href={href(`/customers/${row.id}`)} aria-label={`${t('admin.customers.open')} ${row.firstName} ${row.lastName}`}>
             {t('admin.customers.open')}

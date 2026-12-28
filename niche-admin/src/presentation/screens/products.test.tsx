@@ -176,6 +176,14 @@ describe('ProductFormScreen edit', () => {
     expect(await within(dialog()).findByRole('alert')).toBeInTheDocument();
   });
 
+  it('clears the color of a variant that has none', async () => {
+    await edit('product-1');
+    fireEvent.click(screen.getByRole('button', { name: /^Edit SKU-1/ }));
+    type('Quantity *', '4');
+    await confirm();
+    expect(await screen.findByText('4 in stock')).toBeInTheDocument();
+  });
+
   it('changes status, explains an incomplete product and deletes only drafts', async () => {
     await edit('product-1');
     expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull();

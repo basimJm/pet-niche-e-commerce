@@ -74,6 +74,8 @@ export interface Store {
 
 const PAGE_SLUGS = ['contact', 'about', 'faq', 'shipping-policy', 'return-policy', 'privacy', 'terms'] as const;
 
+const CUSTOMER_NAMES = ['Omar Haddad', 'Lina Saleh', 'Yousef Nasser', 'Rana Khoury', 'Sami Aziz', 'Dana Qasem'];
+
 function buildOrder(index: number, status: OrderStatus, store: Pick<Store, 'products' | 'companies'>): S['AdminOrder'] {
   const created = iso(18 - index, index);
   const items: S['AdminOrderItem'][] = [0, 1].map((slot) => {
@@ -112,7 +114,7 @@ function buildOrder(index: number, status: OrderStatus, store: Pick<Store, 'prod
     timeline.push({ id: `t-${index}-1`, at: iso(17 - index, 2), actor: { type: 'admin', id: ADMIN.id }, kind: 'STATUS', from: 'NEW', to: status, customerStatus: customerStatusOf(status), reason: null });
   }
   return {
-    id: `order-${index + 1}`, orderNumber: `ORD-${2601 + index}`, customerId: `customer-${(index % 6) + 1}`, status, customerStatus: customerStatusOf(status),
+    id: `order-${index + 1}`, orderNumber: `ORD-${2601 + index}`, customerId: `customer-${(index % 6) + 1}`, customerName: CUSTOMER_NAMES[index % 6] as string, customerPhone: `+9627912345${60 + (index % 6)}`, status, customerStatus: customerStatusOf(status),
     preparationStarted: ['PREPARING', 'READY_FOR_PICKUP', ...AFTER_READY].includes(status), version: 1, total: subtotal + deliveryFee, deliveryFee,
     returnKind: status === 'RETURNED' || status === 'REFUNDED' ? 'AFTER_DELIVERY' : null,
     suppliers: supplierIds.map((supplierId) => ({ supplierId, status: supplierStatus })), createdAt: created, updatedAt: iso(17 - index, 2), source: 'cart', items,
@@ -151,7 +153,7 @@ export function createStore(scenario: MockScenario = 'ok'): Store {
       salePrice: discounted ? Math.round(price * 0.85) : price, isRecommended: index === 0,
       seo: { title: text(ar, en), description: text(`${ar} وصف`, `${en} description`), keywords: { ar: [ar], en: [en] } },
       mediaIds: [image.id], images: [image], video: null, totalQuantity: quantity,
-      variants: [{ id: `variant-${index + 1}-1`, sku: `SKU-${index + 1}`, color: null, size: 'M', quantity, imageIds: [] }],
+      variants: [{ id: `variant-${index + 1}-1`, sku: `SKU-${index + 1}`, color: index % 2 === 1 ? { name: text('بني', 'Brown'), hex: '#8b5a2b' } : null, size: 'M', quantity, imageIds: [] }],
       createdAt: iso(40 - index), updatedAt: iso(5),
     };
   }));
@@ -160,7 +162,7 @@ export function createStore(scenario: MockScenario = 'ok'): Store {
     zoneCosts: [{ areaId: 'area-1', cost: 1500 }], createdAt: iso(45),
   })));
   const orders = empty ? [] : STATUS_FLOW.map((status, index) => buildOrder(index, status, { products, companies }));
-  const customers: S['AdminCustomer'][] = some(['Omar Haddad', 'Lina Saleh', 'Yousef Nasser', 'Rana Khoury', 'Sami Aziz', 'Dana Qasem'].map((full, index) => {
+  const customers: S['AdminCustomer'][] = some(CUSTOMER_NAMES.map((full, index) => {
     const [firstName, lastName] = full.split(' ') as [string, string];
     return {
       id: `customer-${index + 1}`, phone: `+9627912345${60 + index}`, firstName, lastName, status: index === 4 ? 'blocked' : 'active', blockedAt: index === 4 ? iso(4) : null,
@@ -178,7 +180,7 @@ export function createStore(scenario: MockScenario = 'ok'): Store {
     id: `area-${index + 1}`, cityId: `city-${cityIndex}`, name: text(ar as string, en as string), deliveryFee: fee as number, isActive: index !== 3, createdAt: iso(100),
   })));
   const reviews: S['AdminReview'][] = (empty ? [] : [5, 4, 2, 5, 1, 3]).map((rating, index) => ({
-    id: `review-${index + 1}`, productId: `product-${(index % 4) + 1}`, customerId: `customer-${index + 1}`, authorName: (customers[index] as S['AdminCustomer']).firstName, rating,
+    id: `review-${index + 1}`, productId: `product-${(index % 4) + 1}`, productName: (products[index % 4] as S['AdminProduct']).name, productSlug: (products[index % 4] as S['AdminProduct']).slug, customerId: `customer-${index + 1}`, authorName: (customers[index] as S['AdminCustomer']).firstName, rating,
     comment: ['Excellent quality', 'Good value', 'Arrived late', 'My cat loves it', 'Broke after a week', 'Average'][index] as string, verifiedBuyer: index % 2 === 0,
     hidden: index === 4, hiddenReason: index === 4 ? 'Abusive language' : null, hiddenAt: index === 4 ? iso(2) : null, createdAt: iso(12 - index), editedAt: null,
   }));

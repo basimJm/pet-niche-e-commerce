@@ -75,11 +75,11 @@ describe('DataList', () => {
     let calls = 0;
     const gateway: AdminGateway = {
       ...adminGateway,
-      list: async <T,>() => {
+      list: (async <T,>() => {
         calls += 1;
         if (calls === 2) throw new NetworkError();
         return { items: [{ id: 'a', slug: 's', name: { ar: 'ا', en: 'A' } }] as T[], meta: { page: 1, limit: 20, total: 45, totalPages: 3 } };
-      },
+      }) as AdminGateway['list'],
     };
     await renderApp(<DataList<Category> path="/x" columns={columns} rowKey={(row) => row.id} caption="X" />, { gateway });
     await screen.findByRole('table');
