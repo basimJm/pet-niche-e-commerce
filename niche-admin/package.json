@@ -1,0 +1,45 @@
+{
+  "name": "niche-admin",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "dotenv -e .env.dev -- next dev -p 3200",
+    "dev:mock": "dotenv -e .env.mock.example -- next dev -p 3200",
+    "build": "dotenv -e .env.prod -- next build",
+    "build:dev": "dotenv -e .env.dev -- next build",
+    "build:mock": "dotenv -e .env.mock.example -- next build",
+    "build:node": "BUILD_TARGET=node dotenv -e .env.prod -- next build && node ../scripts/standalone-assets.mjs",
+    "start": "next start -p 3200",
+    "start:node": "node .next/standalone/niche-admin/server.js",
+    "typecheck": "next typegen && tsc -p tsconfig.json",
+    "test": "vitest run --coverage",
+    "e2e": "playwright test",
+    "e2e:update": "playwright test --update-snapshots",
+    "cf:build": "dotenv -e .env.prod -- opennextjs-cloudflare build --config deploy/cloudflare/wrangler.jsonc --openNextConfigPath deploy/cloudflare/open-next.config.ts",
+    "cf:preview": "opennextjs-cloudflare preview --config deploy/cloudflare/wrangler.jsonc --openNextConfigPath deploy/cloudflare/open-next.config.ts"
+  },
+  "dependencies": {
+    "@niche/api-client": "workspace:*",
+    "@niche/core": "workspace:*",
+    "@niche/ui": "workspace:*",
+    "next": "16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
+    "@opennextjs/cloudflare": "1.21.2",
+    "@playwright/test": "^1.66.1",
+    "@testing-library/jest-dom": "^6.6.0",
+    "@testing-library/react": "^16.3.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitest/coverage-v8": "^4.0.0",
+    "dotenv-cli": "^8.0.0",
+    "jsdom": "^27.0.0",
+    "vitest": "^4.0.0",
+    "wrangler": "^4.0.0"
+  }
+}
