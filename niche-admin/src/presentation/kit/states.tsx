@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { isApiError, NetworkError } from '@niche/core';
 import { Button, Skeleton, StateMessage } from '@niche/ui';
 import type { ReactNode } from 'react';
@@ -57,9 +58,9 @@ export function PageHeader({ title, back, actions, level = 1 }: { title: string;
     <header className="page-head">
       <div>
         {back ? (
-          <a className="page-head__back" href={back.href}>
+          <Link className="page-head__back" href={back.href}>
             {back.label}
-          </a>
+          </Link>
         ) : null}
         <Heading>{title}</Heading>
       </div>

@@ -47,13 +47,16 @@ Shared package tasks are in [../packages/STATUS.md](../packages/STATUS.md).
 - [x] A-13 Mock data and handlers for every endpoint above, all states (mock environment only)
 - [x] A-14 Unit and component tests (100% coverage threshold)
 - [x] A-15 Playwright: every screen and critical flow, ar and en, mobile and desktop, both themes, snapshots
-- [ ] A-16 Integration tests against the real dev backend
-- [ ] A-17 Web Vitals and Lighthouse budgets enforced in tests; new-deployment detection
+- [x] A-16 Integration tests against the real dev backend
+- [x] A-17 Web Vitals and Lighthouse budgets enforced in tests; new-deployment detection
 
 ## Next
-Phase 2 done (A-02..A-15). Remaining: A-16 integration against the real backend and A-17 performance budgets.
+All tasks A-01..A-17 are done. Phase 3 follow-ups: see Shared requests.
 
 ## Decisions
+- Orders show the customer name and phone (fallback: the id); reviews show the product name in the active language (fallback: slug, then id); finance `meta.pending` is typed through `ListResult<T, M>`.
+- Version check: polls `/api/version` every `ui.versionPollMs` and when the tab becomes visible; reloads only after a navigation and when no input is unsaved, otherwise shows a banner.
+- Budgets (`perf/budgets.ts`): score performance 0.9, accessibility 0.95, best practices 0.9; LCP 2.5 s, TBT 300 ms, CLS 0.1, FCP 1.8 s, 400 KB of script per page. Raise only with a reason.
 Format: question, choice, why, how to change.
 - Where do supplier payments and delivery settlements live? In Finance; detail pages link there. Avoids duplicate flows; move the DataLists if needed.
 - Money input? Decimal JOD parsed to integer fils; never floats stored. Change in the money field kind in kit/Form.
@@ -69,14 +72,21 @@ Format: question, choice, why, how to change.
 - Settings: numeric only with min/max from the API.
 - Outbox retry sends `{ids}` or `{}` for all.
 - Zone-cost areas already taken are hidden in the add select; net settlement company chosen with a select.
-- Badge tone shown by dot and border, because coloured text failed AA contrast.
+- Badge tone: coloured text with a dot and border (the new hearth colours pass AA, checked by axe).
 - Snapshots are macOS-only; CI runs with `--ignore-snapshots`.
+
+## Test commands for phases 3 and 4
+- `BACKEND_URL=http://localhost:3111 ADMIN_SEED_EMAIL=... ADMIN_SEED_PASSWORD=... pnpm test:integration`: 21 API tests plus 23 mock-parity tests against the seeded dev backend (skipped without `BACKEND_URL`). Mutations clean up after themselves; the order test confirms a NEW order and corrects it back, so reseed (`npm run dev:seeded:reseed -- admin`) when the seed is needed pristine.
+- `pnpm e2e:dev`: Playwright smoke of `next dev` against the real backend on port 3201 (copy `.env.dev.example` to `.env.dev`, set `NEXT_PUBLIC_API_BASE_URL`; the backend `CORS_ORIGINS` must list `http://localhost:3201`).
+- `pnpm test:perf`: Lighthouse budgets (`perf/budgets.ts`) on the production mock build (`pnpm build:mock` first), own port 3203.
+- Security checks (headers, noindex, no-store, storage) are in `e2e/security.spec.ts`; new-deployment detection (`/api/version`, `VersionWatcher`) in `src/presentation/VersionWatcher.tsx`.
 
 ## Shared requests
 - `@testing-library/user-event` as a shared dev dependency.
-- Typed `meta.pending` on finance lists (currently cast).
-- Customer names in order list/detail (orders only carry `customerId`).
-- Product names in the review list (only `productId`).
-- Customer tag filter is not in the API.
-- `PageHeader` back link in packages/ui is a plain anchor (full navigation).
-- hearth tokens: `--color-success`/`--color-accent` text fails AA on `surface-2` in light theme; worked around locally.
+- `pnpm-lock.yaml` (root) changed because `lighthouse` and `chrome-launcher` were added as devDependencies of niche-admin only.
+- API mismatch: `GET /admin/pages/:slug` with an unknown slug answers `422`, the docs say the slug must be one of seven but give no status; the mock answers 404 (harmless, the UI only uses known slugs).
+- API mismatch: wrong login returns `INVALID_CREDENTIALS` with an Arabic message whatever `Accept-Language` is; the UI shows its own translated text, so it is fine. Docs/mock wording differ slightly ("wrong" vs "not correct").
+- The seeded admin backend lists only `http://localhost:3200` and `3201` in `CORS_ORIGINS`; any other frontend port fails CORS.
+- CSP: the admin sends `frame-ancestors/base-uri/object-src/form-action` only. A full `script-src` needs a nonce setup in Next.js (later hardening).
+- Customer tag filter is now in the UI (free text). A tag list endpoint would allow a select.
+- Optional: orders could carry the delivery area name in the list for the table.

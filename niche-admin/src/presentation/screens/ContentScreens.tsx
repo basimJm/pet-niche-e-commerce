@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import type { AdminComponents } from '@niche/api-client';
+import { localized } from '@niche/core';
 import { Button } from '@niche/ui';
 import type { FieldSpec } from '../../domain/form';
 import { useGateway, useLocale, useToast } from '../context';
@@ -19,7 +20,7 @@ const RATINGS = [1, 2, 3, 4, 5];
 const REASON: FieldSpec[] = [{ name: 'reason', kind: 'textarea', label: 'admin.common.reason', hint: 'admin.reviews.reasonHint', rule: { maxLength: 500 } }];
 
 export function ReviewsScreen() {
-  const { t, date, href } = useLocale();
+  const { t, date, href, locale } = useLocale();
   const gateway = useGateway();
   const toast = useToast();
   const [target, setTarget] = useState<{ review: Review; hide: boolean; reload: () => void } | null>(null);
@@ -27,7 +28,7 @@ export function ReviewsScreen() {
     { key: 'author', header: 'admin.reviews.author', render: (row) => row.authorName },
     { key: 'rating', header: 'admin.reviews.rating', sort: 'rating', render: (row) => <span aria-label={t('admin.reviews.stars', { count: row.rating })}>{'★'.repeat(row.rating)}</span> },
     { key: 'comment', header: 'admin.reviews.comment', render: (row) => <span className="clamp">{row.comment}</span> },
-    { key: 'product', header: 'admin.reviews.product', render: (row) => <Link href={href(`/products/${row.productId}`)}>{row.productId}</Link> },
+    { key: 'product', header: 'admin.reviews.product', render: (row) => <Link href={href(`/products/${row.productId}`)}>{row.productName ? localized(row.productName, locale) : (row.productSlug ?? row.productId)}</Link> },
     { key: 'status', header: 'admin.common.status', render: (row) => <Badge tone={row.hidden ? 'bad' : 'good'}>{t(row.hidden ? 'admin.reviews.hidden' : 'admin.reviews.visible')}</Badge> },
     { key: 'createdAt', header: 'admin.common.date', sort: 'createdAt', render: (row) => date(row.createdAt) },
   ];

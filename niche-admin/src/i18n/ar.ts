@@ -32,6 +32,8 @@ export const ar: typeof en = {
       remove: 'إزالة',
       logout: 'تسجيل الخروج',
       mainNav: 'التنقل الرئيسي',
+      newVersion: 'يتوفر إصدار جديد من لوحة الإدارة',
+      reload: 'إعادة التحميل',
       menu: 'القائمة',
       previous: 'السابق',
       next: 'التالي',

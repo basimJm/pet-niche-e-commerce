@@ -194,3 +194,15 @@ test('Arabic screens are right-to-left with translated headings', async ({ page,
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.getByRole('heading', { level: 1, name: 'الطلبات' })).toBeVisible();
 });
+
+test('announces a new deployment and reloads on request', async ({ page, context }) => {
+  await signIn(context);
+  await page.route('**/api/version', (route) => route.fulfill({ json: { buildId: 'a-newer-build' }, headers: { 'cache-control': 'no-store' } }));
+  await page.goto('/en');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(page.getByText('A new version of the admin is available')).toBeVisible();
+  await page.unroute('**/api/version');
+  await Promise.all([page.waitForNavigation(), page.getByRole('button', { name: 'Reload' }).click()]);
+  await expect(page.getByText('A new version of the admin is available')).toHaveCount(0);
+});

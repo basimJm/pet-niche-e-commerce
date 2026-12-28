@@ -7,6 +7,7 @@ import { NAVIGATION } from '../domain/navigation';
 import { useAuth, useLocale } from './context';
 import { usePathname, useRouter } from './navigation';
 import { LoadingState } from './kit/states';
+import { VersionWatcher } from './VersionWatcher';
 
 /** Which sidebar item owns the current URL (dashboard is the empty path, the others match by prefix). */
 export function currentSection(pathname: string, locale: string): string {
@@ -68,6 +69,7 @@ export function AdminShell({ brand, children }: { brand: BrandConfig; children: 
             {t('admin.common.logout')}
           </button>
         </header>
+        <VersionWatcher />
         <main id="main" tabIndex={-1} className="shell__main">
           {children}
         </main>

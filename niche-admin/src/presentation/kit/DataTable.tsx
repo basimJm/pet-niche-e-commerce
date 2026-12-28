@@ -22,6 +22,8 @@ export interface FilterSpec {
   name: string;
   label: MessageKey;
   options: Option[];
+  /** Free text applied on submit instead of a select. */
+  text?: boolean;
 }
 
 type Meta = ListResult<unknown>['meta'];
@@ -95,7 +97,7 @@ export function DataTable<T>({ rows, columns, rowKey, sort, onSort, actions, cap
   );
 }
 
-export interface DataListProps<T> {
+export interface DataListProps<T, M extends object = object> {
   path: string;
   columns: Column<T>[];
   rowKey: (row: T) => string;
@@ -109,27 +111,32 @@ export interface DataListProps<T> {
   fixed?: Record<string, string>;
   /** Change this number to reload from outside (after a create). */
   version?: number;
-  onLoaded?: (page: ListResult<T>) => void;
+  onLoaded?: (page: ListResult<T, M>) => void;
   emptyAction?: ReactNode;
 }
 
 /** Server-side paginated, sorted and filtered list: the query lives in state and every change reloads from the API. */
-export function DataList<T>({ path, columns, rowKey, caption, sort, searchable = false, filters = [], actions, fixed, version = 0, onLoaded, emptyAction }: DataListProps<T>) {
+export function DataList<T, M extends object = object>({ path, columns, rowKey, caption, sort, searchable = false, filters = [], actions, fixed, version = 0, onLoaded, emptyAction }: DataListProps<T, M>) {
   const { t } = useLocale();
   const gateway = useGateway();
   const [query, setQuery] = useState<ListQuery>(() => initialQuery(sort ?? null, fixed ?? {}));
-  const [draft, setDraft] = useState('');
   const params = toParams({ ...query, limit: ui.pageSize, filters: { ...query.filters, ...fixed } });
   const state = useAsync(async () => {
-    const result = await gateway.list<T>(path, params);
+    const result = await gateway.list<T, M>(path, params);
     onLoaded?.(result);
     return result;
   }, [path, JSON.stringify(params), version]);
 
   const setFilter = (name: string, value: string) => setQuery((q) => ({ ...q, page: 1, filters: { ...q.filters, [name]: value } }));
+  const [texts, setTexts] = useState<Record<string, string>>({});
+  const hasText = filters.some((filter) => filter.text);
   const onSearch = (event: FormEvent) => {
     event.preventDefault();
-    setFilter('search', draft.trim());
+    setQuery((q) => ({
+      ...q,
+      page: 1,
+      filters: { ...q.filters, ...Object.fromEntries(Object.entries(texts).map(([name, value]) => [name, value.trim()])) },
+    }));
   };
   const toolbar =
     searchable || filters.length > 0 ? (
@@ -137,12 +144,15 @@ export function DataList<T>({ path, columns, rowKey, caption, sort, searchable =
         {searchable ? (
           <label className="toolbar__search">
             <span className="sr-only">{t('admin.common.search')}</span>
-            <input type="search" value={draft} placeholder={t('admin.common.searchPlaceholder')} onChange={(event) => setDraft(event.target.value)} />
+            <input type="search" value={texts.search ?? ''} placeholder={t('admin.common.searchPlaceholder')} onChange={(event) => setTexts((current) => ({ ...current, search: event.target.value }))} />
           </label>
         ) : null}
         {filters.map((filter) => (
           <label key={filter.name} className="toolbar__filter">
             <span>{t(filter.label)}</span>
+            {filter.text ? (
+              <input type="text" value={texts[filter.name] ?? ''} onChange={(event) => setTexts((current) => ({ ...current, [filter.name]: event.target.value }))} />
+            ) : (
             <select value={query.filters[filter.name] ?? ''} onChange={(event) => setFilter(filter.name, event.target.value)}>
               <option value="">{t('admin.common.all')}</option>
               {filter.options.map((option) => (
@@ -151,9 +161,10 @@ export function DataList<T>({ path, columns, rowKey, caption, sort, searchable =
                 </option>
               ))}
             </select>
+            )}
           </label>
         ))}
-        {searchable ? <Button type="submit">{t('admin.common.search')}</Button> : null}
+        {searchable || hasText ? <Button type="submit">{t('admin.common.search')}</Button> : null}
       </form>
     ) : null;
 

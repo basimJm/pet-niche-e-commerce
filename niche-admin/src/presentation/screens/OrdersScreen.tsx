@@ -20,6 +20,16 @@ export function OrdersScreen({ fixed, level = 1 }: { fixed?: Record<string, stri
   const { t, money, date, href } = useLocale();
   const columns: Column<S['AdminOrderListItem']>[] = [
     { key: 'number', header: 'admin.orders.number', sort: 'orderNumber', render: (row) => <Link href={href(`/orders/${row.id}`)}><bdi>{row.orderNumber}</bdi></Link> },
+    {
+      key: 'customer',
+      header: 'admin.orders.customer',
+      render: (row) => (
+        <Link href={href(`/customers/${row.customerId}`)}>
+          {row.customerName ?? row.customerId}
+          {row.customerPhone ? <small className="muted"> <bdi>{row.customerPhone}</bdi></small> : null}
+        </Link>
+      ),
+    },
     { key: 'status', header: 'admin.common.status', sort: 'status', render: (row) => <StatusBadge status={row.status} /> },
     { key: 'total', header: 'admin.common.total', sort: 'total', render: (row) => <span className="num">{money(row.total)}</span> },
     { key: 'createdAt', header: 'admin.orders.created', sort: 'createdAt', render: (row) => date(row.createdAt, true) },
