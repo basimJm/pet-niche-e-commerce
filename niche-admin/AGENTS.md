@@ -35,3 +35,9 @@ Business behaviour: [../docs/business.md](../docs/business.md) (section 7). Syst
 ## Messages and mocks (owned by this app)
 - Texts: `src/i18n/{en,ar}.ts` extend the shared `common` messages from `@niche/core`; import `translate` and `MessageKey` from `@/i18n`. The parity test fails if ar and en keys differ.
 - Mocks: `src/mocks/` (fixtures, routes, entry) built on the shared engine `@niche/api-client/mocks` (`route`, `ok`, `page`, `failure`, `createMockFetch`). Only `src/infrastructure/mock-loader.ts` may import `@/mocks`, behind `NEXT_PUBLIC_APP_ENV === 'mock'`. Mocks follow the API contract, are stateful where the flow needs it, and cover the `ok`, `empty`, `error` and `slow` scenarios.
+
+## Structure and tests (phase 2)
+- `src/presentation/kit/`: reusable DataList/table, forms (`FormDialog`, `InlineForm`, markdown field), confirm dialogs, toasts, state components, `useOptions`. Screens in `src/presentation/screens/`, routes in `src/app/[locale]/(admin)/**` (thin glue, excluded from coverage).
+- Unit tests: `pnpm test` (100% threshold). Use `renderApp(ui, {locale, scenario, gateway})`.
+- E2E: `pnpm build:mock` first, then `pnpm e2e` (port 3201); `pnpm e2e:update` regenerates macOS snapshots; CI uses `--ignore-snapshots`. Specs: `e2e/screens.spec.ts` (every screen, ar/en, light/dark, mobile/desktop, axe) and `e2e/flows.spec.ts`.
+- Decisions and shared requests are listed in STATUS.md.

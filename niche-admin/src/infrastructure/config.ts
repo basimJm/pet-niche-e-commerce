@@ -7,3 +7,14 @@ export const config = loadConfig({
   SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
   DEFAULT_LOCALE: process.env.NEXT_PUBLIC_DEFAULT_LOCALE,
 });
+
+/** UI limits in one place so no screen hardcodes them. */
+export const ui = {
+  toastMs: 5000,
+  pageSize: 20,
+  maxUploadBytes: 5 * 1024 * 1024,
+  recentDays: 30,
+  maxChartRows: 8,
+  optionsLimit: 100,
+  whatsappUrl: 'https://wa.me/',
+} as const;
