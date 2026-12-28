@@ -303,6 +303,8 @@ describe('reviews, notifications, banners and pages (e2e)', () => {
       await http().put(`${A}/pages/about`).send(page).expect(401);
       await admin(http().put(`${A}/pages/unknown`)).send(page).expect(422);
       await admin(http().put(`${A}/pages/about`)).send({ ...page, content: { ar: '', en: 'Text' } }).expect(422);
+      await admin(http().put(`${A}/pages/about`)).send({ ...page, content: { ar: 'نص', en: 'Hi <script>alert(1)</script>' } }).expect(422);
+      await admin(http().put(`${A}/pages/about`)).send({ ...page, content: { ar: '[x](javascript:alert(1))', en: 'Text' } }).expect(422);
       await admin(http().put(`${A}/pages/about`)).send({ ...page, content: { ar: '', en: 'Text' }, isPublished: false }).expect(200);
       await http().get(`${C}/pages/about`).expect(404);
       await admin(http().put(`${A}/pages/about`)).send(page).expect(200);

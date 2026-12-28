@@ -25,3 +25,13 @@ export const emptyPage = (slug: PageSlug): Page => ({
   exists: false,
   updatedAt: null,
 });
+
+/**
+ * Page text is Markdown that frontends render. Raw HTML tags and script-like link targets are refused
+ * so stored content cannot carry scripts even if a frontend renders it without sanitizing.
+ */
+export function isSafeMarkdown(text: string): boolean {
+  const rawHtml = /<\s*[a-zA-Z/!?](?![a-zA-Z][a-zA-Z0-9+.-]*:\/\/[^\s>]*>)/;
+  const scriptScheme = /(?:^|[\s(<[\]"'=:])(?:j\s*a\s*v\s*a\s*s\s*c\s*r\s*i\s*p\s*t|v\s*b\s*s\s*c\s*r\s*i\s*p\s*t|data)\s*:/i;
+  return !rawHtml.test(text) && !scriptScheme.test(text);
+}
