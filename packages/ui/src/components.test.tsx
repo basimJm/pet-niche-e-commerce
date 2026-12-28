@@ -20,6 +20,22 @@ describe('ui components', () => {
     expect(screen.getByRole('link', { name: 'Go 2' })).toHaveAttribute('href', '/b');
   });
 
+  it('uses a custom link component and renders the corner action', () => {
+    const Router = ({ href, ...rest }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => (
+      <a href={`/routed${href}`} data-router="1" {...rest} />
+    );
+    render(
+      <>
+        <ButtonLink href="/b" LinkComponent={Router}>Routed</ButtonLink>
+        <ProductCard href="/p" name="Food" imageUrl={null} imageAlt="" price="1" LinkComponent={Router} cornerAction={<button type="button">Heart</button>} />
+      </>,
+    );
+    expect(screen.getByRole('link', { name: 'Routed' })).toHaveAttribute('data-router', '1');
+    expect(screen.getByRole('link', { name: 'Routed' })).toHaveClass('ui-button');
+    expect(screen.getByRole('link', { name: 'Food' })).toHaveAttribute('href', '/routed/p');
+    expect(screen.getByRole('button', { name: 'Heart' }).parentElement).toHaveClass('ui-card__corner');
+  });
+
   it('renders layout helpers', () => {
     const { container } = render(
       <>

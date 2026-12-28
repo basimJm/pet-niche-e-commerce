@@ -36,13 +36,13 @@
   --color-surface-2: #f3e7d6;
   --color-text: #2d1d14;
   --color-muted: #6e5646;
-  --color-primary: #b4461f;
+  --color-primary: #a63f1b;
   --color-on-primary: #ffffff;
   --color-accent: #2f6f5e;
   --color-border: #e6d5bf;
   --color-focus: #1b5fd1;
   --color-danger: #b3261e;
-  --color-success: #1f7a45;
+  --color-success: #186a3b;
 }
 [data-direction='hearth'][data-theme='dark'] {
   --color-bg: #1c1410;
@@ -219,6 +219,12 @@ a {
 .ui-card:focus-within::after,
 .ui-card:active::after {
   opacity: 1;
+}
+.ui-card__corner {
+  position: absolute;
+  inset-block-start: var(--space-3);
+  inset-inline-end: var(--space-3);
+  z-index: 1;
 }
 .ui-badge {
   position: absolute;
