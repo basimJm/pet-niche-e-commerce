@@ -8,6 +8,7 @@ import sharp from 'sharp';
 import request from 'supertest';
 
 const A = '/api/v1/admin';
+// secret-scan:allow test fixture, not a real secret
 const SECRET = 'revalidate-secret-for-tests-0000';
 
 interface Received {
