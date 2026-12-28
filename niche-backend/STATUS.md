@@ -10,6 +10,9 @@ All nine delivery phases: foundation, auth and customers, locations/catalog/medi
 - Page Markdown is stored as text and not sanitized by the server; the frontends must render it safely.
 - Example responses in `docs/api` were checked for routes and error codes, not field by field.
 
+## Frontend additions (task 3)
+Admin orders (list, detail, actions) carry `customerName` and `customerPhone`; customer `GET /customer/reviews` items and all admin review responses carry `productName` (`{ ar, en }`) and `productSlug`; `GET /customer/sitemap/products` returns `[{ slug, updatedAt }]` of published products (max 5000 per page). The admin customer list already had the `tag` filter (now tested).
+
 ## Findings from the end-to-end check against the seeded dev backend
 Customer catalog, search, OTP login, cart, address, order with `Idempotency-Key` (replay returns the same order, other body is `IDEMPOTENCY_KEY_REUSED`, missing key is `IDEMPOTENCY_KEY_REQUIRED`), admin login, order list, search and `CONFIRMED` transition all matched docs/api. No missing endpoint for either app. Notes for the frontends: the OTP is single use (request again before every login; 60 s resend and 5 per hour per phone by default, see AGENTS.md for relaxed dev limits); the admin order list filters by internal status (`NEW`, not `RECEIVED`); order detail has no `allowedActions`, the admin derives actions from `docs/api/order-state-machine.md`; `GET /customer/products/:id/reviews/me` is `404` when there is no review (documented).
 

@@ -11691,6 +11691,18 @@
           "productId": {
             "$ref": "#/components/schemas/Id"
           },
+          "productName": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedText"
+              }
+            ]
+          },
+          "productSlug": {
+            "nullable": true,
+            "type": "string"
+          },
           "customerId": {
             "$ref": "#/components/schemas/Id"
           },
@@ -11737,6 +11749,8 @@
         "required": [
           "id",
           "productId",
+          "productName",
+          "productSlug",
           "customerId",
           "authorName",
           "rating",
@@ -13340,6 +13354,14 @@
           "customerId": {
             "$ref": "#/components/schemas/Id"
           },
+          "customerName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "customerPhone": {
+            "nullable": true,
+            "type": "string"
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -13400,6 +13422,8 @@
           "id",
           "orderNumber",
           "customerId",
+          "customerName",
+          "customerPhone",
           "status",
           "customerStatus",
           "preparationStarted",
@@ -13832,6 +13856,14 @@
           "customerId": {
             "$ref": "#/components/schemas/Id"
           },
+          "customerName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "customerPhone": {
+            "nullable": true,
+            "type": "string"
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -13955,6 +13987,8 @@
           "id",
           "orderNumber",
           "customerId",
+          "customerName",
+          "customerPhone",
           "status",
           "customerStatus",
           "preparationStarted",
@@ -14857,6 +14891,22 @@
         ],
         "additionalProperties": false
       },
+      "CustomerSitemapProduct": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/IsoDateTime"
+          }
+        },
+        "required": [
+          "slug",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
       "CustomerProductCard": {
         "type": "object",
         "properties": {
@@ -15609,6 +15659,61 @@
           "hidden",
           "createdAt",
           "editedAt"
+        ],
+        "additionalProperties": false
+      },
+      "CustomerOwnReviewListItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "productId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "rating": {
+            "type": "integer"
+          },
+          "comment": {
+            "type": "string"
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/IsoDateTime"
+          },
+          "editedAt": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IsoDateTime"
+              }
+            ]
+          },
+          "productName": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedText"
+              }
+            ]
+          },
+          "productSlug": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "productId",
+          "rating",
+          "comment",
+          "hidden",
+          "createdAt",
+          "editedAt",
+          "productName",
+          "productSlug"
         ],
         "additionalProperties": false
       },

@@ -189,6 +189,20 @@ describe('locations, catalog and media (e2e)', () => {
       await http().get(`${C}/products/${draft.body.data.id}`).expect(404);
     });
 
+    it('lists published slugs with their update time for the sitemap, and nothing else', async () => {
+      const draft = (await createProduct({ name: { ar: 'مسودة٢', en: 'Sitemap Draft' } })).res.body.data;
+      const res = await http().get(`${C}/sitemap/products`).expect(200);
+      expect(res.body.meta).toMatchObject({ page: 1, limit: 5000 });
+      const slugs = res.body.data.map((p: { slug: string }) => p.slug);
+      expect(slugs).not.toContain(draft.slug);
+      expect(slugs.length).toBeGreaterThan(0);
+      expect(slugs).toEqual([...slugs].sort());
+      for (const entry of res.body.data) expect(Object.keys(entry).sort()).toEqual(['slug', 'updatedAt']);
+      expect(res.body.meta.total).toBe(slugs.length);
+      await http().get(`${C}/sitemap/products?limit=1`).expect(200).expect((r) => expect(r.body.data).toHaveLength(1));
+      await http().get(`${C}/sitemap/products?limit=5001`).expect(422);
+    });
+
     it('filters and sorts by the effective sale price', async () => {
       const cheap = await createProduct({ name: { ar: 'ر', en: 'Cheap' }, price: 4000, status: 'active' });
       const discounted = await createProduct({

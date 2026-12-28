@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Id, IsoDateTime } from '../../shared/swagger/common-schemas.js';
+import { Id, IsoDateTime, LocalizedText } from '../../shared/swagger/common-schemas.js';
 
 export const CustomerReview = z
   .strictObject({
@@ -24,6 +24,11 @@ export const CustomerOwnReview = z
     editedAt: IsoDateTime.nullable(),
   })
   .meta({ id: 'CustomerOwnReview' });
+
+export const CustomerOwnReviewListItem = CustomerOwnReview.extend({
+  productName: LocalizedText.nullable(),
+  productSlug: z.string().nullable(),
+}).meta({ id: 'CustomerOwnReviewListItem' });
 
 export const CustomerRatingSummary = z
   .strictObject({

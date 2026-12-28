@@ -64,11 +64,13 @@ function customerTimeline(order: Order) {
   return rows;
 }
 
-export function adminOrderView(order: Order, views: Views, detail: boolean) {
+export function adminOrderView(order: Order, views: Views, detail: boolean, customer: { name: string; phone: string } | null = null) {
   const base = {
     id: order.id,
     orderNumber: order.orderNumber,
     customerId: order.customerId,
+    customerName: customer?.name ?? null,
+    customerPhone: customer?.phone ?? null,
     status: order.status,
     customerStatus: customerStatus(order.status, order.customerRank),
     preparationStarted: order.preparationStarted,

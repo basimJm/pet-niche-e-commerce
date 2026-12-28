@@ -7,6 +7,10 @@ export const CustomerCategory = z
   .strictObject({ id: Id, slug: z.string(), name: LocalizedText, description: LocalizedText, image: MediaView.nullable() })
   .meta({ id: 'CustomerCategory' });
 
+export const CustomerSitemapProduct = z
+  .strictObject({ slug: z.string(), updatedAt: IsoDateTime })
+  .meta({ id: 'CustomerSitemapProduct' });
+
 export const CustomerProductCard = z
   .strictObject({
     id: Id,

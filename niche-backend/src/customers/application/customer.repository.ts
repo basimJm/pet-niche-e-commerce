@@ -11,6 +11,7 @@ export interface CustomerFilter {
 /** Port. `create` throws AppError('PHONE_ALREADY_REGISTERED') when the phone exists. */
 export abstract class CustomerRepository {
   abstract findById(id: string): Promise<Customer | null>;
+  abstract findByIds(ids: string[]): Promise<Customer[]>;
   abstract findByPhone(phone: string): Promise<Customer | null>;
   abstract create(data: { phone: string; firstName: string; lastName: string }): Promise<Customer>;
   abstract updateProfile(

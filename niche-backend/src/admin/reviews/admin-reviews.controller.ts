@@ -47,14 +47,15 @@ export class AdminReviewsController {
     const page = this.pagination.resolve(q);
     const sort = parseSort(q.sort, SORT_FIELDS, [{ field: 'createdAt', direction: -1 }]);
     const { items, total } = await this.reviews.listAdmin({ productId: q.productId, customerId: q.customerId, rating: q.rating, hidden: q.hidden, search: q.search }, page, sort);
-    return paginated(items.map((i) => adminReviewView(i.review, i.verifiedBuyer)), this.pagination.meta(page, total));
+    return paginated(items.map((i) => adminReviewView(i.review, i.verifiedBuyer, i.product)), this.pagination.meta(page, total));
   }
 
   @Get(':id')
   @ApiData(AdminReview)
   @ApiOperation({ summary: 'One review.' })
   async get(@Param() { id }: IdParam) {
-    return ok(adminReviewView(await this.reviews.get(id)));
+    const review = await this.reviews.get(id);
+    return ok(adminReviewView(review, undefined, await this.reviews.productRef(review)));
   }
 
   @Post(':id/hide')
@@ -62,7 +63,8 @@ export class AdminReviewsController {
   @ApiData(AdminReview)
   @ApiOperation({ summary: 'Hide a review. It leaves the product page, the average and the count.' })
   async hide(@Param() { id }: IdParam, @Body() dto: HideReviewDto) {
-    return ok(adminReviewView(await this.reviews.setHidden(id, true, dto.reason)));
+    const review = await this.reviews.setHidden(id, true, dto.reason);
+    return ok(adminReviewView(review, undefined, await this.reviews.productRef(review)));
   }
 
   @Post(':id/unhide')
@@ -70,6 +72,7 @@ export class AdminReviewsController {
   @ApiData(AdminReview)
   @ApiOperation({ summary: 'Show a hidden review again.' })
   async unhide(@Param() { id }: IdParam) {
-    return ok(adminReviewView(await this.reviews.setHidden(id, false)));
+    const review = await this.reviews.setHidden(id, false);
+    return ok(adminReviewView(review, undefined, await this.reviews.productRef(review)));
   }
 }

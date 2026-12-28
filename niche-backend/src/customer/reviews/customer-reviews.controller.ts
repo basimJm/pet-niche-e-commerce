@@ -5,7 +5,7 @@ import { IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min } from 'class
 import { CurrentCustomer, CustomerAuthGuard } from '../../auth/guards.js';
 import type { Customer } from '../../customers/domain/customer.js';
 import { ReviewService } from '../../reviews/application/review.service.js';
-import { ownReviewView, publicReviewView } from '../../reviews/presentation/review-views.js';
+import { ownReviewListItemView, ownReviewView, publicReviewView } from '../../reviews/presentation/review-views.js';
 import { parseSort } from '../../shared/application/pagination.js';
 import { PaginationService } from '../../shared/application/pagination.service.js';
 import { ok, paginated } from '../../shared/presentation/http/api-result.js';
@@ -13,7 +13,7 @@ import { PaginationQueryDto } from '../../shared/presentation/http/pagination-qu
 import { ApiData } from '../../shared/swagger/api-data.js';
 import { z } from 'zod';
 import { pageMetaWith, PageMeta } from '../../shared/swagger/common-schemas.js';
-import { CustomerOwnReview, CustomerRatingSummary, CustomerReview } from './customer-reviews.schemas.js';
+import { CustomerOwnReview, CustomerOwnReviewListItem, CustomerRatingSummary, CustomerReview } from './customer-reviews.schemas.js';
 
 class ProductRef {
   @ApiProperty() @IsString() @Matches(/^[A-Za-z0-9-]{1,100}$/) idOrSlug!: string;
@@ -72,11 +72,11 @@ export class CustomerReviewsController {
   @Get('reviews')
   @ApiBearerAuth()
   @UseGuards(CustomerAuthGuard)
-  @ApiData(z.array(CustomerOwnReview), { meta: PageMeta })
+  @ApiData(z.array(CustomerOwnReviewListItem), { meta: PageMeta })
   @ApiOperation({ summary: 'All my reviews, newest first. `hidden` tells me when the store has hidden one.' })
   async listMine(@CurrentCustomer() customer: Customer, @Query() q: PaginationQueryDto) {
     const page = this.pagination.resolve(q);
     const { items, total } = await this.reviews.listMine(customer.id, page);
-    return paginated(items.map(ownReviewView), this.pagination.meta(page, total));
+    return paginated(items.map((i) => ownReviewListItemView(i.review, i.product)), this.pagination.meta(page, total));
   }
 }

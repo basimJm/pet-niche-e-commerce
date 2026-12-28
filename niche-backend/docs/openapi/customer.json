@@ -2019,6 +2019,99 @@
         ]
       }
     },
+    "/api/v1/customer/sitemap/products": {
+      "get": {
+        "operationId": "CustomerCatalogController_sitemapProducts",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 5000,
+              "default": 5000,
+              "type": "number"
+            }
+          },
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ar",
+                "en"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CustomerSitemapProduct"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PageMeta"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "meta",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. The code and message are in the error body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Slug and last update of every published product for the sitemap, ordered by slug. Up to 5000 per page; no prices, costs or supplier data.",
+        "tags": [
+          "Customer / Catalog"
+        ]
+      }
+    },
     "/api/v1/customer/products/new-arrivals": {
       "get": {
         "operationId": "CustomerCatalogController_newArrivals",
@@ -2873,7 +2966,7 @@
                     "data": {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/CustomerOwnReview"
+                        "$ref": "#/components/schemas/CustomerOwnReviewListItem"
                       }
                     },
                     "meta": {
@@ -6354,6 +6447,18 @@
           "productId": {
             "$ref": "#/components/schemas/Id"
           },
+          "productName": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedText"
+              }
+            ]
+          },
+          "productSlug": {
+            "nullable": true,
+            "type": "string"
+          },
           "customerId": {
             "$ref": "#/components/schemas/Id"
           },
@@ -6400,6 +6505,8 @@
         "required": [
           "id",
           "productId",
+          "productName",
+          "productSlug",
           "customerId",
           "authorName",
           "rating",
@@ -8003,6 +8110,14 @@
           "customerId": {
             "$ref": "#/components/schemas/Id"
           },
+          "customerName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "customerPhone": {
+            "nullable": true,
+            "type": "string"
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -8063,6 +8178,8 @@
           "id",
           "orderNumber",
           "customerId",
+          "customerName",
+          "customerPhone",
           "status",
           "customerStatus",
           "preparationStarted",
@@ -8495,6 +8612,14 @@
           "customerId": {
             "$ref": "#/components/schemas/Id"
           },
+          "customerName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "customerPhone": {
+            "nullable": true,
+            "type": "string"
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -8618,6 +8743,8 @@
           "id",
           "orderNumber",
           "customerId",
+          "customerName",
+          "customerPhone",
           "status",
           "customerStatus",
           "preparationStarted",
@@ -9520,6 +9647,22 @@
         ],
         "additionalProperties": false
       },
+      "CustomerSitemapProduct": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/IsoDateTime"
+          }
+        },
+        "required": [
+          "slug",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
       "CustomerProductCard": {
         "type": "object",
         "properties": {
@@ -10272,6 +10415,61 @@
           "hidden",
           "createdAt",
           "editedAt"
+        ],
+        "additionalProperties": false
+      },
+      "CustomerOwnReviewListItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "productId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "rating": {
+            "type": "integer"
+          },
+          "comment": {
+            "type": "string"
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/IsoDateTime"
+          },
+          "editedAt": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IsoDateTime"
+              }
+            ]
+          },
+          "productName": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedText"
+              }
+            ]
+          },
+          "productSlug": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "productId",
+          "rating",
+          "comment",
+          "hidden",
+          "createdAt",
+          "editedAt",
+          "productName",
+          "productSlug"
         ],
         "additionalProperties": false
       },

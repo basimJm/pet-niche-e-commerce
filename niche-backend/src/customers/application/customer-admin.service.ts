@@ -16,6 +16,12 @@ export class CustomerAdminService {
     return this.customers.list(filter, page, sort);
   }
 
+  /** Display name and phone per customer id; ids of deleted customers are absent. */
+  async labels(ids: string[]): Promise<Map<string, { name: string; phone: string }>> {
+    const customers = await this.customers.findByIds([...new Set(ids)]);
+    return new Map(customers.map((c) => [c.id, { name: `${c.firstName} ${c.lastName}`.trim(), phone: c.phone }]));
+  }
+
   private required(customer: Customer | null): Customer {
     if (!customer) throw new AppError('RESOURCE_NOT_FOUND');
     return customer;
