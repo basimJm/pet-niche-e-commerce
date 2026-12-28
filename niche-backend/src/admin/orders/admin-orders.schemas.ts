@@ -16,6 +16,8 @@ export const AdminOrderListItem = z
     customerId: Id,
     customerName: z.string().nullable(),
     customerPhone: z.string().nullable(),
+    deliveryAreaName: LocalizedText.nullable(),
+    deliveryCityName: LocalizedText.nullable(),
     status: OrderStatus,
     customerStatus: z.string(),
     preparationStarted: z.boolean(),
