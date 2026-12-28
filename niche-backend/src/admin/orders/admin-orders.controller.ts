@@ -8,6 +8,7 @@ import type { Admin } from '../../admins/domain/admin.js';
 import { MediaService } from '../../media/application/media.service.js';
 import { OrderService } from '../../orders/application/order.service.js';
 import { ORDER_STATUSES, SUPPLIER_STATUSES, type OrderStatus, type SupplierStatus } from '../../orders/domain/order-status.js';
+import { CustomerAdminService } from '../../customers/application/customer-admin.service.js';
 import { adminOrderView, orderImageIds } from '../../orders/presentation/order-views.js';
 import { PaginationService } from '../../shared/application/pagination.service.js';
 import { parseSort } from '../../shared/application/pagination.js';
@@ -97,11 +98,13 @@ export class AdminOrdersController {
   constructor(
     private readonly orders: OrderService,
     private readonly media: MediaService,
+    private readonly customers: CustomerAdminService,
     private readonly pagination: PaginationService,
   ) {}
 
   private async view(order: Parameters<typeof orderImageIds>[0][number]) {
-    return ok(adminOrderView(order, await this.media.views(orderImageIds([order])), true));
+    const customer = (await this.customers.labels([order.customerId])).get(order.customerId) ?? null;
+    return ok(adminOrderView(order, await this.media.views(orderImageIds([order])), true, customer));
   }
 
   @Get()
@@ -116,7 +119,8 @@ export class AdminOrdersController {
       page,
       sort,
     );
-    return paginated(items.map((o) => adminOrderView(o, new Map(), false)), this.pagination.meta(page, total));
+    const labels = await this.customers.labels(items.map((o) => o.customerId));
+    return paginated(items.map((o) => adminOrderView(o, new Map(), false, labels.get(o.customerId) ?? null)), this.pagination.meta(page, total));
   }
 
   @Get(':id')

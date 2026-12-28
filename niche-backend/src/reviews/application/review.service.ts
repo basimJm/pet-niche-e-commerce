@@ -10,6 +10,11 @@ import { ReviewRepository, type AdminReviewFilter } from './review.repository.js
 
 const DUPLICATE_KEY = 11000;
 
+export interface ProductRef {
+  name: { ar: string; en: string };
+  slug: string;
+}
+
 @Injectable()
 export class ReviewService {
   constructor(
@@ -62,8 +67,16 @@ export class ReviewService {
     return review;
   }
 
-  listMine(customerId: string, page: PageRequest) {
-    return this.repo.listMine(customerId, page);
+  /** Name and slug of each product (any status, so old reviews keep a label); missing products map to nothing. */
+  async productRefs(productIds: string[]): Promise<Map<string, ProductRef>> {
+    const products = await this.products.findByIds([...new Set(productIds)]);
+    return new Map(products.map((p) => [p.id, { name: p.name, slug: p.slug }]));
+  }
+
+  async listMine(customerId: string, page: PageRequest) {
+    const { items, total } = await this.repo.listMine(customerId, page);
+    const refs = await this.productRefs(items.map((r) => r.productId));
+    return { items: items.map((review) => ({ review, product: refs.get(review.productId) ?? null })), total };
   }
 
   /** Visible reviews of a published product, the rating summary and which authors bought it. */
@@ -80,7 +93,13 @@ export class ReviewService {
     for (const review of items) {
       if ((await this.orders.deliveredBuyerIds(review.productId, [review.customerId])).size) verified.add(review.id);
     }
-    return { items: items.map((review) => ({ review, verifiedBuyer: verified.has(review.id) })), total };
+    const refs = await this.productRefs(items.map((r) => r.productId));
+    return { items: items.map((review) => ({ review, verifiedBuyer: verified.has(review.id), product: refs.get(review.productId) ?? null })), total };
+  }
+
+  /** The product label for one review (admin detail and moderation responses). */
+  async productRef(review: Review): Promise<ProductRef | null> {
+    return (await this.productRefs([review.productId])).get(review.productId) ?? null;
   }
 
   async get(id: string): Promise<Review> {

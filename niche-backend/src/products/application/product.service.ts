@@ -79,6 +79,11 @@ export class ProductService {
     });
   }
 
+  /** Products of any status; unknown ids are skipped. */
+  findByIds(ids: string[]): Promise<Product[]> {
+    return this.repo.findByIds(ids);
+  }
+
   findById(id: string): Promise<Product | null> {
     return this.repo.findById(id);
   }

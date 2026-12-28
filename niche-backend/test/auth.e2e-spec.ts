@@ -215,6 +215,12 @@ describe('auth and customers (e2e)', () => {
         .expect(200);
       expect(list.body.meta).toMatchObject({ page: 1, limit: 2 });
       expect(list.body.data[0]).toHaveProperty('notes');
+      const tagged = await register('0791000008');
+      const taggedId = tagged.body.data.customer.id as string;
+      await http().patch(`/api/v1/admin/customers/${taggedId}/tags`).set('Authorization', `Bearer ${adminToken}`).send({ tags: ['vip'] }).expect(200);
+      const byTag = await http().get('/api/v1/admin/customers?tag=vip').set('Authorization', `Bearer ${adminToken}`).expect(200);
+      expect(byTag.body.data.map((c: { id: string }) => c.id)).toEqual([taggedId]);
+      expect((await http().get('/api/v1/admin/customers?tag=nobody').set('Authorization', `Bearer ${adminToken}`).expect(200)).body.data).toEqual([]);
       await http().get('/api/v1/admin/customers?sort=password').set('Authorization', `Bearer ${adminToken}`).expect(422);
     });
 

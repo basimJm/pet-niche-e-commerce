@@ -144,6 +144,8 @@ describe('reviews, notifications, banners and pages (e2e)', () => {
       const list = await admin(http().get(`${A}/reviews?productId=${productId}&rating=4`)).expect(200);
       const id = list.body.data[0].id as string;
       expect(list.body.data[0]).toHaveProperty('customerId');
+      expect(list.body.data[0]).toMatchObject({ productName: { ar: 'محفظة', en: 'Wallet' }, productSlug: 'wallet' });
+      expect((await admin(http().get(`${A}/reviews/${id}`)).expect(200)).body.data).toMatchObject({ productSlug: 'wallet' });
       await http().post(`${A}/reviews/${id}/hide`).send({}).expect(401);
       await as(tokenA, http().post(`${A}/reviews/${id}/hide`)).send({}).expect(401);
       await admin(http().get(`${A}/reviews/${id}`)).expect(200);
@@ -158,7 +160,7 @@ describe('reviews, notifications, banners and pages (e2e)', () => {
       // Editing does not bring a hidden review back.
       await as(tokenA, http().put(`${C}/products/${productId}/reviews/me`)).send({ rating: 1 }).expect(200);
       expect(await rating()).toEqual({ average: 2.5, count: 2 });
-      expect((await as(tokenA, http().get(`${C}/reviews`)).expect(200)).body.data[0]).toMatchObject({ hidden: true, rating: 1 });
+      expect((await as(tokenA, http().get(`${C}/reviews`)).expect(200)).body.data[0]).toMatchObject({ hidden: true, rating: 1, productName: { ar: 'محفظة', en: 'Wallet' }, productSlug: 'wallet' });
       expect((await admin(http().get(`${A}/reviews?hidden=true`)).expect(200)).body.data).toHaveLength(1);
 
       await admin(http().post(`${A}/reviews/${id}/unhide`)).expect(200);

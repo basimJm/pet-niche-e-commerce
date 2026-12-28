@@ -39,6 +39,13 @@ export class MongoCustomerRepository extends CustomerRepository {
     return doc ? toDomain(doc) : null;
   }
 
+  async findByIds(ids: string[]) {
+    const valid = ids.filter((id) => isValidObjectId(id));
+    if (!valid.length) return [];
+    const docs = await this.model.find({ _id: { $in: valid } }).session(currentSession() ?? null);
+    return docs.map(toDomain);
+  }
+
   async findByPhone(phone: string) {
     const doc = await this.model.findOne({ phone }).session(currentSession() ?? null);
     return doc ? toDomain(doc) : null;

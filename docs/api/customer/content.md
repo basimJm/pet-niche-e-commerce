@@ -13,7 +13,7 @@ Product views and cards now include `rating: { average, count }` (visible review
 | GET | `/customer/products/:idOrSlug/reviews` | none | `page`, `limit`, `sort` (`createdAt`, `rating`; default `-createdAt`), `rating` (1-5) | Items `{ id, authorName, rating, comment, verifiedBuyer, createdAt, editedAt }`. `meta.summary = { average, count, distribution: { "1": n, ... "5": n } }`. `verifiedBuyer` is true when the author has a delivered order with the product. |
 | PUT | `/customer/products/:idOrSlug/reviews/me` | customer | `{ rating, comment? }` | `200` `{ id, productId, rating, comment, hidden, createdAt, editedAt }`; `meta.created` is true for the first submission; `meta.summary` is the new summary. The product's search document is updated in the background. |
 | GET | `/customer/products/:idOrSlug/reviews/me` | customer | | My review, or `404 RESOURCE_NOT_FOUND`. |
-| GET | `/customer/reviews` | customer | `page`, `limit` | All my reviews, newest first. |
+| GET | `/customer/reviews` | customer | `page`, `limit` | All my reviews, newest first. Each item is `{ id, productId, productName: { ar, en } \| null, productSlug \| null, rating, comment, hidden, createdAt, editedAt }` (`null` when the product no longer exists). |
 
 Errors: `401 UNAUTHENTICATED`, `422 VALIDATION_FAILED` (rating not an integer 1-5, comment too long, unknown field), `404 RESOURCE_NOT_FOUND` (unknown or unpublished product).
 

@@ -8,8 +8,8 @@ All routes need the admin token (`401 UNAUTHENTICATED`; `422 VALIDATION_FAILED`;
 
 | Method | Path | Request | Notes |
 | --- | --- | --- | --- |
-| GET | `/admin/reviews` | `page`, `limit`, `sort` (`createdAt`, `rating`), `productId`, `customerId`, `rating`, `hidden`, `search` | Reviews including hidden ones: `{ id, productId, customerId, authorName, rating, comment, verifiedBuyer, hidden, hiddenReason, hiddenAt, createdAt, editedAt }`. |
-| GET | `/admin/reviews/:id` | | One review. |
+| GET | `/admin/reviews` | `page`, `limit`, `sort` (`createdAt`, `rating`), `productId`, `customerId`, `rating`, `hidden`, `search` | Reviews including hidden ones: `{ id, productId, productName: { ar, en } \| null, productSlug \| null, customerId, authorName, rating, comment, verifiedBuyer, hidden, hiddenReason, hiddenAt, createdAt, editedAt }`. |
+| GET | `/admin/reviews/:id` | | One review (same shape; hide and unhide return it too). |
 | POST | `/admin/reviews/:id/hide` | `{ reason? }` | `200`. Removes it from the product page, the average and the count, and queues a search sync. `reason` is internal. |
 | POST | `/admin/reviews/:id/unhide` | | `200`. |
 | POST | `/admin/notifications/broadcast` | `{ title: {ar, en}, body: {ar, en}, data?: {string: string} }` | `202` the broadcast `{ id, title, body, data, status, delivered, createdAt, completedAt }`. Sent to every active (not blocked) customer by a background job; one notification per customer, never duplicated on retry. A failing job emails the admin and can be retried with `POST /admin/outbox/retry`. |

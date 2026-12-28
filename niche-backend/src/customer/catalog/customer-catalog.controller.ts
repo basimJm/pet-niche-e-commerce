@@ -9,11 +9,11 @@ import { CategoryService } from '../../categories/application/category.service.j
 import { MediaService } from '../../media/application/media.service.js';
 import { ProductService } from '../../products/application/product.service.js';
 import type { ProductFilter } from '../../products/application/product.repository.js';
-import { parseSort } from '../../shared/application/pagination.js';
+import { parseSort, resolvePage } from '../../shared/application/pagination.js';
 import { PaginationService } from '../../shared/application/pagination.service.js';
 import { ok, paginated } from '../../shared/presentation/http/api-result.js';
 import { PaginationQueryDto } from '../../shared/presentation/http/pagination-query.dto.js';
-import { CustomerCategory, CustomerProduct, CustomerProductCard } from './customer-views.schemas.js';
+import { CustomerCategory, CustomerProduct, CustomerProductCard, CustomerSitemapProduct } from './customer-views.schemas.js';
 import { CatalogHomeService } from './catalog-home.service.js';
 import { ApiData } from '../../shared/swagger/api-data.js';
 import { PageMeta } from '../../shared/swagger/common-schemas.js';
@@ -29,6 +29,15 @@ class ProductListQuery extends PaginationQueryDto {
   @ApiPropertyOptional({ description: 'Minimum sale price in fils.' }) @IsOptional() @Type(() => Number) @IsInt() @Min(0) minPrice?: number;
   @ApiPropertyOptional({ description: 'Maximum sale price in fils.' }) @IsOptional() @Type(() => Number) @IsInt() @Min(0) maxPrice?: number;
   @ApiPropertyOptional({ enum: ['in_stock', 'out_of_stock'] }) @IsOptional() @IsEnum(['in_stock', 'out_of_stock']) availability?: 'in_stock' | 'out_of_stock';
+}
+
+/** Sitemap pages: one page of this size covers the catalog of a niche store (a sitemap file holds at most 50,000 URLs). */
+const SITEMAP_DEFAULT_LIMIT = 5000;
+const SITEMAP_MAX_LIMIT = 5000;
+
+class SitemapQuery {
+  @ApiPropertyOptional({ minimum: 1, default: 1 }) @IsOptional() @Type(() => Number) @IsInt() @Min(1) page?: number;
+  @ApiPropertyOptional({ minimum: 1, maximum: SITEMAP_MAX_LIMIT, default: SITEMAP_DEFAULT_LIMIT }) @IsOptional() @Type(() => Number) @IsInt() @Min(1) limit?: number;
 }
 
 const SORT_FIELDS = { createdAt: 'createdAt', price: 'salePrice' };
@@ -89,6 +98,15 @@ export class CustomerCatalogController {
   @ApiData(z.array(CustomerProductCard), { meta: PageMeta })
   list(@Query() q: ProductListQuery) {
     return this.listProducts(q, '-createdAt');
+  }
+
+  @Get('sitemap/products')
+  @ApiOperation({ summary: 'Slug and last update of every published product for the sitemap, ordered by slug. Up to 5000 per page; no prices, costs or supplier data.' })
+  @ApiData(z.array(CustomerSitemapProduct), { meta: PageMeta })
+  async sitemapProducts(@Query() q: SitemapQuery) {
+    const page = resolvePage(q, { defaultLimit: SITEMAP_DEFAULT_LIMIT, maxLimit: SITEMAP_MAX_LIMIT });
+    const { items, total } = await this.products.listPublic({}, page, [{ field: 'slug', direction: 1 }]);
+    return paginated(items.map((p) => ({ slug: p.slug, updatedAt: p.updatedAt })), this.pagination.meta(page, total));
   }
 
   @Get('products/new-arrivals')
