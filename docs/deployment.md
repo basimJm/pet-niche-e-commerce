@@ -39,3 +39,7 @@ Subdomains of one domain, taken from env (no domain in code): `store.<domain>` (
 
 ## Backend production settings
 See [../niche-backend/PRODUCTION.md](../niche-backend/PRODUCTION.md). Behind a proxy or Cloudflare set `TRUST_PROXY` so rate limits see client IPs, and set `SWAGGER_ENABLED=false` in production.
+
+## Revalidation after admin changes
+- Customer app: set `REVALIDATE_SECRET` (min 16 characters). Backend: set `REVALIDATE_URL=https://<store domain>/api/revalidate` and the same `REVALIDATE_SECRET`; unset URL disables it.
+- Node with several instances: the call must reach every instance. Cloudflare (OpenNext) has no tag cache binding configured yet, so the 60 s expiry is the freshness guarantee there; add an incremental/tag cache binding in `niche-customer/deploy/cloudflare/` for instant invalidation.
