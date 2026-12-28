@@ -10570,7 +10570,7 @@
             "$ref": "#/components/schemas/PageTitleDto"
           },
           "content": {
-            "description": "Markdown. Both languages are needed to publish.",
+            "description": "Markdown. Both languages are needed to publish. Raw HTML tags and javascript:/data: links are rejected (VALIDATION_FAILED).",
             "allOf": [
               {
                 "$ref": "#/components/schemas/PageContentDto"

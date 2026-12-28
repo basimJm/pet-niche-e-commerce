@@ -22,7 +22,7 @@ NestJS 12, TypeScript strict, ESM (relative imports end in `.js`), Node 26 (`.nv
 | `npm run seed:admin`, `npm run seed:dev-data` (alias `seed:dev`) | First admin; dev sample data (idempotent, refuses production) |
 | `npm run search:reindex` | Rebuild Typesense from MongoDB |
 
-Setup, env variables and the production checklist: [../README.md](../README.md). Run every command from this folder.
+Setup and env variables: [../README.md](../README.md). Production checklist: [PRODUCTION.md](PRODUCTION.md). CI: `.github/workflows/backend.yml` (lint, typecheck, unit, build; e2e is local only because it needs MongoDB replica set, Redis and Typesense). Run every command from this folder.
 
 ## Dev backend with sample data (for the frontends)
 `seed:dev-data` drives the real API in-process and fills the database named in `MONGODB_URI`: 5 cities / 10 areas with fees, 3 suppliers, 2 delivery companies, 4 categories, 17 products (16 published, one draft; variants, stock, sale prices, one sold out), 2 banners, the 7 standard pages, 5 customers (`+962799000001`..`05`, OTP `123456`), 15 orders (one per state), reviews, a cart, a wishlist, and the admin from `ADMIN_SEED_EMAIL`/`ADMIN_SEED_PASSWORD` (dev values only, never real secrets). It refuses `NODE_ENV=production` and a non-fixed OTP; re-running on a seeded database changes nothing (a half-filled one from a failed run is refused: drop it). Run from `niche-backend/`, infra started (`npm run infra:start`):

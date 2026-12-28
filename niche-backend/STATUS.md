@@ -19,5 +19,8 @@ Customer catalog, search, OTP login, cart, address, order with `Idempotency-Key`
 ## Seeded dev instances (task 4)
 `scripts/dev-seeded.sh` (`npm run dev:seeded`) starts, seeds, health-checks, stops and reseeds the customer (3110) and admin (3111) dev backends; see AGENTS.md. Both were started and answer `/health` and `/customer/products`.
 
+## Hardening (task 5)
+Reviewed customer/admin auth, cookies, CORS, rate limits, validation, mass assignment and error bodies: already sound (whitelist plus forbidNonWhitelisted on every DTO, httpOnly path-scoped refresh cookie, origin check on refresh/logout, no stack in errors, production env guards). Added: a docs test that walks every customer OpenAPI response schema and fails on supplier, cost, margin, notes, tags and similar field names; admin page content now rejects raw HTML tags and `javascript:`/`vbscript:`/`data:` links (`isSafeMarkdown`, VALIDATION_FAILED); `seed:admin` refuses a `change-me` password in production; `.github/workflows/backend.yml` (lint, typecheck, unit, build; e2e is skipped in CI because it needs a MongoDB replica set, Redis and Typesense with fixed ports and settings, run it locally); [PRODUCTION.md](PRODUCTION.md). Open decisions: `SWAGGER_ENABLED` and `RATE_LIMIT_FAIL_OPEN` default to true and `TRUST_PROXY` to false; set them explicitly in production (see PRODUCTION.md).
+
 ## Next
 Owner asks: commit, push `server`, open a PR. Then start the customer and admin apps from [../docs/api/index.md](../docs/api/index.md).

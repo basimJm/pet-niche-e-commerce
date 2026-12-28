@@ -1,10 +1,10 @@
 import { Body, Controller, Get, Param, Put, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiProperty, ApiTags } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsBoolean, IsIn, IsString, MaxLength, ValidateNested } from 'class-validator';
+import { IsBoolean, IsIn, IsString, MaxLength, ValidateBy, ValidateNested } from 'class-validator';
 import { AdminAuthGuard } from '../../auth/guards.js';
 import { PageService } from '../../pages/application/page.service.js';
-import { PAGE_SLUGS, type Page, type PageSlug } from '../../pages/domain/page.js';
+import { PAGE_SLUGS, isSafeMarkdown, type Page, type PageSlug } from '../../pages/domain/page.js';
 import { ok } from '../../shared/presentation/http/api-result.js';
 import { z } from 'zod';
 import { ApiData } from '../../shared/swagger/api-data.js';
@@ -19,14 +19,16 @@ class PageTitleDto {
   @ApiProperty() @IsString() @MaxLength(200) en!: string;
 }
 
+const SafeMarkdown = () => ValidateBy({ name: 'safeMarkdown', validator: { validate: (value: unknown) => typeof value === 'string' && isSafeMarkdown(value) } });
+
 class PageContentDto {
-  @ApiProperty() @IsString() @MaxLength(50_000) ar!: string;
-  @ApiProperty() @IsString() @MaxLength(50_000) en!: string;
+  @ApiProperty() @IsString() @MaxLength(50_000) @SafeMarkdown() ar!: string;
+  @ApiProperty() @IsString() @MaxLength(50_000) @SafeMarkdown() en!: string;
 }
 
 class PageBodyDto {
   @ApiProperty({ type: PageTitleDto }) @ValidateNested() @Type(() => PageTitleDto) title!: PageTitleDto;
-  @ApiProperty({ type: PageContentDto, description: 'Markdown. Both languages are needed to publish.' }) @ValidateNested() @Type(() => PageContentDto) content!: PageContentDto;
+  @ApiProperty({ type: PageContentDto, description: 'Markdown. Both languages are needed to publish. Raw HTML tags and javascript:/data: links are rejected (VALIDATION_FAILED).' }) @ValidateNested() @Type(() => PageContentDto) content!: PageContentDto;
   @ApiProperty() @IsBoolean() isPublished!: boolean;
 }
 
