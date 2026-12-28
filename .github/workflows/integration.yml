@@ -1,0 +1,109 @@
+name: integration
+
+# Frontend integration tests against a real, seeded backend (customer on 3110, admin on 3111).
+on:
+  pull_request:
+    paths:
+      - 'niche-admin/**'
+      - 'niche-customer/**'
+      - 'niche-backend/**'
+      - 'packages/**'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'package.json'
+      - '.github/workflows/integration.yml'
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Fake, CI-only values. The backend seed creates this admin in a throwaway database.
+      ADMIN_SEED_EMAIL: owner@example.test
+      ADMIN_SEED_PASSWORD: ci-only-admin-password-not-a-secret
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: niche-backend/.nvmrc
+          cache: npm
+          cache-dependency-path: niche-backend/package-lock.json
+      # Same services and fixed ports as the backend e2e job (backend.yml, test/setup-env.ts style).
+      - name: Start MongoDB (replica set rs0 on 27018)
+        run: |
+          docker run -d --name mongo --network host mongo:8 mongod --port 27018 --replSet rs0 --bind_ip 127.0.0.1
+          for i in $(seq 1 30); do
+            docker exec mongo mongosh --port 27018 --quiet --eval 'db.runCommand({ping:1}).ok' && break
+            sleep 2
+          done
+          docker exec mongo mongosh --port 27018 --quiet --eval "rs.initiate({_id:'rs0',members:[{_id:0,host:'127.0.0.1:27018'}]})"
+          for i in $(seq 1 30); do
+            [ "$(docker exec mongo mongosh --port 27018 --quiet --eval 'db.hello().isWritablePrimary')" = "true" ] && exit 0
+            sleep 2
+          done
+          docker logs mongo
+          exit 1
+      - name: Start Redis (6380)
+        run: |
+          docker run -d --name redis --network host redis:8 redis-server --port 6380
+          for i in $(seq 1 30); do
+            [ "$(docker exec redis redis-cli -p 6380 ping)" = "PONG" ] && exit 0
+            sleep 1
+          done
+          docker logs redis
+          exit 1
+      - name: Start Typesense (8108)
+        run: |
+          mkdir -p "$RUNNER_TEMP/typesense"
+          docker run -d --name typesense --network host -v "$RUNNER_TEMP/typesense:/data" typesense/typesense:30.1 \
+            --data-dir /data --api-key=dev-typesense-key --api-port 8108 --enable-cors
+          for i in $(seq 1 60); do
+            curl -fsS http://127.0.0.1:8108/health | grep -q '"ok":true' && exit 0
+            sleep 2
+          done
+          docker logs typesense
+          exit 1
+      - name: Install and build the backend
+        working-directory: niche-backend
+        run: |
+          npm ci
+          cp .env.example .env
+          npm run build
+      # scripts/dev-seeded.sh seeds the sample data, starts the instance and waits for /health.
+      - name: Start seeded backends (customer 3110, admin 3111)
+        working-directory: niche-backend
+        run: |
+          scripts/dev-seeded.sh start customer
+          scripts/dev-seeded.sh start admin
+      # Product changes reach Typesense through the outbox; wait until it is drained so the search tests see the catalog.
+      - name: Wait for the search index
+        run: |
+          for port in 3110 3111; do
+            for i in $(seq 1 60); do
+              body="$(curl -fsS http://localhost:$port/api/v1/health/ready || true)"
+              echo "$body" | grep -q '"pendingEvents":0,"inFlightEvents":0' && break
+              sleep 2
+            done
+            echo "$body" | grep -q '"pendingEvents":0,"inFlightEvents":0' || { echo "search sync on $port did not settle"; exit 1; }
+          done
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: niche-backend/.nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Customer integration tests
+        working-directory: niche-customer
+        env:
+          BACKEND_URL: http://localhost:3110
+        run: pnpm test:integration
+      - name: Admin integration tests
+        working-directory: niche-admin
+        env:
+          BACKEND_URL: http://localhost:3111
+        run: pnpm test:integration
+      - name: Backend logs on failure
+        if: failure()
+        run: |
+          tail -n 80 niche-backend/.data/dev-seeded-3110.log || true
+          tail -n 80 niche-backend/.data/dev-seeded-3111.log || true
