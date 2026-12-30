@@ -21,6 +21,8 @@ export interface StockActor {
 
 /** One row of the stock ledger; every change of a variant's available/reserved quantity writes one. */
 export interface StockMovement {
+  /** Set once stored. */
+  id?: string;
   type: StockMovementType;
   productId: string;
   variantId: string;
@@ -38,3 +40,5 @@ export interface StockMovement {
   reason?: string;
   at: Date;
 }
+
+export const STOCK_MOVEMENT_TYPES = ['reserve', 'release', 'consume', 'writeoff', 'restock', 'correction', 'admin_adjust'] as const satisfies readonly StockMovementType[];

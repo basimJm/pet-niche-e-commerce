@@ -141,4 +141,22 @@ describe('stock reservations (e2e)', () => {
     expect(item.stockReserved).toBe(true);
     expect(await migrateReservations(shop.db)).toEqual({ variantsInitialised: 0, orderItemsFlagged: 0, variantsRecomputed: 0 });
   });
+
+  it('admin lists the stock ledger, newest first, filtered and paginated; customers cannot', async () => {
+    const { p, id } = await order(2);
+    const byOrder = await shop.admin(shop.http().get(`${A}/stock-movements`).query({ orderId: id })).expect(200);
+    expect(byOrder.body.data).toHaveLength(1);
+    expect(byOrder.body.data[0]).toMatchObject({ type: 'reserve', variantId: p.variants[0]!.id, orderId: id, quantity: 2, availableBefore: 10, availableAfter: 8, reservedAfter: 2, actor: { type: 'customer' }, reason: null });
+    expect(byOrder.body.meta.total).toBe(1);
+    await shop.admin(shop.http().patch(`${A}/products/${p.id}/variants/${p.variants[0]!.id}`)).send({ available: 20 }).expect(200);
+    const byVariant = await shop.admin(shop.http().get(`${A}/stock-movements`).query({ variantId: p.variants[0]!.id, limit: 1 })).expect(200);
+    expect(byVariant.body.data.map((m: { type: string }) => m.type)).toEqual(['admin_adjust']);
+    expect(byVariant.body.meta).toMatchObject({ total: 2, totalPages: 2 });
+    const typed = await shop.admin(shop.http().get(`${A}/stock-movements`).query({ productId: p.id, type: 'reserve' })).expect(200);
+    expect(typed.body.data).toHaveLength(1);
+    await shop.admin(shop.http().get(`${A}/stock-movements`).query({ type: 'nope' })).expect(422);
+    await shop.admin(shop.http().get(`${A}/stock-movements`).query({ orderId: 'x' })).expect(422);
+    await shop.http().get(`${A}/stock-movements`).expect(401);
+    await shop.as(alice.token, shop.http().get(`${A}/stock-movements`)).expect(401);
+  });
 });

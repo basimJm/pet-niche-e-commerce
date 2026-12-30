@@ -2,11 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import type { Model } from 'mongoose';
 import { currentSession } from '../../shared/infrastructure/mongo/mongo-unit-of-work.js';
-import { StockLedger } from '../application/stock-ledger.js';
+import { StockLedger, type StockMovementFilter } from '../application/stock-ledger.js';
 import type { StockMovement, StockMovementType } from '../domain/stock-movement.js';
 import { StockMovementDoc } from './stock-movement.schema.js';
 
-const toDomain = (raw: StockMovementDoc): StockMovement => ({
+const toDomain = (raw: StockMovementDoc & { _id?: { toString(): string } }): StockMovement => ({
+  id: raw._id?.toString(),
   type: raw.type as StockMovementType,
   productId: raw.productId,
   variantId: raw.variantId,
@@ -36,6 +37,14 @@ export class MongoStockLedger extends StockLedger {
 
   async listByVariant(variantId: string, limit: number) {
     return (await this.model.find({ variantId }).sort({ at: -1, _id: -1 }).limit(limit).lean<StockMovementDoc[]>()).map(toDomain);
+  }
+
+  async search(filter: StockMovementFilter, skip: number, limit: number) {
+    const [rows, total] = await Promise.all([
+      this.model.find(filter).sort({ at: -1, _id: -1 }).skip(skip).limit(limit).lean<StockMovementDoc[]>(),
+      this.model.countDocuments(filter),
+    ]);
+    return { items: rows.map(toDomain), total };
   }
 
   async listByOrder(orderId: string) {

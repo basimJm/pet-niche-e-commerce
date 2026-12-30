@@ -66,6 +66,7 @@ Statuses: `draft`, `active`, `out_of_stock`, `archived`. Price and supplier cost
 | DELETE | `/admin/products/:id` | Only drafts; otherwise archive it (`409 RESOURCE_IN_USE`). Releases its media. |
 | POST | `/admin/products/:id/variants` | `{ "sku"?, "color"?, "size"?, "quantity", "imageIds"? }` -> `201` with the product. |
 | PATCH / DELETE | `/admin/products/:id/variants/:variantId` | A product always keeps at least one variant. |
+| GET | `/admin/stock-movements` | Stock ledger, newest first, paginated (`page`, `limit`). Filters `variantId`, `productId`, `orderId`, `type` (`reserve`, `release`, `consume`, `writeoff`, `restock`, `correction`, `admin_adjust`). Items: `id, type, productId, variantId, orderId, itemId, quantity, availableDelta, reservedDelta, availableBefore, availableAfter, reservedBefore, reservedAfter, actor { type: customer\|admin\|system, id }, reason, at`; absent ids and reason are `null`. |
 
 `quantity` and `available` are the same number (units to sell now); `reserved` is the number held for open orders (read only). Send `available` (or `quantity`) in a variant `PATCH` to change stock; `reserved` is rejected. See [order-state-machine.md](../order-state-machine.md) section 11.9.
 
