@@ -50,6 +50,7 @@ Branches: `main` (protected), `server` (backend), `admin`, `customer`, plus shor
 | Setup, env, seed, deploy | `README.md`, `niche-backend/.env.example` |
 | Build the admin panel | `niche-admin/AGENTS.md`, `niche-admin/STATUS.md` |
 | Build the customer site | `niche-customer/AGENTS.md`, `niche-customer/STATUS.md` |
+| Design system, colors, type, motion | `docs/design-system.md` |
 | Shared package (ui, core, api-client) | `packages/STATUS.md`, then the package source |
 | Caching, deployment, domains, cookies | `docs/caching.md`, `docs/deployment.md` |
 

@@ -1,4 +1,5 @@
-export const DIRECTIONS = ['hearth'] as const;
+/** `meadow` is the customer store, `console` the admin panel. Each app fixes its own direction. */
+export const DIRECTIONS = ['meadow', 'console'] as const;
 export type Direction = (typeof DIRECTIONS)[number];
 export const THEMES = ['light', 'dark'] as const;
 export type Theme = (typeof THEMES)[number];
