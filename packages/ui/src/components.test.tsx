@@ -85,6 +85,6 @@ describe('ui components', () => {
   });
 
   it('validates themes and directions', () => {
-    expect([isTheme('dark'), isTheme('x'), isDirection('hearth'), isDirection('x'), isDirection(3)]).toEqual([true, false, true, false, false]);
+    expect([isTheme('dark'), isTheme('x'), isDirection('meadow'), isDirection('console'), isDirection('x'), isDirection(3)]).toEqual([true, false, true, true, false, false]);
   });
 });
