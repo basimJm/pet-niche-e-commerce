@@ -37,7 +37,7 @@ security: { authorization: enabled, keyFile: /etc/mongo/keyfile }
 replication: { replSetName: rs0 }
 ```
 - Keyfile: `openssl rand -base64 756 > /etc/mongo/keyfile && chmod 400 /etc/mongo/keyfile && chown mongodb: /etc/mongo/keyfile` (a keyfile is required for auth with a replica set).
-- First start: run `mongosh --eval 'rs.initiate({_id:"rs0",members:[{_id:0,host:"127.0.0.1:27017"}]})'`, then create a `root` user (localhost exception) and an application user with `readWrite` on the app database only. The API uses `MONGODB_URI=mongodb://app:...@127.0.0.1:27017/niche?replicaSet=rs0&authSource=niche`.
+- First start: run `mongosh --eval 'rs.initiate({_id:"rs0",members:[{_id:0,host:"127.0.0.1:27017"}]})'`, then create a `root` user (localhost exception) and an application user with `readWrite` on the app database only. The API uses `MONGODB_URI=mongodb://app:...@127.0.0.1:27017/niche?replicaSet=rs0&authSource=niche`. <!-- secret-scan:allow documentation placeholder -->
 - Auto restart: run it under systemd with `Restart=always` (the packaged `mongod.service` does; check `systemctl is-enabled mongod`) and `LimitNOFILE` raised as the MongoDB docs advise.
 
 Backups (daily, off the server, with the oplog):

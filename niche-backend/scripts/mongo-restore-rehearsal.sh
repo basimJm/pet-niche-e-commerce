@@ -56,9 +56,10 @@ for _ in $(seq 1 30); do
   sleep 1
 done
 
+# secret-scan:allow throwaway local rehearsal nodes, random password
 SRC_URI="mongodb://root:$PASS@127.0.0.1:$SRC_PORT/?replicaSet=rehearsal&authSource=admin"
 DST_OPEN_URI="mongodb://127.0.0.1:$DST_PORT/?replicaSet=rehearsal"
-DST_URI="mongodb://root:$PASS@127.0.0.1:$DST_PORT/?replicaSet=rehearsal&authSource=admin"
+DST_URI="mongodb://root:$PASS@127.0.0.1:$DST_PORT/?replicaSet=rehearsal&authSource=admin"  # secret-scan:allow
 
 mongosh --quiet "$SRC_URI" --eval '
   const c = db.getSiblingDB("niche_rehearsal").orders;

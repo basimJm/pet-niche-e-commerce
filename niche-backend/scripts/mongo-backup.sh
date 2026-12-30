@@ -4,7 +4,7 @@
 #
 # Env:
 #   MONGODB_BACKUP_URI     required. Connection string of a user with the built-in `backup` role (never the app user),
-#                          for example mongodb://backup:<password>@127.0.0.1:27017/?replicaSet=rs0&authSource=admin
+#                          for example mongodb://backup:<password>@127.0.0.1:27017/?replicaSet=rs0&authSource=admin  # secret-scan:allow placeholder
 #   BACKUP_DIR             local staging folder (default ./backups). Keep it outside the web root, mode 700.
 #   BACKUP_OFFSITE_CMD     required unless BACKUP_ALLOW_LOCAL_ONLY=true. A shell command that copies "$BACKUP_FILE" and
 #                          "$BACKUP_FILE.sha256" to another machine or bucket, e.g.
