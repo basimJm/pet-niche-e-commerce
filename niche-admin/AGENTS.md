@@ -40,6 +40,7 @@ Business behaviour: [../docs/business.md](../docs/business.md) (section 7). Syst
 - `src/presentation/kit/`: reusable DataList/table, forms (`FormDialog`, `InlineForm`, markdown field), confirm dialogs, toasts, state components, `useOptions`. Screens in `src/presentation/screens/`, routes in `src/app/[locale]/(admin)/**` (thin glue, excluded from coverage).
 - Unit tests: `pnpm test` (100% threshold). Use `renderApp(ui, {locale, scenario, gateway})`.
 - E2E: `pnpm build:mock` first, then `pnpm e2e` (port 3201); `pnpm e2e:update` regenerates macOS snapshots; CI uses `--ignore-snapshots`. Specs: `e2e/screens.spec.ts` (every screen, ar/en, light/dark, mobile/desktop, axe) and `e2e/flows.spec.ts`.
+- Shell (console direction, `createPreferencesScript('console')`): `AdminShell` (grouped sidebar, off-canvas drawer on mobile closed by scrim/Escape, topbar with search button, language and theme toggles) and `CommandPalette` (Ctrl/Cmd+K, jump to any section). Navigation sections live in config. `DataList` takes `chips` for quick status filters; row actions sit in `.table__actions`; form pages use `.field-grid` (two columns) and `.form-page` (main + side panels from 64rem).
 - Decisions and shared requests are listed in STATUS.md.
 
 <!-- BEGIN:nextjs-agent-rules -->
