@@ -19,7 +19,7 @@ export const ar: Shape<typeof en> = {
     allRatings: 'كل التقييمات', stars: '{n} نجوم', loadMore: 'المزيد من التقييمات', save: 'أضف إلى المفضلة', unsave: 'أزل من المفضلة', saved: 'تمت الإضافة إلى المفضلة', unsaved: 'تمت الإزالة من المفضلة',
     unavailable: 'غير متوفر', maxQuantity: 'يمكنك إضافة حتى {max} من هذا المنتج', sale: 'تخفيض', rating: 'التقييم {average} من 5', writeReview: 'اكتب تقييماً', editReview: 'عدّل تقييمك',
     yourRating: 'تقييمك', yourComment: 'تعليقك', submitReview: 'احفظ التقييم', reviewSaved: 'شكراً، تم حفظ تقييمك', verified: 'عملية شراء موثقة', perkDelivery: 'توصيل سريع', perkCod: 'الدفع عند الاستلام', perkQuality: 'مختارة بعناية', delivery: 'التوصيل والدفع',
-    deliveryText: 'نوصل إلى باب بيتك. ادفع نقداً عند وصول طلبك.',
+    deliveryText: 'نوصل إلى باب بيتك. ادفع نقداً عند وصول طلبك.', detailsTitle: 'تفاصيل المنتج', detailSku: 'رمز المنتج', detailSize: 'المقاس', detailColor: 'اللون', returnsTitle: 'الإرجاع والعناية', returnsText: 'يمكن إرجاع المنتجات غير المفتوحة خلال المدة المذكورة في سياسة الإرجاع. اطّلع على الملصق لتعليمات العناية والتخزين.', quickAdd: 'إضافة سريعة',
   },
   catalog: {
     title: 'كل المنتجات', category: 'الفئة', results: '{count} منتج', sort: 'ترتيب حسب', sortNewest: 'الأحدث', sortPriceAsc: 'السعر: من الأقل إلى الأعلى', sortPriceDesc: 'السعر: من الأعلى إلى الأقل',

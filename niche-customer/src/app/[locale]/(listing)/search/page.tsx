@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { PageHeading } from '@/presentation/PageHeading';
 import { isLocale } from '@niche/core';
 import { StateMessage } from '@niche/ui';
 import { translate } from '@/i18n';
@@ -28,7 +29,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
   if (filters.q.length < settings.searchMinLength) {
     return (
       <section className="section">
-        <h1 className="section__title">{t('search.title')}</h1>
+        <PageHeading title={t('search.title')} />
         <StateMessage kind="empty" title={filters.q ? t('search.tooShort', { min: settings.searchMinLength }) : t('search.enterTerm')} action={<ButtonLink href={`/${locale}/products`}>{t('search.browse')}</ButtonLink>} />
       </section>
     );
@@ -37,7 +38,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
   const outcome = await loadSearch(createSearchResultsGateway(locale), filters, settings.searchPageSize, settings.filsPerUnit);
   return (
     <section className="section">
-      <h1 className="section__title">{t('search.resultsFor', { q: filters.q })}</h1>
+      <PageHeading title={t('search.resultsFor', { q: filters.q })} />
       {outcome.status === 'ok' ? (
         <CatalogView
           locale={locale}

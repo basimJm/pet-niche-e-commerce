@@ -7,6 +7,7 @@ import { errorMessage } from '../../application/errors';
 import { Pager } from '../Pager';
 import { useLoad } from '../hooks/useLoad';
 import { Async, ListSkeleton } from '../states/Async';
+import { PageHeading } from '../PageHeading';
 import { useLocale, useNotifications, useServices, useToast } from '../providers/AppProviders';
 import { date } from '../view-models';
 
@@ -30,7 +31,7 @@ export function NotificationsView({ pageSize }: { pageSize: number }) {
 
   return (
     <section className="section">
-      <h1 className="section__title">{t('notifications.title')}</h1>
+      <PageHeading title={t('notifications.title')} />
       <Async state={state} retry={retry} skeleton={<ListSkeleton />}>
         {(data) =>
           data.items.length === 0 ? (

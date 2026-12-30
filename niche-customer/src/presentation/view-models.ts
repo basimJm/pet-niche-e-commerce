@@ -18,7 +18,7 @@ export function toCardProps(card: ProductCard, locale: Locale): ProductCardProps
   return {
     href: productPath(locale, card.slug),
     name: card.name[locale],
-    imageUrl: imageUrl(card.image),
+    imageUrl: imageUrl(card.image, 'thumb'),
     secondImageUrl: hoverImageUrl(card.image),
     imageAlt: card.name[locale],
     price: money(card.salePrice, locale),

@@ -2,12 +2,13 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
-import { Button } from '@niche/ui';
+import { Button, Icon } from '@niche/ui';
 import { translate } from '@/i18n';
 import { errorMessage } from '../../application/errors';
 import { FormError, TextField } from '../forms/fields';
 import { useAuth, useLocale, useServices, useToast } from '../providers/AppProviders';
 import { AppLink } from '@/presentation/links';
+import { PageHeading } from '../PageHeading';
 
 export function AccountView() {
   const locale = useLocale();
@@ -55,34 +56,42 @@ export function AccountView() {
   };
 
   const links = [
-    { href: 'orders', label: t('nav.orders') },
-    { href: 'account/addresses', label: t('account.addresses') },
-    { href: 'wishlist', label: t('nav.wishlist') },
-    { href: 'notifications', label: t('nav.notifications') },
-    { href: 'reviews', label: t('reviews.title') },
-  ];
+    { href: 'orders', label: t('nav.orders'), icon: 'package' },
+    { href: 'account/addresses', label: t('account.addresses'), icon: 'home' },
+    { href: 'wishlist', label: t('nav.wishlist'), icon: 'heart' },
+    { href: 'notifications', label: t('nav.notifications'), icon: 'bell' },
+    { href: 'reviews', label: t('reviews.title'), icon: 'star' },
+  ] as const;
 
   return (
     <section className="section">
-      <h1 className="section__title">{t('account.title')}</h1>
-      <ul className="tiles tiles--links" aria-label={t('account.quick')}>
+      <PageHeading title={t('account.title')} lead={`${customer.firstName} ${customer.lastName}`} />
+      <ul className="hub" aria-label={t('account.quick')}>
         {links.map((link) => (
           <li key={link.href}>
-            <AppLink className="tile" href={`/${locale}/${link.href}`}>{link.label}</AppLink>
+            <AppLink className="hub__link" href={`/${locale}/${link.href}`}>
+              <span className="hub__icon"><Icon name={link.icon} size={22} /></span>
+              <span>{link.label}</span>
+              <Icon name="chevron-right" size={18} />
+            </AppLink>
           </li>
         ))}
       </ul>
-      <form className="form auth-card" onSubmit={save} noValidate data-dirty={dirty ? 'true' : undefined}>
+      <form className="form panel-card" onSubmit={save} noValidate data-dirty={dirty ? 'true' : undefined}>
         <h2>{t('account.profile')}</h2>
         <p className="ui-muted" dir="ltr">{customer.phone}</p>
-        <TextField label={t('auth.firstName')} value={firstName} error={errors.firstName} autoComplete="given-name" onChange={(e) => setFirstName(e.target.value)} />
-        <TextField label={t('auth.lastName')} value={lastName} error={errors.lastName} autoComplete="family-name" onChange={(e) => setLastName(e.target.value)} />
+        <div className="form__row">
+          <TextField label={t('auth.firstName')} value={firstName} error={errors.firstName} autoComplete="given-name" onChange={(e) => setFirstName(e.target.value)} />
+          <TextField label={t('auth.lastName')} value={lastName} error={errors.lastName} autoComplete="family-name" onChange={(e) => setLastName(e.target.value)} />
+        </div>
         <FormError message={error} />
-        <Button type="submit" variant="primary" disabled={busy}>{t('account.save')}</Button>
+        <div className="form__actions">
+          <Button type="submit" variant="primary" disabled={busy}>{t('account.save')}</Button>
+        </div>
       </form>
       <div className="form__actions">
         <Button onClick={() => leave(false)}>{t('auth.logout')}</Button>
-        <Button onClick={() => leave(true)}>{t('auth.logoutAll')}</Button>
+        <Button variant="ghost" onClick={() => leave(true)}>{t('auth.logoutAll')}</Button>
       </div>
     </section>
   );

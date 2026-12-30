@@ -9,6 +9,7 @@ import { isProblemStatus, trackSteps } from '../../domain/order';
 import { CheckIcon } from '../icons';
 import { useLoad } from '../hooks/useLoad';
 import { Async } from '../states/Async';
+import { PageHeading } from '../PageHeading';
 import { useLocale, useServices, useToast } from '../providers/AppProviders';
 import { date, money } from '../view-models';
 import { statusLabel } from './status';
@@ -53,12 +54,16 @@ export function OrderDetailView({ number, justPlaced }: { number: string; justPl
           return (
             <>
               {justPlaced ? <StateMessage kind="success" title={t('checkout.placed')} action={<p>{t('orders.thanks')}</p>} /> : null}
-              <AppLink className="back-link" href={`/${locale}/orders`}>{t('orders.back')}</AppLink>
-              <h1 className="section__title">{t('orders.number', { number: order.orderNumber })}</h1>
-              <p className="ui-muted">{t('orders.placedOn', { date: date(order.createdAt, locale, true) })}</p>
-              <p><span className="status" data-status={order.status}>{statusLabel(locale, order.status)}</span></p>
+              <PageHeading
+                title={t('orders.number', { number: order.orderNumber })}
+                lead={t('orders.placedOn', { date: date(order.createdAt, locale, true) })}
+                back={<AppLink className="back-link" href={`/${locale}/orders`}>{t('orders.back')}</AppLink>}
+              >
+                <p><span className="status" data-status={order.status}>{statusLabel(locale, order.status)}</span></p>
+              </PageHeading>
 
-              <h2>{t('orders.tracking')}</h2>
+              <section className="track-card" aria-labelledby="track-title">
+              <h2 id="track-title">{t('orders.tracking')}</h2>
               {steps ? (
                 <ol className="track" aria-label={t('orders.tracking')}>
                   {steps.map((step) => (
@@ -78,6 +83,7 @@ export function OrderDetailView({ number, justPlaced }: { number: string; justPl
                 ))}
               </ul>
               {order.trackingNumber ? <p className="ui-muted">#{order.trackingNumber}</p> : null}
+              </section>
 
               <div className="cart">
                 <ul className="cart__lines">

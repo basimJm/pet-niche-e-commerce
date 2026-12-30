@@ -18,7 +18,7 @@ const card = (over: Partial<ProductCard> = {}): ProductCard => ({
 describe('view models', () => {
   it('formats price, discount badge and stock', () => {
     const props = toCardProps(card(), 'en');
-    expect(props).toMatchObject({ href: '/en/products/dog%20food', price: expect.stringContaining('8.000'), originalPrice: expect.stringContaining('10.000'), badge: '-20%', outOfStockLabel: null, imageUrl: '/m.png' });
+    expect(props).toMatchObject({ href: '/en/products/dog%20food', price: expect.stringContaining('8.000'), originalPrice: expect.stringContaining('10.000'), badge: '-20%', outOfStockLabel: null, imageUrl: '/t.png' });
     const plain = toCardProps(card({ onSale: false, inStock: false, image: null, salePrice: 10000 }), 'ar');
     expect(plain).toMatchObject({ originalPrice: null, badge: null, imageUrl: null, outOfStockLabel: 'نفدت الكمية' });
     expect(productPath('ar', 'x')).toBe('/ar/products/x');

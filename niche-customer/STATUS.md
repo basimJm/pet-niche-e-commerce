@@ -114,3 +114,20 @@ Status: home page, product page, header, announcement bar, footer and a cart dra
 - API: `CustomerProductCard` has one `image` only. Request an optional second image (e.g. `secondImage` or `images[]`) for the hover crossfade; mocks use `urls.hover` today.
 - `packages/core` `brand.fonts` still names Cairo/Nunito (outdated vs D-15).
 - `public/mock/photos` ships in every build; `test:mock-exclusion` may need to allow or exclude it.
+
+## Screens redesign (all remaining screens)
+
+Status: catalog, category, search, cart, checkout, orders list/detail (track card), account (icon hub), addresses, wishlist, notifications, my reviews, login/OTP (split sage panel), content pages, 404/error and empty/error states use the same meadow design. Product page gains the mobile sticky buy bar and details/delivery/returns accordions.
+
+- New: `src/presentation/PageHeading.tsx` (shared page title with back link and lead) and `src/app/styles/pages.css` (imported last in `globals.css`). Review screenshots: `node design/screens.mjs [locale] [width] [theme] [filter]` (`BASE=http://localhost:3000`) into `design/screens/`.
+- Tests: 244 unit tests at 100% coverage; 267 Playwright tests (ar/en, mobile/desktop, light/dark, axe) with regenerated macOS snapshots; `test:perf` green.
+- Perf fixes found on the way: no opacity-from-0 animation on the hero text and the gallery image (it delayed LCP in lab runs), cards use the `thumb` size, Arabic fonts load fewer weights, and `test:perf` now discards a warm-up run and judges the median of 3 runs per page (`PERF_RUNS`).
+
+### Decisions (screens)
+- Buy bar button label is "Quick add" (not "Add to cart") to avoid duplicate accessible names and label-in-name issues. Change: `product.quickAdd` in i18n.
+- Auth split panel is decorative (aria-hidden). Chips scroll horizontally on phones instead of wrapping. Change: `.chips` in `pages.css`.
+- Unread notifications use the sage background with the time in full text colour for AA contrast.
+- Lab perf uses median of 3 after a warm-up because single Lighthouse runs jitter between text and image LCP. Change: `PERF_RUNS`.
+
+### Shared requests (screens)
+- ProductCard (`packages/ui`) renders every image with `loading="lazy"`; request a `priority` prop (eager + `fetchPriority="high"`) for the first above-the-fold cards.

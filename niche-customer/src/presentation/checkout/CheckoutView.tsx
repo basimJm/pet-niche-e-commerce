@@ -11,6 +11,7 @@ import { AddressForm } from '../forms/AddressForm';
 import { FormError } from '../forms/fields';
 import { useLoad } from '../hooks/useLoad';
 import { Async, ListSkeleton } from '../states/Async';
+import { PageHeading } from '../PageHeading';
 import { useCart, useLocale, useServices } from '../providers/AppProviders';
 import { money } from '../view-models';
 import { ButtonLink } from '@/presentation/links';
@@ -103,7 +104,7 @@ export function CheckoutView({ buyNow }: { buyNow: BuyNowParams | null }) {
 
   return (
     <section className="section">
-      <h1 className="section__title">{t('checkout.title')}</h1>
+      <PageHeading title={t('checkout.title')} />
       <Async state={state} retry={retry} skeleton={<ListSkeleton />}>
         {(data) =>
           data.lines.length === 0 ? (

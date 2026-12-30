@@ -1,13 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { Button, StateMessage } from '@niche/ui';
+import { Button, StateMessage, Tag } from '@niche/ui';
 import { translate } from '@/i18n';
 import { errorMessage } from '../../application/errors';
 import type { Address } from '../../domain/types';
 import { AddressForm } from '../forms/AddressForm';
 import { useLoad } from '../hooks/useLoad';
 import { Async } from '../states/Async';
+import { PageHeading } from '../PageHeading';
 import { useLocale, useServices, useToast } from '../providers/AppProviders';
 import { AppLink } from '@/presentation/links';
 
@@ -32,9 +33,7 @@ export function AddressesView({ limit }: { limit: number }) {
 
   return (
     <section className="section">
-      <AppLink className="back-link" href={`/${locale}/account`}>{t('account.title')}</AppLink>
-      <h1 className="section__title">{t('account.addresses')}</h1>
-      <p className="ui-muted">{t('account.addressesText')}</p>
+      <PageHeading title={t('account.addresses')} lead={t('account.addressesText')} back={<AppLink className="back-link" href={`/${locale}/account`}>{t('account.title')}</AppLink>} />
       <Async state={state} retry={retry}>
         {(list) => (
           <>
@@ -44,7 +43,7 @@ export function AddressesView({ limit }: { limit: number }) {
                 <li key={address.id} className="address-card">
                   <div>
                     <strong>{address.label ?? address.recipientName}</strong>
-                    {address.isDefault ? <span className="ui-badge">{t('account.isDefault')}</span> : null}
+                    {address.isDefault ? <Tag tone="accent">{t('account.isDefault')}</Tag> : null}
                     <p>
                       {address.street}
                       {address.building ? `, ${address.building}` : ''}
