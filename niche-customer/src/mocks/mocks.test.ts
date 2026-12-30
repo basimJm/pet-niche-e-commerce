@@ -19,7 +19,7 @@ describe('mock adapter', () => {
     const all = await get('ok', '/customer/products');
     const dogs = await get('ok', '/customer/products?categoryId=mock-category-1');
     expect((dogs.body.data as unknown[]).length).toBeLessThan((all.body.data as unknown[]).length);
-    expect(all.body.meta).toMatchObject({ page: 1, total: 24 });
+    expect(all.body.meta).toMatchObject({ page: 1, total: 23 });
   });
 
   it('returns empty lists in the empty scenario', async () => {

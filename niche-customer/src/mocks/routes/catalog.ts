@@ -56,7 +56,9 @@ export const catalogRoutes = (): MockRoute[] => [
   route('GET', '/customer/products/:idOrSlug/related', (c) => {
     const base = products.find((p) => p.slug === c.params.idOrSlug || p.id === c.params.idOrSlug);
     if (!base) return notFound('Product');
-    return ok(emptyScenario(c) ? [] : products.filter((p) => p.categoryId === base.categoryId && p.id !== base.id).slice(0, 4));
+    const others = products.filter((p) => p.id !== base.id);
+    const same = others.filter((p) => p.categoryId === base.categoryId);
+    return ok(emptyScenario(c) ? [] : [...same, ...others.filter((p) => !same.includes(p))].slice(0, 4));
   }),
   route('GET', '/customer/products/:idOrSlug/reviews', (c) => {
     const base = products.find((p) => p.slug === c.params.idOrSlug || p.id === c.params.idOrSlug);

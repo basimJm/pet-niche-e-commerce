@@ -107,7 +107,7 @@ export const seedOrders = (): S['CustomerOrder'][] => {
   const address = seedAddresses()[0] as S['CustomerAddress'];
   return [
     buildOrder({ id: 'mock-order-3', number: 'ORD-000003', status: 'RECEIVED', createdAt: '2026-12-22T10:00:00.000Z', canCancel: true, lines: [{ slug: 'leash', quantity: 1 }], timeline: ['RECEIVED'] }, address, 2000),
-    buildOrder({ id: 'mock-order-2', number: 'ORD-000002', status: 'ON_THE_WAY', createdAt: '2026-12-18T10:00:00.000Z', canCancel: false, lines: [{ slug: 'bed', quantity: 1 }, { slug: 'bowl', quantity: 2 }], timeline: ['RECEIVED', 'CONFIRMED', 'PREPARING', 'ON_THE_WAY'] }, address, 2000),
+    buildOrder({ id: 'mock-order-2', number: 'ORD-000002', status: 'ON_THE_WAY', createdAt: '2026-12-18T10:00:00.000Z', canCancel: false, lines: [{ slug: 'bed', quantity: 1 }, { slug: 'dog-bowl', quantity: 2 }], timeline: ['RECEIVED', 'CONFIRMED', 'PREPARING', 'ON_THE_WAY'] }, address, 2000),
     buildOrder({ id: 'mock-order-1', number: 'ORD-000001', status: 'DELIVERED', createdAt: '2026-12-05T10:00:00.000Z', canCancel: false, lines: [{ slug: 'dog-food', quantity: 2 }], timeline: ['RECEIVED', 'CONFIRMED', 'PREPARING', 'ON_THE_WAY', 'DELIVERED'] }, address, 2000),
     buildOrder({ id: 'mock-order-0', number: 'ORD-000000', status: 'CANCELLED', createdAt: '2026-11-20T10:00:00.000Z', canCancel: false, lines: [{ slug: 'cat-toy', quantity: 1 }], timeline: ['RECEIVED', 'CANCELLED'] }, address, 2000),
   ];

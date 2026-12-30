@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { loadHomePage } from '../../../application/home';
 import { brand } from '../../../infrastructure/brand';
 import { createCatalogGateway } from '../../../infrastructure/catalog-gateway';
-import { Hero } from '../../../presentation/Hero';
+import { Hero, ValueStrip } from '../../../presentation/Hero';
 import { CategoryTiles, ProductSection } from '../../../presentation/sections';
 
 // Product cards carry price and stock, which must always be fresh.
@@ -19,6 +19,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   return (
     <>
       <Hero banner={banner} brand={brand} locale={locale} />
+      <ValueStrip locale={locale} />
       {home.categories.status === 'ok' ? <CategoryTiles categories={home.categories.data} locale={locale} /> : null}
       <ProductSection id="best-sellers" title={translate(locale, 'home.bestSellers')} section={home.bestSellers} locale={locale} />
       <ProductSection id="new-arrivals" title={translate(locale, 'home.newArrivals')} section={home.newArrivals} locale={locale} />

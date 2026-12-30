@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { defaultBrand } from '@niche/core';
 import type { Banner, Category, Product, ProductCard } from '../domain/types';
 import { renderApp } from '../testing/render';
-import { Hero } from './Hero';
+import { Hero, ValueStrip } from './Hero';
 import { CategoryTiles, ProductGrid, ProductGridSkeleton, ProductSection, SectionSkeleton } from './sections';
 import { notFound } from '../testing/navigation';
 import { alternates, breadcrumbJsonLd, jsonLdScript, organizationJsonLd, productJsonLd } from './seo';
@@ -52,6 +52,16 @@ describe('sections', () => {
     const { container } = render(<CategoryTiles categories={[base, { ...base, id: 'c2', image: null }]} locale="en" />);
     expect(screen.getAllByRole('link')[0]).toHaveAttribute('href', '/en/categories/s');
     expect(container.querySelectorAll('img')).toHaveLength(1);
+  });
+});
+
+describe('ValueStrip', () => {
+  it('lists the three promises in the current language', () => {
+    const { rerender } = render(<ValueStrip locale="en" />);
+    expect(screen.getAllByRole('listitem')).toHaveLength(3);
+    expect(screen.getByText('Pay on delivery')).toBeInTheDocument();
+    rerender(<ValueStrip locale="ar" />);
+    expect(screen.queryByText('Pay on delivery')).toBeNull();
   });
 });
 

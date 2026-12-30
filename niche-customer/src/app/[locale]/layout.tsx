@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from 'next';
-import { Cairo, Fraunces, Nunito } from 'next/font/google';
+import { Fraunces, IBM_Plex_Sans_Arabic, Inter, Noto_Naskh_Arabic } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import { directionOf, isLocale, localized, LOCALES } from '@niche/core';
 import { translate } from '@/i18n';
-import { Container, SkipLink, preferencesScript } from '@niche/ui';
+import { SkipLink, preferencesScript } from '@niche/ui';
+import { CartDrawer } from '../../presentation/cart/CartDrawer';
 import { brand } from '../../infrastructure/brand';
 import { config } from '../../infrastructure/config';
 import { createContentGateway } from '../../infrastructure/content-gateway';
@@ -15,10 +16,13 @@ import { AppProviders } from '../../presentation/providers/AppProviders';
 import { alternates, jsonLdScript, organizationJsonLd } from '../../presentation/seo';
 import '../globals.css';
 
-// next/font needs literal options; the names mirror brand.fonts in the brand config.
-const arabic = Cairo({ subsets: ['arabic'], variable: '--font-ar', display: 'swap' });
-const latin = Nunito({ subsets: ['latin'], variable: '--font-en', display: 'swap' });
-const display = Fraunces({ subsets: ['latin'], variable: '--font-display-a', display: 'swap' });
+// Noto Serif Arabic is not in this Next version's font list, so the serif Arabic display face is Noto Naskh Arabic (see STATUS decisions).
+// next/font needs literal options; the families follow docs/design-system.md (D-15) and are mapped to tokens in globals.css.
+const displayLatin = Fraunces({ subsets: ['latin'], variable: '--font-display-latin', display: 'swap' });
+const displayArabic = Noto_Naskh_Arabic({ subsets: ['arabic'], variable: '--font-display-arabic', display: 'swap', weight: ['500', '600', '700'] });
+const bodyLatin = Inter({ subsets: ['latin'], variable: '--font-body-latin', display: 'swap' });
+const bodyArabic = IBM_Plex_Sans_Arabic({ subsets: ['arabic'], variable: '--font-body-arabic', display: 'swap', weight: ['400', '500', '600', '700'] });
+const fontClasses = [displayLatin, displayArabic, bodyLatin, bodyArabic].map((font) => font.variable).join(' ');
 
 export const dynamicParams = false;
 export const generateStaticParams = () => LOCALES.map((locale) => ({ locale }));
@@ -44,7 +48,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const pages = await createContentGateway(locale).pages().catch(() => []);
 
   return (
-    <html lang={locale} dir={directionOf(locale)} className={`${arabic.variable} ${latin.variable} ${display.variable}`} suppressHydrationWarning>
+    <html lang={locale} dir={directionOf(locale)} className={fontClasses} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: preferencesScript }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(organizationJsonLd(brand, locale, config.siteUrl)) }} />
@@ -54,13 +58,12 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         <AppProviders locale={locale}>
           <StatusBanners locale={locale} />
           <Header locale={locale} brand={brand} />
-          <Container as="main">
-            <div id="main" tabIndex={-1}>
-              {children}
-            </div>
-          </Container>
+          <main id="main" tabIndex={-1}>
+            {children}
+          </main>
           <Footer locale={locale} brand={brand} pages={pages} />
           <MobileNav locale={locale} />
+          <CartDrawer />
         </AppProviders>
       </body>
     </html>

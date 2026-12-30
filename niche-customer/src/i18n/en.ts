@@ -6,14 +6,17 @@ export const en = {
     home: 'Home', shop: 'Shop', cart: 'Cart', account: 'Account', main: 'Main', mobile: 'Quick navigation', wishlist: 'Wishlist',
     notifications: 'Notifications', login: 'Sign in', orders: 'Orders', search: 'Search', menu: 'Menu',
   },
-  home: { bestSellers: 'Best sellers', newArrivals: 'New arrivals', recommended: 'Recommended for you', shopNow: 'Shop now', categories: 'Shop by pet', seeAll: 'See all', heroTitle: 'Everything your pet loves', heroSubtitle: 'Food, toys and comfort picked with care.' },
+  home: { bestSellers: 'Best sellers', newArrivals: 'New arrivals', recommended: 'Recommended for you', shopNow: 'Shop now', categories: 'Shop by pet', seeAll: 'See all', heroTitle: 'Everything your pet loves', heroSubtitle: 'Food, toys and comfort picked with care.', heroEyebrow: 'Pet supplies, picked with care', browse: 'Explore categories', shopByCategory: 'Shop by category', viewAll: 'View all',
+    valueDeliveryTitle: 'Delivered to your door', valueDeliveryText: 'Fast delivery across the kingdom.', valueCodTitle: 'Pay on delivery', valueCodText: 'Cash on delivery, no card needed.',
+    valueQualityTitle: 'Picked with care', valueQualityText: 'Food, toys and comfort we trust for our own pets.', },
   product: {
     addToCart: 'Add to cart', outOfStock: 'Out of stock', from: 'From {price}', buyNow: 'Buy now', quantity: 'Quantity', variants: 'Options', chooseVariant: 'Choose an option',
     added: 'Added to your cart', description: 'Description', related: 'You may also like', gallery: 'Product images', image: 'Image {n} of {total}', inStock: 'In stock',
     lowStock: 'Only a few left', reviews: 'Reviews', noReviews: 'No reviews yet', reviewsCount: '{count} reviews', sortNewest: 'Newest', sortHighest: 'Highest rated', sortLowest: 'Lowest rated',
     allRatings: 'All ratings', stars: '{n} stars', loadMore: 'More reviews', save: 'Save to wishlist', unsave: 'Remove from wishlist', saved: 'Saved to your wishlist', unsaved: 'Removed from your wishlist',
     unavailable: 'Unavailable', maxQuantity: 'You can add up to {max} of this item', sale: 'Sale', rating: 'Rated {average} out of 5', writeReview: 'Write a review', editReview: 'Edit your review',
-    yourRating: 'Your rating', yourComment: 'Your comment', submitReview: 'Save review', reviewSaved: 'Thanks, your review is saved', verified: 'Verified purchase',
+    yourRating: 'Your rating', yourComment: 'Your comment', submitReview: 'Save review', reviewSaved: 'Thanks, your review is saved', verified: 'Verified purchase', perkDelivery: 'Fast delivery', perkCod: 'Cash on delivery', perkQuality: 'Picked with care', delivery: 'Delivery and payment',
+    deliveryText: 'We deliver to your door. Pay in cash when your order arrives.',
   },
   catalog: {
     title: 'All products', category: 'Category', results: '{count} products', sort: 'Sort by', sortNewest: 'Newest', sortPriceAsc: 'Price: low to high', sortPriceDesc: 'Price: high to low',
@@ -37,7 +40,7 @@ export const en = {
     title: 'Your cart', empty: 'Your cart is empty', emptyText: 'Add something your pet will love.', continue: 'Continue shopping', remove: 'Remove', removed: 'Removed from your cart', clear: 'Empty cart',
     cleared: 'Your cart is now empty', quantity: 'Quantity of {name}', increase: 'Increase quantity', decrease: 'Decrease quantity', subtotal: 'Subtotal', delivery: 'Delivery', deliveryAtCheckout: 'Calculated at checkout',
     total: 'Total', checkout: 'Checkout', summary: 'Order summary', issueOutOfStock: 'Out of stock', issueLimited: 'Only {max} available', issueUnavailable: 'No longer available', fix: 'Fix the highlighted items to continue',
-    minOrder: 'Minimum order is {amount}', items: '{count} items', itemsOne: '1 item', updated: 'Cart updated', open: 'Open cart',
+    minOrder: 'Minimum order is {amount}', items: '{count} items', itemsOne: '1 item', updated: 'Cart updated', open: 'Open cart', drawerTitle: 'Your cart', viewCart: 'View cart', drawerEmpty: 'Nothing here yet', justAdded: 'Just added',
   },
   checkout: {
     title: 'Checkout', address: 'Delivery address', chooseAddress: 'Choose an address', newAddress: 'Add a new address', payment: 'Payment', cod: 'Cash on delivery', codText: 'Pay the courier when your order arrives.',
@@ -66,6 +69,7 @@ export const en = {
     title: 'Notifications', empty: 'No notifications', emptyText: 'Order updates and offers will appear here.', markAll: 'Mark all as read', unread: '{count} unread', markRead: 'Mark as read', allRead: 'All caught up',
   },
   reviews: { title: 'My reviews', empty: 'No reviews yet', emptyText: 'Review the products you bought to help other pet parents.', edit: 'Edit', forProduct: 'Review for {name}', unavailable: 'This product is no longer available', },
+  chrome: { announcement: 'Cash on delivery, delivered to your door', brandHome: '{name}: home', close: 'Close', },
   pages: { title: 'Information', notFound: 'Page not found', footer: 'Information', unsafeLink: 'Link removed' },
   footer: { rights: 'All rights reserved', shop: 'Shop', help: 'Help', tagline: 'Everything for the pets you love.' },
   states: {
