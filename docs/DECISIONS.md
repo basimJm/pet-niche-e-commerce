@@ -66,3 +66,8 @@ Decisions taken autonomously (owner's standing instruction). Each entry: the que
 
 ## D-14 Backend defaults needing a production decision
 - `SWAGGER_ENABLED` (default true), `RATE_LIMIT_FAIL_OPEN` (default true) and `TRUST_PROXY` (default false) are left unchanged; set them per `niche-backend/PRODUCTION.md` (disable Swagger, set the proxy trust, choose fail-closed if preferred).
+
+## D-15 Redesign: directions, fonts and ownership of the design system
+- Question: how to replace the poor first UI without breaking the working logic, API client and tests.
+- Chosen: two directions in `packages/ui` (`meadow` customer, `console` admin), written in [design-system.md](design-system.md). Fonts: Fraunces and Noto Serif Arabic for customer display, Inter and IBM Plex Sans Arabic for body. Direction is fixed per app (`createPreferencesScript`); users only choose light or dark. Direction `hearth` is removed. Only the orchestrator edits `packages/ui`; app agents request additions.
+- Why: calm editorial store and dense neutral admin need different density, radius and type. Alternative: one direction with theme variants. Change: edit `theme-*.css` and `docs/design-system.md`, or pass another direction to `createPreferencesScript`.
