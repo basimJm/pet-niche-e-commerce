@@ -144,7 +144,7 @@ function catalogRoutes(store: Store): MockRoute[] {
   const badReference = (bad: string) =>
     failure(422, 'CATALOG_REFERENCE_INVALID', 'A referenced item does not exist.', [{ field: bad, rule: 'reference', message: `${bad} is not valid.` }]);
   const withVariantIds = (product: S['AdminProduct'], variants: Body[]) =>
-    variants.map((v) => ({ id: `variant-${product.id}-${(store.sequence += 1)}`, sku: v.sku ?? null, color: v.color ?? null, size: v.size ?? null, quantity: v.quantity ?? 0, imageIds: v.imageIds ?? [] }));
+    variants.map((v) => ({ id: `variant-${product.id}-${(store.sequence += 1)}`, sku: v.sku ?? null, color: v.color ?? null, size: v.size ?? null, quantity: v.available ?? v.quantity ?? 0, available: v.available ?? v.quantity ?? 0, reserved: 0, imageIds: v.imageIds ?? [] }));
 
   return [
     ...crud<S['AdminCategory']>(store, {
@@ -237,7 +237,9 @@ function catalogRoutes(store: Store): MockRoute[] {
       const product = store.products.find((p) => p.id === params.id);
       const variant = product?.variants.find((v) => v.id === params.variantId);
       if (!product || !variant) return notFound();
-      Object.assign(variant, await body());
+      const patch = (await body()) as Body;
+      const available = patch.available ?? patch.quantity;
+      Object.assign(variant, patch, available === undefined ? {} : { quantity: available, available });
       return ok(refreshProduct(product));
     }),
     route('DELETE', '/admin/products/:id/variants/:variantId', ({ params }) => {

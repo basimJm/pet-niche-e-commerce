@@ -1473,6 +1473,8 @@ export interface components {
             color?: components["schemas"]["ColorDto"] | null;
             size?: Record<string, never> | null;
             quantity?: number;
+            /** @description Alias of `quantity`: the available count. Wins when both are sent. `reserved` cannot be edited. */
+            available?: number;
             imageIds?: string[];
         };
         HideReviewDto: {
@@ -2039,6 +2041,8 @@ export interface components {
                 } | null;
                 size: string | null;
                 quantity: number;
+                available: number;
+                reserved: number;
                 imageIds: components["schemas"]["Id"][];
             }[];
             createdAt: components["schemas"]["IsoDateTime"];
@@ -2242,6 +2246,7 @@ export interface components {
             supplierId: components["schemas"]["Id"];
             supplierCost: components["schemas"]["Money"];
             stockHeld: boolean;
+            stockReserved: boolean;
             switches: components["schemas"]["AdminOrderItemSwitch"][];
         };
         AdminOrderAddress: {

@@ -1346,6 +1346,8 @@ export interface components {
                 } | null;
                 size: string | null;
                 quantity: number;
+                available: number;
+                reserved: number;
                 imageIds: components["schemas"]["Id"][];
             }[];
             createdAt: components["schemas"]["IsoDateTime"];
@@ -1549,6 +1551,7 @@ export interface components {
             supplierId: components["schemas"]["Id"];
             supplierCost: components["schemas"]["Money"];
             stockHeld: boolean;
+            stockReserved: boolean;
             switches: components["schemas"]["AdminOrderItemSwitch"][];
         };
         AdminOrderAddress: {
