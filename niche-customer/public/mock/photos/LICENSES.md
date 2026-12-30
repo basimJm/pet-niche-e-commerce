@@ -60,7 +60,7 @@ Not sourced: true branded packshots of food bags (Unsplash has almost none); foo
 | leather-collar-2.webp | https://unsplash.com/photos/short-coated-beige-dog-_59aYi9cPUE | Mitchell Orr | 93 | 1067x1600 |
 | red-collar-1.webp | https://unsplash.com/photos/a-dog-with-a-red-collar-vFHzS5cxhWY | Lepeto | 56 | 1200x675 |
 | red-collar-2.webp | https://unsplash.com/photos/black-and-white-dalmatian-mix-51Nmk7trUGI | Rafael Forseck | 126 | 1200x1260 |
-| red-leash-1.webp | https://unsplash.com/photos/a-red-leash-laying-on-top-of-a-wooden-floor-TDTwMuHPHp4 | Pozva | 330 | 1067x1600 |
+| red-leash-1.webp | https://unsplash.com/photos/a-red-leash-laying-on-top-of-a-wooden-floor-TDTwMuHPHp4 | Pozva | 224 | 826x1239 |
 | red-leash-2.webp | https://unsplash.com/photos/a-happy-golden-retriever-sits-on-a-textured-surface-outdoors-cIt9PKJZ6X0 | Helena Lopes | 185 | 1067x1600 |
 | travel-bowl-1.webp | https://unsplash.com/photos/corgi-drinking-water-from-an-orange-bowl-outdoors-oNRyw2qv0zg | Marine Vec | 180 | 1200x1600 |
 | travel-bowl-2.webp | https://unsplash.com/photos/a-husky-dog-eating-out-of-a-metal-bowl-MZYuAp-nIqM | Xingchen Yan | 150 | 1067x1600 |
