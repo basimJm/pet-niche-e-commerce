@@ -55,6 +55,27 @@ describe('DataList', () => {
     expect(screen.getByRole('search')).toBeInTheDocument();
   });
 
+  it('filters with quick chips and ignores chips for an unknown filter', async () => {
+    const options = [
+      { value: 'NEW', label: 'New' },
+      { value: 'CANCELLED', label: 'Cancelled' },
+    ];
+    const col = [{ key: 'n', header: 'admin.common.name' as const, render: (row: Category) => row.id }];
+    await renderApp(<DataList<Category> path="/orders" columns={col} rowKey={(row) => row.id} caption="Orders" filters={[{ name: 'status', label: 'admin.common.status', options }]} chips={{ filter: 'status', values: ['NEW'] }} />);
+    await screen.findByRole('table');
+    expect(screen.queryByRole('button', { name: 'Cancelled' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'New' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'New' })).toHaveAttribute('aria-pressed', 'true'));
+    await waitFor(() => expect(screen.getAllByRole('row')).toHaveLength(3));
+  });
+
+  it('renders no chips when the chip filter is not defined', async () => {
+    await renderApp(<DataList<Category> path="/categories" columns={columns} rowKey={(row) => row.id} caption="Categories" chips={{ filter: 'status', values: ['NEW'] }} />);
+    await screen.findByRole('table');
+    expect(screen.queryByRole('group')).not.toBeInTheDocument();
+  });
+
   it('shows the empty state with an action', async () => {
     await renderApp(<DataList<Category> path="/categories" columns={columns} rowKey={(row) => row.id} caption="Categories" emptyAction={<button>make one</button>} />, { scenario: 'empty' });
     expect(await screen.findByText('Nothing here yet')).toBeInTheDocument();

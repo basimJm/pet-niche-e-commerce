@@ -50,6 +50,9 @@ describe('AdminFrame (route guard and shell)', () => {
     });
     fireEvent.click(document.querySelector('.shell__scrim') as HTMLElement);
     expect(screen.getByRole('button', { name: 'Menu' })).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.getByRole('button', { name: 'Menu' })).toHaveAttribute('aria-expanded', 'false');
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
     await waitFor(() => expect(navigationMock.router.replace).toHaveBeenCalledWith('/en/login'));
   });
