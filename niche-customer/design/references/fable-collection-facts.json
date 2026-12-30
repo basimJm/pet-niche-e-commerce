@@ -1,0 +1,106 @@
+{
+ "h1": null,
+ "h2": {
+  "font": "Gelica, serif",
+  "size": "24px",
+  "weight": "500",
+  "lh": "24px",
+  "ls": "0.16px",
+  "color": "rgb(3, 14, 40)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "transition": "all",
+  "radius": "0px"
+ },
+ "h3": {
+  "font": "Gelica, serif",
+  "size": "56px",
+  "weight": "500",
+  "lh": "56px",
+  "ls": "-0.56px",
+  "color": "rgb(250, 248, 245)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "transition": "all",
+  "radius": "0px"
+ },
+ "body": {
+  "font": "Moderat, sans-serif",
+  "size": "16px",
+  "weight": "500",
+  "lh": "24px",
+  "ls": "0.16px",
+  "color": "rgb(3, 14, 40)",
+  "bg": "rgb(254, 253, 253)",
+  "transition": "all",
+  "radius": "0px"
+ },
+ "p": {
+  "font": "Gelica, serif",
+  "size": "56px",
+  "weight": "500",
+  "lh": "56px",
+  "ls": "-0.56px",
+  "color": "rgb(250, 248, 245)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "transition": "all",
+  "radius": "0px"
+ },
+ "a": {
+  "font": "Moderat, sans-serif",
+  "size": "16px",
+  "weight": "500",
+  "lh": "24px",
+  "ls": "0.16px",
+  "color": "rgb(3, 14, 40)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "transition": "all",
+  "radius": "0px"
+ },
+ "button": {
+  "font": "Moderat, sans-serif",
+  "size": "16px",
+  "weight": "500",
+  "lh": "24px",
+  "ls": "0.16px",
+  "color": "rgb(3, 14, 40)",
+  "bg": "rgb(255, 255, 255)",
+  "transition": "all",
+  "radius": "9999px"
+ },
+ "durations": {
+  "0.01ms": 1,
+  "0.2s": 1,
+  "0.1s": 2
+ },
+ "easings": {
+  "ease-in-out": 1,
+  "ease-out": 2
+ },
+ "vars": ":root { --oke-widget-spaceAbove: 20px; --oke-widget-spaceBelow: 50px; --oke-starRating-spaceAbove: 0; --oke-starRating-spaceBelow: 0; --oke-button-backgroundColor: #b0c7fa; --oke-button-backgroundColorHover: #b0c7fa; --oke-button-backgroundColorActive: #b0c7fa; --oke-button-textColor: #030e28; --oke-button-textColorHover: #030e28; --oke-button-textColorActive: #030e28; --oke-button-borderColor: #fff; --oke-button-borderColorHover: #fff; --oke-button-borderColorActive: #fff; --oke-button-borderRadius: 4px; --oke-button-borderWidth: 1px; --oke-button-fontWeight: 700; --oke-button-fontSize: var(--oke-text-regular,14px); --oke-button-fontFamily: inherit; --oke-border-color: #f7f7f8; --oke-border-width: 1px; --oke-text-primaryColor: #030e28; --oke-text-secondaryColor: #7c7f85; --oke-text-small: 12px; --oke-text-regular: 14px; --oke-text-large: 20px; --oke-text-fontFamily: inherit; --oke-avatar-size: undefined; --oke-avatar-backgroundColor: undefined; --oke-avatar-placeholderTextColor: undefined; --oke-highlightColor: #030e28; --oke-shadingColor: #f7f7f8; --oke-productImageSize: 48px; --oke-attributeBar-shadingColor: #9a9db1; --oke-attributeBar-borderColor: undefined; --oke-attributeBar-backgroundColor: #d3d4dd; --oke-attributeBar-markerColor: #b0c7fa; --oke-filter-backgroundColor: #fff; --oke-filter-backgroundColorActive: #b0c7fa; --oke-filter-borderColor: #b0c7fa; --oke-filter-borderColorActive: #b0c7fa; --oke-filter-textColor: #b0c7fa; --oke-filter-textColorActive: #030e28; --oke-filter-borderRadius: 100px; --oke-filter-searchHighlightColor: #b2f9e9; --oke-mediaGrid-chevronColor: #676986; --oke-stars-foregroundColor: #ffd303; --oke-stars-backgroundColor: #e5e5e5; --oke-stars-borderWidth: 0; } :root { --rc-color: #040404; --rc-active-bg: #efefef; --rc-active-color: #000000; }",
+ "title": "Fable | Shop All Our Dog Essentials",
+ "sections": [
+  {
+   "tag": "DIV",
+   "cls": "",
+   "h": 9563,
+   "pad": "0px"
+  },
+  {
+   "tag": "SECTION",
+   "cls": "relative w-full h-404 600:h-443",
+   "h": 443,
+   "pad": "0px"
+  },
+  {
+   "tag": "SECTION",
+   "cls": "800:pt-11 pt-4 pb-8 800:pb-16 px-3 800:px-10 1000:px-16",
+   "h": 9120,
+   "pad": "44px 64px 64px"
+  },
+  {
+   "tag": "DIV",
+   "cls": "shopify-section shopify-section-vue",
+   "h": 540,
+   "pad": "0px"
+  }
+ ]
+}

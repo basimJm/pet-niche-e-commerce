@@ -1,0 +1,74 @@
+{
+ "h1": null,
+ "h2": {
+  "font": "Oswald",
+  "size": "36px",
+  "weight": "700",
+  "lh": "40px",
+  "ls": "normal",
+  "color": "rgb(0, 0, 0)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "transition": "all",
+  "radius": "0px"
+ },
+ "h3": {
+  "font": "Oswald",
+  "size": "20px",
+  "weight": "400",
+  "lh": "28px",
+  "ls": "normal",
+  "color": "rgb(0, 0, 0)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "transition": "all",
+  "radius": "0px"
+ },
+ "body": {
+  "font": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+  "size": "16px",
+  "weight": "400",
+  "lh": "24px",
+  "ls": "normal",
+  "color": "rgb(0, 0, 0)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "transition": "all",
+  "radius": "0px"
+ },
+ "p": {
+  "font": "Oswald",
+  "size": "36px",
+  "weight": "700",
+  "lh": "40px",
+  "ls": "normal",
+  "color": "rgb(0, 0, 0)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "transition": "all",
+  "radius": "0px"
+ },
+ "a": {
+  "font": "Ranch",
+  "size": "24px",
+  "weight": "700",
+  "lh": "32px",
+  "ls": "normal",
+  "color": "rgb(0, 0, 0)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "transition": "all",
+  "radius": "0px"
+ },
+ "button": {
+  "font": "Oswald",
+  "size": "20px",
+  "weight": "500",
+  "lh": "28px",
+  "ls": "normal",
+  "color": "rgb(0, 0, 0)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "transition": "0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+  "radius": "6px"
+ },
+ "durations": {},
+ "easings": {},
+ "vars": "",
+ "title": "Pawww",
+ "sections": []
+}
