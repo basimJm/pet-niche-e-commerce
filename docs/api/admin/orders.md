@@ -4,7 +4,7 @@ Order states and the allowed actions are in [../order-state-machine.md](../order
 
 ## 10.9 Orders
 
-All endpoints need an admin bearer token. Order ids may be replaced by the order number in the path. Every action returns the full admin order (items with supplier and cost, `suppliers[]` fulfillment, `deliveryAttempts[]`, `refunds[]`, `deliveryCostTotal`, `returnKind`, `notes`, full `timeline` with actor, reason and the customer status shown). Order states and allowed moves: section 11.
+All endpoints need an admin bearer token. Order ids may be replaced by the order number in the path. Every action returns the full admin order (items with supplier, cost and `stockReserved` (true while the item is held in the variant's reserved count, see 11.9), `suppliers[]` fulfillment, `deliveryAttempts[]`, `refunds[]`, `deliveryCostTotal`, `returnKind`, `notes`, full `timeline` with actor, reason and the customer status shown). Order states and allowed moves: section 11.
 
 | Method | Path | Request | Notes |
 | --- | --- | --- | --- |

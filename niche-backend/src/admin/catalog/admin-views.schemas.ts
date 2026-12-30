@@ -16,6 +16,8 @@ const Variant = z.strictObject({
   color: z.strictObject({ name: LocalizedText, hex: z.string().optional() }).nullable(),
   size: z.string().nullable(),
   quantity: z.number().int(),
+  available: z.number().int(),
+  reserved: z.number().int(),
   imageIds: z.array(Id),
 });
 

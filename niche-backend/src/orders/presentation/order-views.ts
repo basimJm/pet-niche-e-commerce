@@ -88,7 +88,7 @@ export function adminOrderView(order: Order, views: Views, detail: boolean, cust
   return {
     ...base,
     source: order.source,
-    items: order.items.map((i) => ({ ...i, image: views.get(i.imageId ?? '') ?? null })),
+    items: order.items.map((i) => ({ ...i, stockReserved: i.stockReserved === true, image: views.get(i.imageId ?? '') ?? null })),
     address: orderAddress(order.address),
     grossAmount: order.grossAmount,
     discountAmount: order.discountAmount,

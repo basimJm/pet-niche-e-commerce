@@ -61,6 +61,7 @@ export const AdminOrderItem = z
     supplierId: Id,
     supplierCost: Money,
     stockHeld: z.boolean(),
+    stockReserved: z.boolean(),
     switches: z.array(AdminOrderItemSwitch),
   })
   .meta({ id: 'AdminOrderItem' });

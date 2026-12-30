@@ -19,6 +19,7 @@ const item = (id: string, supplierId: string, over: Partial<OrderItem> = {}): Or
   supplierId,
   supplierCost: 5_000,
   stockHeld: true,
+  stockReserved: true,
   switches: [],
   ...over,
 });
@@ -131,9 +132,10 @@ describe('supplier switch', () => {
     expect(switched.salePrice).toBe(8_000);
     expect(switched.supplierCost).toBe(6_000);
     expect(plan.stock).toEqual([
-      { productId: 'p-a', variantId: 'v-a', delta: 2 },
-      { productId: 'p-new', variantId: 'v-new', delta: -2 },
+      { productId: 'p-a', variantId: 'v-a', delta: 2, reservedDelta: -2, type: 'release', itemId: 'a' },
+      { productId: 'p-new', variantId: 'v-new', delta: -2, reservedDelta: 2, type: 'reserve', itemId: 'a' },
     ]);
+    expect(switched.stockReserved).toBe(true);
   });
 
   it('goes back to SUPPLIER_ASSIGNED from PREPARING, but the customer still cannot cancel', () => {
@@ -154,9 +156,12 @@ describe('supplier switch', () => {
     const order = assigned();
     order.suppliers[0]!.status = 'DECLINED';
     const plan = planSwitch(order, [replacement], 'admin', now);
-    expect(plan.stock).toEqual([{ productId: 'p-new', variantId: 'v-new', delta: -2 }]);
+    expect(plan.stock).toEqual([
+      { productId: 'p-a', variantId: 'v-a', delta: 0, reservedDelta: -2, type: 'writeoff', itemId: 'a' },
+      { productId: 'p-new', variantId: 'v-new', delta: -2, reservedDelta: 2, type: 'reserve', itemId: 'a' },
+    ]);
     const forced = planSwitch(order, [{ ...replacement, restoreOldStock: true }], 'admin', now);
-    expect(forced.stock).toHaveLength(2);
+    expect(forced.stock.map((s) => s.type)).toEqual(['release', 'reserve']);
   });
 
   it('is refused once delivery has started', () => {
@@ -169,12 +174,18 @@ describe('stock restore on cancel and reject', () => {
     const order = assigned();
     order.suppliers[1]!.status = 'DECLINED';
     const plan = planStatusChange(order, 'CANCELLED', {}, now, 'admin');
-    expect(plan.stock).toEqual([{ productId: 'p-a', variantId: 'v-a', delta: 2 }]);
+    expect(plan.stock).toEqual([
+      { productId: 'p-a', variantId: 'v-a', delta: 2, reservedDelta: -2, type: 'release', itemId: 'a' },
+      { productId: 'p-b', variantId: 'v-b', delta: 0, reservedDelta: -2, type: 'writeoff', itemId: 'b' },
+    ]);
 
     const off = planStatusChange(assigned(), 'REJECTED', { restockItems: { a: false } }, now, 'admin');
-    expect(off.stock).toEqual([{ productId: 'p-b', variantId: 'v-b', delta: 2 }]);
+    expect(off.stock).toEqual([
+      { productId: 'p-a', variantId: 'v-a', delta: 0, reservedDelta: -2, type: 'writeoff', itemId: 'a' },
+      { productId: 'p-b', variantId: 'v-b', delta: 2, reservedDelta: -2, type: 'release', itemId: 'b' },
+    ]);
     const on = planStatusChange(order, 'CANCELLED', { restockItems: { b: true } }, now, 'admin');
-    expect(on.stock).toHaveLength(2);
+    expect(on.stock.map((s) => [s.type, s.delta])).toEqual([['release', 2], ['release', 2]]);
   });
 
   it('restores exactly once: items no longer held are skipped', () => {
@@ -226,7 +237,7 @@ describe('refunds, returns and corrections', () => {
   });
 
   it('keeps stock held when a return is not restocked, so a later restore stays possible', () => {
-    const delivered = makeOrder({ status: 'DELIVERED', deliveredAt: now });
+    const delivered = makeOrder({ status: 'DELIVERED', deliveredAt: now, items: [item('a', 's1', { stockReserved: false })] });
     const plan = planStatusChange(delivered, 'RETURNED', {}, now, 'admin');
     expect(plan.stock).toEqual([]);
     expect(plan.changes.items!.every((i) => i.stockHeld)).toBe(true);
@@ -263,5 +274,62 @@ describe('refunds, returns and corrections', () => {
     const returned = apply(delivered, planStatusChange(delivered, 'RETURNED', {}, now, 'admin'));
     const corrected = apply(returned, planCorrection(returned, 'x', false));
     expect(code(() => planCorrection(corrected, 'y', false))).toBe('CORRECTION_NOT_SAFE');
+  });
+});
+
+describe('reservations', () => {
+  const sum = (stock: { delta: number; reservedDelta?: number }[]) => ({
+    available: stock.reduce((n, s) => n + s.delta, 0),
+    reserved: stock.reduce((n, s) => n + (s.reservedDelta ?? 0), 0),
+  });
+
+  it('delivery uses up the reservation and keeps the hold so a return can restock', () => {
+    const order = makeOrder({ status: 'ON_DELIVERY', deliveryAttempts: [{ id: 'd', number: 1, companyId: 'c', cost: 0, outcome: 'PENDING', createdAt: now, voided: false }] });
+    const plan = planStatusChange(order, 'DELIVERED', {}, now, 'admin');
+    expect(plan.stock.map((s) => s.type)).toEqual(['consume', 'consume']);
+    expect(sum(plan.stock)).toEqual({ available: 0, reserved: -4 });
+    expect(plan.changes.items!.every((i) => i.stockHeld && !i.stockReserved)).toBe(true);
+  });
+
+  it('delivery failure keeps everything reserved', () => {
+    const order = makeOrder({ status: 'ON_DELIVERY', deliveryAttempts: [{ id: 'd', number: 1, companyId: 'c', cost: 0, outcome: 'PENDING', createdAt: now, voided: false }] });
+    const plan = planStatusChange(order, 'DELIVERY_FAILED', {}, now, 'admin');
+    expect(plan.stock).toEqual([]);
+    expect(plan.changes.items).toBeUndefined();
+  });
+
+  it('a return after a failed delivery gives the reservation back, or writes it off when not restocking', () => {
+    const failed = makeOrder({ status: 'DELIVERY_FAILED' });
+    expect(sum(planStatusChange(failed, 'RETURNED', { restock: true }, now, 'admin').stock)).toEqual({ available: 4, reserved: -4 });
+    const off = planStatusChange(failed, 'RETURNED', {}, now, 'admin');
+    expect(sum(off.stock)).toEqual({ available: 0, reserved: -4 });
+    expect(off.stock.every((s) => s.type === 'writeoff')).toBe(true);
+  });
+
+  it('a return after delivery adds to available only when restock is chosen', () => {
+    const delivered = makeOrder({ status: 'DELIVERED', deliveredAt: now, items: [item('a', 's1', { stockReserved: false }), item('b', 's2', { stockReserved: false })] });
+    const plan = planStatusChange(delivered, 'RETURNED', { restock: true }, now, 'admin');
+    expect(plan.stock.map((s) => [s.type, s.delta, s.reservedDelta])).toEqual([['restock', 2, 0], ['restock', 2, 0]]);
+    expect(planStatusChange(delivered, 'RETURNED', {}, now, 'admin').stock).toEqual([]);
+  });
+
+  it('a correction inverts both the available and the reserved change', () => {
+    const onDelivery = makeOrder({ status: 'ON_DELIVERY', deliveryAttempts: [{ id: 'd', number: 1, companyId: 'c', cost: 0, outcome: 'PENDING', createdAt: now, voided: false }] });
+    const delivered = apply(onDelivery, planStatusChange(onDelivery, 'DELIVERED', {}, now, 'admin'));
+    const back = planCorrection(delivered, 'oops', false);
+    expect(sum(back.stock)).toEqual({ available: 0, reserved: 4 });
+    expect(back.stock.every((s) => s.type === 'correction')).toBe(true);
+    expect(back.changes.items!.every((i) => i.stockReserved)).toBe(true);
+
+    const order = assigned();
+    const switched = apply(order, planSwitch(order, [{ itemId: 'a', productId: 'p-new', variantId: 'v-new', supplierId: 's3', supplierCost: 1 }], 'admin', now));
+    const undo = planCorrection(switched, 'oops', false);
+    expect(undo.stock.map((s) => [s.variantId, s.delta, s.reservedDelta])).toEqual([['v-a', -2, 2], ['v-new', 2, -2]]);
+  });
+
+  it('orders created before reservations (no flag) keep the old behaviour: restock without touching reserved', () => {
+    const legacy = makeOrder({ status: 'NEW', items: [item('a', 's1', { stockReserved: undefined })] });
+    const plan = planStatusChange(legacy, 'CANCELLED', {}, now, 'admin');
+    expect(plan.stock.map((s) => [s.type, s.delta, s.reservedDelta])).toEqual([['restock', 2, 0]]);
   });
 });

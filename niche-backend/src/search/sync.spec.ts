@@ -24,7 +24,7 @@ const product = (over: Partial<Product> = {}): Product => ({
   ratingCount: 0,
   seo: { title: { ar: '', en: '' }, description: { ar: '', en: '' }, keywords: { ar: [], en: [] } },
   mediaIds: [],
-  variants: [{ id: 'v', quantity: 2, imageIds: [] }],
+  variants: [{ id: 'v', quantity: 2, reserved: 0, imageIds: [] }],
   createdAt: new Date('2026-01-01T00:00:00Z'),
   updatedAt: new Date('2026-01-01T00:00:00Z'),
   ...over,

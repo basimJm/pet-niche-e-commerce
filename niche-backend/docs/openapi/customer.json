@@ -7388,6 +7388,12 @@
                 "quantity": {
                   "type": "integer"
                 },
+                "available": {
+                  "type": "integer"
+                },
+                "reserved": {
+                  "type": "integer"
+                },
                 "imageIds": {
                   "type": "array",
                   "items": {
@@ -7401,6 +7407,8 @@
                 "color",
                 "size",
                 "quantity",
+                "available",
+                "reserved",
                 "imageIds"
               ],
               "additionalProperties": false
@@ -8324,6 +8332,9 @@
           "stockHeld": {
             "type": "boolean"
           },
+          "stockReserved": {
+            "type": "boolean"
+          },
           "switches": {
             "type": "array",
             "items": {
@@ -8345,6 +8356,7 @@
           "supplierId",
           "supplierCost",
           "stockHeld",
+          "stockReserved",
           "switches"
         ],
         "additionalProperties": false
@@ -8990,6 +9002,121 @@
           "max",
           "description",
           "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "AdminStockMovement": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "reserve",
+              "release",
+              "consume",
+              "writeoff",
+              "restock",
+              "correction",
+              "admin_adjust"
+            ]
+          },
+          "productId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "variantId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "orderId": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Id"
+              }
+            ]
+          },
+          "itemId": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Id"
+              }
+            ]
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "availableDelta": {
+            "type": "integer"
+          },
+          "reservedDelta": {
+            "type": "integer"
+          },
+          "availableBefore": {
+            "type": "integer"
+          },
+          "availableAfter": {
+            "type": "integer"
+          },
+          "reservedBefore": {
+            "type": "integer"
+          },
+          "reservedAfter": {
+            "type": "integer"
+          },
+          "actor": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "customer",
+                  "admin",
+                  "system"
+                ]
+              },
+              "id": {
+                "nullable": true,
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Id"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          },
+          "reason": {
+            "nullable": true,
+            "type": "string"
+          },
+          "at": {
+            "$ref": "#/components/schemas/IsoDateTime"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "productId",
+          "variantId",
+          "orderId",
+          "itemId",
+          "quantity",
+          "availableDelta",
+          "reservedDelta",
+          "availableBefore",
+          "availableAfter",
+          "reservedBefore",
+          "reservedAfter",
+          "actor",
+          "reason",
+          "at"
         ],
         "additionalProperties": false
       },

@@ -26,7 +26,10 @@ export interface Variant {
   sku?: string;
   color?: VariantColor;
   size?: string;
+  /** Available to sell. Stored as `quantity` (published field name); the admin API also calls it `available`. */
   quantity: number;
+  /** Held for confirmed orders that are not delivered yet. Never offered for sale. */
+  reserved: number;
   /** Gallery images shown when this variant is selected. */
   imageIds: string[];
 }

@@ -72,7 +72,7 @@ export class OrderWorkflow {
 
       if (plan.stock.length) {
         try {
-          await this.products.adjustStock(plan.stock);
+          await this.products.adjustStock(plan.stock, { orderId: order.id, actor, reason: plan.reason });
         } catch (error) {
           if (plan.kind === 'CORRECTION' && error instanceof AppError && error.code === 'INSUFFICIENT_STOCK') {
             throw new AppError('CORRECTION_NOT_SAFE');
