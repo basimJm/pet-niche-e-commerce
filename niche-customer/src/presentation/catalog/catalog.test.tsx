@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { parseFilters } from '../../domain/catalog-query';
 import { parseReviewFilters } from '../../domain/review-query';
@@ -109,7 +109,35 @@ describe('ProductPurchase', () => {
     expect(screen.getByRole('button', { name: 'Buy now' })).toBeDisabled();
     const unnamed: Product = { ...detail(), variants: [{ ...detail().variants[0], color: null, size: null, sku: 'SKU-1' } as Product['variants'][number]] };
     rerender(<ProductPurchase product={unnamed} locale="en" />);
-    expect(screen.getByText('SKU-1')).toBeInTheDocument();
+    expect(screen.getAllByText('SKU-1').length).toBeGreaterThan(0);
+  });
+
+  it('shows the sticky buy bar only while the main actions are out of view', async () => {
+    let callback: IntersectionObserverCallback = () => undefined;
+    class Capture {
+      constructor(cb: IntersectionObserverCallback) {
+        callback = cb;
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+      takeRecords() {
+        return [];
+      }
+    }
+    const original = globalThis.IntersectionObserver;
+    Object.assign(globalThis, { IntersectionObserver: Capture });
+    try {
+      const { container } = renderApp(<ProductPurchase product={detail()} locale="en" />);
+      const bar = container.querySelector('.buybar') as HTMLElement;
+      expect(bar).toHaveAttribute('data-visible', 'false');
+      act(() => callback([{ isIntersecting: false } as IntersectionObserverEntry], {} as IntersectionObserver));
+      expect(bar).toHaveAttribute('data-visible', 'true');
+      act(() => callback([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver));
+      expect(bar).toHaveAttribute('data-visible', 'false');
+    } finally {
+      Object.assign(globalThis, { IntersectionObserver: original });
+    }
   });
 });
 

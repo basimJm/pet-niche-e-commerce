@@ -6,6 +6,7 @@ import { translate } from '@/i18n';
 import { Pager } from '../Pager';
 import { useLoad } from '../hooks/useLoad';
 import { Async, ListSkeleton } from '../states/Async';
+import { PageHeading } from '../PageHeading';
 import { useLocale, useServices } from '../providers/AppProviders';
 import { settings } from '../../infrastructure/settings';
 import { date, money } from '../view-models';
@@ -22,7 +23,7 @@ export function OrdersView() {
 
   return (
     <section className="section">
-      <h1 className="section__title">{t('orders.title')}</h1>
+      <PageHeading title={t('orders.title')} />
       <div className="chips" role="group" aria-label={t('orders.title')}>
         {(['active', 'closed'] as const).map((g) => (
           <button key={g} type="button" className="chip" aria-pressed={group === g} onClick={() => { setGroup(g); setPage(1); }}>
