@@ -14,7 +14,7 @@ export function RangeForm({ value, onApply }: { value: DateRange; onApply: (rang
     if (valid) onApply(draft);
   };
   return (
-    <form className="toolbar" onSubmit={submit} aria-label={t('admin.common.dateRange')}>
+    <form className="toolbar toolbar--range" onSubmit={submit} aria-label={t('admin.common.dateRange')}>
       <label className="toolbar__filter">
         <span>{t('admin.common.from')}</span>
         <input type="date" value={draft.from} max={draft.to || undefined} onChange={(event) => setDraft({ ...draft, from: event.target.value })} />

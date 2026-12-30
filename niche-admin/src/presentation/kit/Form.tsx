@@ -192,7 +192,7 @@ export function FormDialog({ title, fields, row = null, mode = 'create', message
           <Button type="button" onClick={onClose}>
             {t('admin.common.cancel')}
           </Button>
-          <Button type="submit" variant="primary" data-danger={danger || undefined} disabled={form.busy}>
+          <Button type="submit" variant={danger ? 'danger' : 'primary'} disabled={form.busy}>
             {form.busy ? t('admin.common.saving') : (submitLabel ?? t('admin.common.confirm'))}
           </Button>
         </footer>

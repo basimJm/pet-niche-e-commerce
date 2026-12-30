@@ -34,7 +34,7 @@ describe('ProductsScreen', () => {
     expect(screen.getByRole('link', { name: 'New product' }).getAttribute('href')).toBe('/en/products/new');
     fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'draft' } });
     await waitFor(() => expect(screen.getAllByRole('row')).toHaveLength(2));
-    expect(screen.getByText('Draft', { selector: '.badge' })).toBeInTheDocument();
+    expect(screen.getByText('Draft', { selector: '.ui-tag' })).toBeInTheDocument();
   });
 
   it('shows empty and error states', async () => {
@@ -189,10 +189,10 @@ describe('ProductFormScreen edit', () => {
     expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Move to: Archived' }));
     await confirm();
-    await waitFor(() => expect(screen.getByText('Archived', { selector: '.badge' })).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Archived', { selector: '.ui-tag' })).toBeInTheDocument());
     fireEvent.click(screen.getByRole('button', { name: 'Move to: Draft' }));
     await confirm();
-    await waitFor(() => expect(screen.getByText('Draft', { selector: '.badge' })).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Draft', { selector: '.ui-tag' })).toBeInTheDocument());
     fireEvent.change(screen.getByLabelText(/^Supplier$/), { target: { value: '' } });
     submit();
     await waitFor(() => expect(screen.getAllByText('Saved')).toHaveLength(3));

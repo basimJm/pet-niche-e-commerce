@@ -14,7 +14,7 @@ const open = async (id: string, options: Parameters<typeof renderApp>[1] = {}) =
   return view;
 };
 const confirm = (name = 'Confirm') => fireEvent.click(within(dialog()).getByRole('button', { name }));
-const statusOf = () => screen.getByRole('region', { hidden: true, name: 'Status and actions' }).querySelector('.badge')?.textContent;
+const statusOf = () => document.querySelector('.page-head .ui-tag')?.textContent;
 
 describe('OrdersScreen', () => {
   it('lists orders newest first, filters by status, searches by number and links to the detail', async () => {
@@ -24,7 +24,7 @@ describe('OrdersScreen', () => {
     expect(links[0]?.getAttribute('href')).toMatch(/^\/en\/orders\/order-/);
     fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'CANCELLED' } });
     await waitFor(() => expect(screen.getAllByRole('row')).toHaveLength(2));
-    expect(screen.getByText('Cancelled', { selector: '.badge' })).toBeInTheDocument();
+    expect(screen.getByText('Cancelled', { selector: '.ui-tag' })).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Status'), { target: { value: '' } });
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'zzz' } });
     fireEvent.submit(screen.getByRole('search'));
@@ -75,7 +75,7 @@ describe('OrderDetailScreen actions', () => {
     await waitFor(() => expect(statusOf()).toBe('Preparing'));
     fireEvent.click(screen.getAllByRole('button', { name: 'Mark declined' })[0] as HTMLElement);
     confirm();
-    expect(await screen.findByText('Declined', { selector: '.badge' })).toBeInTheDocument();
+    expect(await screen.findByText('Declined', { selector: '.ui-tag' })).toBeInTheDocument();
   });
 
   it('asks for company and cost to assign delivery, and shows server errors', async () => {
@@ -146,7 +146,7 @@ describe('OrderDetailScreen actions', () => {
     fireEvent.change(within(dialog()).getByLabelText('Reason'), { target: { value: 'cheaper' } });
     fireEvent.click(within(dialog()).getByRole('button', { name: 'Switch' }));
     await waitFor(() => expect(statusOf()).toBe('Supplier assigned'));
-    expect(screen.getAllByText('Switch', { selector: '.badge' }).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Switch', { selector: '.ui-tag' }).length).toBeGreaterThan(0);
   });
 
   it('shows the server error when a switch is not accepted, and closes with cancel', async () => {

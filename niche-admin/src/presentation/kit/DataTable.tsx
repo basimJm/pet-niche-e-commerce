@@ -16,6 +16,8 @@ export interface Column<T> {
   /** API sort key; makes the header a sort button. */
   sort?: string;
   render: (row: T) => ReactNode;
+  /** Right-aligned tabular figures (mirrored in RTL). */
+  numeric?: boolean;
 }
 
 export interface FilterSpec {
@@ -50,7 +52,8 @@ export interface DataTableProps<T> {
   columns: Column<T>[];
   rowKey: (row: T) => string;
   sort: string | null;
-  onSort: (key: string) => void;
+  /** Without a handler the headers are plain text (read-only tables). */
+  onSort?: (key: string) => void;
   actions?: (row: T) => ReactNode;
   caption: string;
   busy?: boolean;
@@ -66,8 +69,8 @@ export function DataTable<T>({ rows, columns, rowKey, sort, onSort, actions, cap
         <thead>
           <tr>
             {columns.map((column) => (
-              <th key={column.key} scope="col" aria-sort={column.sort ? sortDirection(sort, column.sort) : undefined}>
-                {column.sort ? (
+              <th key={column.key} scope="col" data-num={column.numeric || undefined} aria-sort={column.sort && onSort ? sortDirection(sort, column.sort) : undefined}>
+                {column.sort && onSort ? (
                   <button type="button" className="link-button" aria-label={t('admin.common.sortBy', { column: t(column.header) })} onClick={() => onSort(column.sort as string)}>
                     {t(column.header)}
                     <span aria-hidden="true">{sortDirection(sort, column.sort) === 'ascending' ? ' ▲' : sortDirection(sort, column.sort) === 'descending' ? ' ▼' : ''}</span>
@@ -84,9 +87,11 @@ export function DataTable<T>({ rows, columns, rowKey, sort, onSort, actions, cap
           {rows.map((row) => (
             <tr key={rowKey(row)}>
               {columns.map((column) => (
-                <td key={column.key}>{column.render(row)}</td>
+                <td key={column.key} data-num={column.numeric || undefined}>
+                  {column.render(row)}
+                </td>
               ))}
-              {actions ? <td className="table__actions">{actions(row)}</td> : null}
+              {actions ? <td><div className="table__actions">{actions(row)}</div></td> : null}
             </tr>
           ))}
         </tbody>
@@ -111,10 +116,12 @@ export interface DataListProps<T, M extends object = object> {
   version?: number;
   onLoaded?: (page: ListResult<T, M>) => void;
   emptyAction?: ReactNode;
+  /** Quick-filter chips for some values of one filter, shown above the toolbar next to an "All" chip. */
+  chips?: { filter: string; values: readonly string[] };
 }
 
 /** Server-side paginated, sorted and filtered list: the query lives in state and every change reloads from the API. */
-export function DataList<T, M extends object = object>({ path, columns, rowKey, caption, sort, searchable = false, filters = [], actions, fixed, version = 0, onLoaded, emptyAction }: DataListProps<T, M>) {
+export function DataList<T, M extends object = object>({ path, columns, rowKey, caption, sort, searchable = false, filters = [], actions, fixed, version = 0, onLoaded, emptyAction, chips }: DataListProps<T, M>) {
   const { t } = useLocale();
   const gateway = useGateway();
   const [query, setQuery] = useState<ListQuery>(() => initialQuery(sort ?? null, fixed ?? {}));
@@ -157,6 +164,17 @@ export function DataList<T, M extends object = object>({ path, columns, rowKey, 
       </form>
     ) : null;
 
+  const chipFilter = chips ? filters.find((filter) => filter.name === chips.filter) : undefined;
+  const chipBar = chips && chipFilter ? (
+    <div className="chips" role="group">
+      {[{ value: '', label: t('admin.common.all') }, ...chipFilter.options.filter((option) => chips.values.includes(option.value))].map((option) => (
+        <button key={option.value} type="button" className="chip" aria-pressed={(query.filters[chips.filter] ?? '') === option.value} onClick={() => setFilter(chips.filter, option.value)}>
+          {option.label}
+        </button>
+      ))}
+    </div>
+  ) : null;
+
   let body: ReactNode;
   if (state.data === undefined) body = state.status === 'error' ? <ErrorState error={state.error} onRetry={state.reload} /> : <LoadingState />;
   else if (state.data.items.length === 0 && state.status !== 'loading') body = <EmptyState action={emptyAction} />;
@@ -179,6 +197,7 @@ export function DataList<T, M extends object = object>({ path, columns, rowKey, 
     );
   return (
     <section className="list" aria-label={caption}>
+      {chipBar}
       {toolbar}
       {body}
     </section>

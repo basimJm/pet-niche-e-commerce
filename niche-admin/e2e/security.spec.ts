@@ -40,7 +40,7 @@ test.describe('security', () => {
     await page.getByLabel('Password').fill('mock-password');
     await page.getByRole('button', { name: 'Sign in' }).click();
     await expect(page).toHaveURL(/\/en$/);
-    await expect(page.locator('.card').first()).toBeVisible();
+    await expect(page.locator('.kpi').first()).toBeVisible();
     const stored = await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }));
     expect(stored).not.toMatch(/token|eyJ|mock-password|password/i);
     expect(await page.evaluate(() => document.cookie)).not.toMatch(/access|token|eyJ/i);

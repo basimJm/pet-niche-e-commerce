@@ -15,8 +15,12 @@ const svg = (hue: number, label: string) =>
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="hsl(${hue} 55% 82%)"/><circle cx="200" cy="180" r="95" fill="hsl(${hue} 50% 62%)"/><text x="200" y="340" text-anchor="middle" font-size="28" fill="#2d1d14">${label}</text></svg>`,
   )}`;
 
+const PHOTOS = ['dog-collar-leash', 'dog-treats', 'dog-plush-toy', 'dog-collar', 'dog-food-bowl', 'dog-leashes', 'dog-accessories', 'dog-food-kibble', 'cat-toys', 'cat-feather-toy', 'cat-food-bowls', 'cat-bowl'];
+/** Stable photo per media id (files in public/mock/photos, licences in LICENSES.md); fresh uploads keep a generated placeholder. */
+const photo = (id: string) => `/mock/photos/${PHOTOS[[...id].reduce((sum, char) => sum + char.charCodeAt(0), 0) % PHOTOS.length]}.webp`;
+
 export const imageMedia = (id: string, hue: number, label: string, attached = true): S['ImageMedia'] & { attached: boolean; createdAt: string } => {
-  const url = svg(hue, label);
+  const url = label === 'Upload' ? svg(hue, label) : photo(id);
   return { id, kind: 'image', width: 400, height: 400, urls: { thumb: url, medium: url, large: url }, attached, createdAt: iso(20) };
 };
 

@@ -47,7 +47,7 @@ export function ReviewsScreen() {
           { name: 'rating', label: 'admin.reviews.rating', options: RATINGS.map((value) => ({ value: String(value), label: t('admin.reviews.stars', { count: value }) })) },
         ]}
         actions={(row, reload) => (
-          <Button data-danger={row.hidden ? undefined : true} onClick={() => setTarget({ review: row, hide: !row.hidden, reload })} aria-label={`${t(row.hidden ? 'admin.reviews.unhide' : 'admin.reviews.hide')} ${row.authorName}`}>
+          <Button variant={row.hidden ? undefined : 'danger'} onClick={() => setTarget({ review: row, hide: !row.hidden, reload })} aria-label={`${t(row.hidden ? 'admin.reviews.unhide' : 'admin.reviews.hide')} ${row.authorName}`}>
             {t(row.hidden ? 'admin.reviews.unhide' : 'admin.reviews.hide')}
           </Button>
         )}
@@ -166,7 +166,7 @@ export function PageEditorScreen({ slug }: { slug: string }) {
       {(page) => (
         <>
           <PageHeader title={t(`admin.pages.slug.${page.slug}`)} back={{ href: href('/pages'), label: t('admin.nav.pages') }} />
-          <div className="form-page">
+          <div className="panel panel--form">
             <InlineForm
               key={page.updatedAt ?? 'new'}
               fields={PAGE_FIELDS}
