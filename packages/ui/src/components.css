@@ -113,7 +113,7 @@
 }
 .ui-tag[data-tone='accent'] {
   background: var(--color-accent-soft);
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 .ui-tag[data-tone='success'] {
   background: color-mix(in srgb, var(--color-success) 14%, transparent);
@@ -574,7 +574,7 @@ textarea.ui-input {
   height: 2rem;
   border-radius: 50%;
   background: var(--color-accent-soft);
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   font-size: var(--font-size-xs);
   font-weight: 700;
 }

@@ -25,6 +25,7 @@
   --color-on-primary: #ffffff;
   --color-accent: #4453d6;
   --color-accent-soft: #e8eaff;
+  --color-accent-ink: #3340b8;
   --color-sage: #e8eaff;
   --color-border: #e3e3e8;
   --color-focus: #4453d6;
@@ -45,6 +46,7 @@
   --color-on-primary: #14151a;
   --color-accent: #99a5ff;
   --color-accent-soft: #23264a;
+  --color-accent-ink: #b4bdff;
   --color-sage: #23264a;
   --color-border: #272830;
   --color-focus: #99a5ff;
