@@ -87,11 +87,10 @@ export class OrderCheckoutService {
         return created;
       });
     } catch (error) {
-      // A parallel request with the same key committed first: return its order instead of failing.
-      if ((error as { code?: number }).code === 11000) {
-        const replayed = await this.replayOf(customerId, idempotencyKey, requestHash);
-        if (replayed) return replayed;
-      }
+      // A parallel request with the same key committed first (it may even have taken the last unit,
+      // so this one can fail with any error): return its order instead of failing.
+      const replayed = await this.replayOf(customerId, idempotencyKey, requestHash).catch(() => null);
+      if (replayed) return replayed;
       throw error;
     }
   }
