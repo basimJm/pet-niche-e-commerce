@@ -18,6 +18,8 @@ const SECURITY_HEADERS = [
 ];
 
 const config: NextConfig = {
+  // Dev only: lets phones on the same Wi-Fi load dev resources (private LAN ranges).
+  allowedDevOrigins: ['192.168.*.*', '10.*.*.*', '172.16.*.*', '*.local'],
   generateBuildId: async () => buildId,
   env: { NEXT_PUBLIC_BUILD_ID: buildId },
   // BUILD_TARGET=node produces a self-contained server (`.next/standalone`) that runs on any Node host.
