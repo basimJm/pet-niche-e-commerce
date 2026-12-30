@@ -91,7 +91,7 @@ export function DataTable<T>({ rows, columns, rowKey, sort, onSort, actions, cap
                   {column.render(row)}
                 </td>
               ))}
-              {actions ? <td className="table__actions">{actions(row)}</td> : null}
+              {actions ? <td><div className="table__actions">{actions(row)}</div></td> : null}
             </tr>
           ))}
         </tbody>

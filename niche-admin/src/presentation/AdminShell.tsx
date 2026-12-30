@@ -86,7 +86,7 @@ export function AdminShell({ brand, children }: { brand: BrandConfig; children: 
             <Icon name="menu" size={20} />
             <span className="sr-only">{t('admin.common.menu')}</span>
           </button>
-          <button type="button" className="shell__search" aria-label={t('admin.common.commandTitle')} onClick={() => setPalette(true)}>
+          <button type="button" className="shell__search" aria-label={t('admin.common.commandOpen')} onClick={() => setPalette(true)}>
             <Icon name="search" size={16} />
             <span>{t('admin.common.commandOpen')}</span>
             <kbd>⌘K</kbd>

@@ -31,6 +31,8 @@ test('login with wrong and right credentials, then sign out', async ({ page }) =
   await expect(page).toHaveURL(/\/en$/);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   expect(await page.evaluate(() => JSON.stringify(localStorage) + JSON.stringify(sessionStorage))).not.toContain('mock-access-token');
+  const menu = page.getByRole('button', { name: 'Menu' });
+  if (await menu.isVisible()) await menu.click();
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page).toHaveURL(/\/en\/login$/);
 });
@@ -74,6 +76,7 @@ test('sidebar navigates and switches language', async ({ page, context }) => {
     }).toPass();
   };
   await reveal('Orders', 'Menu');
+  if (await page.locator('.shell__scrim[data-open]').count()) await page.locator('.shell__scrim').click();
   await page.getByRole('link', { name: 'العربية' }).click();
   await expect(page).toHaveURL(/\/ar$/);
   await reveal('الطلبات', 'القائمة');

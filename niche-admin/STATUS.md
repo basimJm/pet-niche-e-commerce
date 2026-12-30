@@ -93,3 +93,14 @@ Format: question, choice, why, how to change.
 - `pnpm-lock.yaml` (root) changed because `lighthouse` and `chrome-launcher` were added as devDependencies of niche-admin only.
 - The seeded admin backend lists only `http://localhost:3200` and `3201` in `CORS_ORIGINS`; any other frontend port fails CORS.
 - CSP: the admin sends `frame-ancestors/base-uri/object-src/form-action` only. A full `script-src` needs a nonce setup in Next.js (later hardening).
+
+## Redesign gate (console direction)
+Shell (grouped sidebar with icons, topbar, Ctrl/Cmd+K command palette, mobile off-canvas nav), dashboard (KPI strip with sparklines, recent orders, needs-attention, charts) and order details (two-column, timeline, stock reservation note) rebuilt on `@niche/ui` (`createPreferencesScript('console')`, Inter / IBM Plex Sans Arabic via next/font, Tag replaces .badge). Screenshots in `design/gate/`. Other screens inherit the new tokens, tables and kit but are not redesigned yet.
+Status: 177 unit tests at 100% coverage, 262 Playwright tests green (`--ignore-snapshots`; macOS snapshots must be regenerated).
+
+### Gate decisions
+- No low-stock block on the dashboard: no endpoint exists.
+- Local back link in PageHeader and a local Sparkline; Tag success ink darkened locally for AA.
+
+### Ui requests
+Timeline items with tone/rich content; PageHeader back link + meta slot; Tag className/neutral dot and darker inks; sparkline/area chart; table, tabs and shell (sidebar, topbar, command palette) components; dense button size (2.25rem); Icon flip prop. API: low-stock endpoint.
