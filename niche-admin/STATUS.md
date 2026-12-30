@@ -104,3 +104,11 @@ Status: 177 unit tests at 100% coverage, 262 Playwright tests green (`--ignore-s
 
 ### Ui requests
 Timeline items with tone/rich content; PageHeader back link + meta slot; Tag className/neutral dot and darker inks; sparkline/area chart; table, tabs and shell (sidebar, topbar, command palette) components; dense button size (2.25rem); Icon flip prop. API: low-stock endpoint.
+
+## Redesign rollout (all screens)
+All screens use PageHeader, Tag, dense DataList, chips, field-grid forms and skeleton/empty/error/success states in the console direction.
+
+### Rollout decisions
+- Quick-filter chips (status) instead of tabs on the orders list: reversible, uses the existing `status` filter.
+- No bulk actions on orders: the API has no bulk endpoint. Add a selection column and bulk bar once one exists.
+- Low-stock dashboard block still skipped (no endpoint).
