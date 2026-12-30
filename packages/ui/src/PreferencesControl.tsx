@@ -2,24 +2,17 @@
 
 import { useEffect, useState } from 'react';
 import { translate, type Locale } from '@niche/core';
-import { THEMES, isDirection, isTheme, type Direction, type Theme } from './tokens';
+import { Icon } from './icons';
 import { PREFERENCES_KEY } from './preferences';
-
-function apply(direction: Direction, theme: Theme) {
-  document.documentElement.dataset.direction = direction;
-  document.documentElement.dataset.theme = theme;
-  localStorage.setItem(PREFERENCES_KEY, JSON.stringify({ direction, theme }));
-}
+import { THEMES, isTheme, type Theme } from './tokens';
 
 /** Light and dark theme toggle. */
 export function PreferencesControl({ locale }: { locale: Locale }) {
-  const [direction, setDirection] = useState<Direction>('hearth');
   const [theme, setTheme] = useState<Theme>('light');
 
   useEffect(() => {
-    const { direction: d, theme: t } = document.documentElement.dataset;
-    if (isDirection(d)) setDirection(d);
-    if (isTheme(t)) setTheme(t);
+    const { theme: current } = document.documentElement.dataset;
+    if (isTheme(current)) setTheme(current);
   }, []);
 
   const nextTheme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length] as Theme;
@@ -32,10 +25,11 @@ export function PreferencesControl({ locale }: { locale: Locale }) {
         aria-label={`${translate(locale, 'common.theme')}: ${translate(locale, nextTheme === 'dark' ? 'common.dark' : 'common.light')}`}
         onClick={() => {
           setTheme(nextTheme);
-          apply(direction, nextTheme);
+          document.documentElement.dataset.theme = nextTheme;
+          localStorage.setItem(PREFERENCES_KEY, JSON.stringify({ theme: nextTheme }));
         }}
       >
-        {theme === 'dark' ? '☀' : '☾'}
+        <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
       </button>
     </div>
   );

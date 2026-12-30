@@ -1,9 +1,39 @@
+import { Icon } from './icons';
+import { Price, Tag } from './primitives';
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ComponentType, ReactNode } from 'react';
 
-type Variant = 'primary' | 'secondary';
+type Variant = 'primary' | 'secondary' | 'accent' | 'ghost' | 'danger';
+type Size = 'sm' | 'md' | 'lg' | 'icon';
 
-export function Button({ variant = 'secondary', ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
-  return <button type="button" data-variant={variant} {...props} className={`ui-button ${props.className ?? ''}`.trim()} />;
+interface ButtonStyleProps {
+  variant?: Variant;
+  size?: Size;
+  block?: boolean;
+}
+
+export function Button({
+  variant = 'secondary',
+  size = 'md',
+  block = false,
+  loading = false,
+  children,
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & ButtonStyleProps & { loading?: boolean }) {
+  return (
+    <button
+      type="button"
+      data-variant={variant}
+      data-size={size}
+      data-block={block}
+      aria-busy={loading || undefined}
+      disabled={props.disabled || loading}
+      {...props}
+      className={`ui-button ${props.className ?? ''}`.trim()}
+    >
+      {loading ? <span className="ui-spinner" aria-hidden="true" /> : null}
+      {children}
+    </button>
+  );
 }
 
 /** Renders a framework router link when `LinkComponent` is given, otherwise a plain anchor. */
@@ -11,10 +41,12 @@ export type LinkComponent = ComponentType<AnchorHTMLAttributes<HTMLAnchorElement
 
 export function ButtonLink({
   variant = 'secondary',
+  size = 'md',
+  block = false,
   LinkComponent: Link = 'a' as unknown as LinkComponent,
   ...props
-}: AnchorHTMLAttributes<HTMLAnchorElement> & { variant?: Variant; LinkComponent?: LinkComponent; href: string }) {
-  return <Link data-variant={variant} {...props} className={`ui-button ${props.className ?? ''}`.trim()} />;
+}: AnchorHTMLAttributes<HTMLAnchorElement> & ButtonStyleProps & { LinkComponent?: LinkComponent; href: string }) {
+  return <Link data-variant={variant} data-size={size} data-block={block} {...props} className={`ui-button ${props.className ?? ''}`.trim()} />;
 }
 
 export function SkipLink({ href, children }: { href: string; children: ReactNode }) {
@@ -25,8 +57,12 @@ export function SkipLink({ href, children }: { href: string; children: ReactNode
   );
 }
 
-export function Container({ children, as: Tag = 'div' }: { children: ReactNode; as?: 'div' | 'section' | 'main' | 'header' | 'footer' }) {
-  return <Tag className="ui-container">{children}</Tag>;
+export function Container({ children, as: Tag = 'div', bleed = false }: { children: ReactNode; as?: 'div' | 'section' | 'main' | 'header' | 'footer'; bleed?: boolean }) {
+  return (
+    <Tag className="ui-container" data-bleed={bleed}>
+      {children}
+    </Tag>
+  );
 }
 
 export function Skeleton({ width, height }: { width?: string; height?: string }) {
@@ -37,33 +73,56 @@ export interface ProductCardProps {
   href: string;
   name: string;
   imageUrl: string | null;
+  /** Shown on hover, focus and press; the card falls back to the first photo when absent. */
+  secondImageUrl?: string | null;
   imageAlt: string;
   price: string;
   originalPrice?: string | null;
   badge?: string | null;
+  meta?: string | null;
   outOfStockLabel?: string | null;
   LinkComponent?: LinkComponent;
   cornerAction?: ReactNode;
+  /** Quick action (for example add to cart); slides up on hover and is always visible on touch. */
+  quickAction?: ReactNode;
 }
 
-export function ProductCard({ href, name, imageUrl, imageAlt, price, originalPrice, badge, outOfStockLabel, LinkComponent: Link = 'a' as unknown as LinkComponent, cornerAction }: ProductCardProps) {
+export function ProductCard({
+  href,
+  name,
+  imageUrl,
+  secondImageUrl,
+  imageAlt,
+  price,
+  originalPrice,
+  badge,
+  meta,
+  outOfStockLabel,
+  LinkComponent: Link = 'a' as unknown as LinkComponent,
+  cornerAction,
+  quickAction,
+}: ProductCardProps) {
   return (
-    <article className="ui-card">
+    <article className="ui-card" data-sold-out={outOfStockLabel ? 'true' : undefined}>
       <div className="ui-card__media">
-        {/* A plain img keeps the package framework-free; apps may pass optimized URLs. */}
-        {imageUrl ? <img src={imageUrl} alt={imageAlt} loading="lazy" decoding="async" /> : null}
+        {/* Plain img keeps the package framework-free; apps pass optimized URLs. */}
+        {imageUrl ? <img className="ui-card__img" src={imageUrl} alt={imageAlt} loading="lazy" decoding="async" /> : null}
+        {secondImageUrl ? <img className="ui-card__img ui-card__img--second" src={secondImageUrl} alt="" loading="lazy" decoding="async" /> : null}
+        {badge || outOfStockLabel ? (
+          <div className="ui-card__badges">
+            {badge ? <Tag tone="accent">{badge}</Tag> : null}
+            {outOfStockLabel ? <Tag>{outOfStockLabel}</Tag> : null}
+          </div>
+        ) : null}
+        {cornerAction ? <div className="ui-card__corner">{cornerAction}</div> : null}
+        {quickAction ? <div className="ui-card__quick">{quickAction}</div> : null}
       </div>
-      {badge ? <span className="ui-badge">{badge}</span> : null}
-      {cornerAction ? <div className="ui-card__corner">{cornerAction}</div> : null}
       <div className="ui-card__body">
         <h3 className="ui-card__title">
           <Link href={href}>{name}</Link>
         </h3>
-        <p className="ui-price">
-          <span>{price}</span>
-          {originalPrice ? <del>{originalPrice}</del> : null}
-        </p>
-        {outOfStockLabel ? <p className="ui-muted">{outOfStockLabel}</p> : null}
+        {meta ? <p className="ui-card__meta">{meta}</p> : null}
+        <Price value={price} original={originalPrice} />
       </div>
     </article>
   );
@@ -74,8 +133,8 @@ export function ProductCardSkeleton() {
     <div className="ui-card" aria-hidden="true">
       <div className="ui-card__media ui-skeleton" />
       <div className="ui-card__body">
-        <Skeleton width="80%" height="1.1rem" />
-        <Skeleton width="40%" height="1rem" />
+        <Skeleton width="75%" height="1.1rem" />
+        <Skeleton width="35%" height="1rem" />
       </div>
     </div>
   );
@@ -84,13 +143,20 @@ export function ProductCardSkeleton() {
 export interface StateProps {
   kind: 'empty' | 'error' | 'success';
   title: string;
+  text?: string;
   action?: ReactNode;
 }
 
-export function StateMessage({ kind, title, action }: StateProps) {
+const STATE_ICON = { empty: 'package', error: 'alert', success: 'check' } as const;
+
+export function StateMessage({ kind, title, text, action }: StateProps) {
   return (
     <div className="ui-state" data-kind={kind} role={kind === 'error' ? 'alert' : 'status'}>
+      <span className="ui-state__icon">
+        <Icon name={STATE_ICON[kind]} size={28} />
+      </span>
       <p className="ui-state__title">{title}</p>
+      {text ? <p className="ui-state__text">{text}</p> : null}
       {action}
     </div>
   );
