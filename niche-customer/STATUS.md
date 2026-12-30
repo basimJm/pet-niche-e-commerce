@@ -94,3 +94,23 @@ To change: switch the tag cache to `doShardedTagCache` for high load, or add `wi
 
 ## Unfinished or untested
 - Perf was measured only on the mock build (no network backend latency).
+
+## Redesign gate (home + product)
+
+Status: home page, product page, header, announcement bar, footer and a cart drawer are redesigned (meadow theme, wildone-style editorial layout, local photos). Other screens keep the old markup but inherit the new tokens and fonts.
+
+- Hero (photo + sage panel), value strip, 8 photo category tiles, product rails (swipe on phones) / grids, second-image hover on cards, scroll reveals, add-to-cart check feedback + live region + cart drawer (`presentation/cart/`, store in `drawer-store.ts`), perks and delivery accordion, sticky buy box, true RTL.
+- New CSS: `app/styles/{chrome,home,product}.css`. Fonts via next/font mapped in `globals.css`.
+- Review screenshots: `design/gate/` (`node design/gate.mjs`, `BASE=http://localhost:3105`).
+- Not done in the gate: mobile sticky add-to-cart bar, accordions for product details, visual snapshots (not regenerated; run `pnpm e2e:update` after sign-off).
+
+### Decisions (gate)
+- Arabic display face: Noto Serif Arabic is missing from this Next version's font list, so `Noto Naskh Arabic` is used. Change: swap in `src/app/[locale]/layout.tsx` once available.
+- Cart link in the header opens the drawer on a plain click; ctrl/cmd/shift-click still goes to `/cart`. Change: remove the `onClick` in `HeaderActions.tsx`.
+- Footer wordmark is drawn with a CSS pseudo-element so it is not text for contrast checks (decorative).
+- Mock fixtures: 23 products, 8 categories, local photos with `@480/@900` variants; second image travels as `urls.hover` on the mock media.
+
+### Shared requests (gate)
+- API: `CustomerProductCard` has one `image` only. Request an optional second image (e.g. `secondImage` or `images[]`) for the hover crossfade; mocks use `urls.hover` today.
+- `packages/core` `brand.fonts` still names Cairo/Nunito (outdated vs D-15).
+- `public/mock/photos` ships in every build; `test:mock-exclusion` may need to allow or exclude it.

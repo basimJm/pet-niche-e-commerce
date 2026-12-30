@@ -1,0 +1,188 @@
+{
+ "h1": {
+  "font": "Gelica, serif",
+  "size": "60px",
+  "weight": "500",
+  "lh": "60px",
+  "ls": "-0.6px",
+  "color": "rgb(255, 255, 255)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "transition": "all",
+  "radius": "0px"
+ },
+ "h2": {
+  "font": "Gelica, serif",
+  "size": "24px",
+  "weight": "500",
+  "lh": "24px",
+  "ls": "0.16px",
+  "color": "rgb(3, 14, 40)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "transition": "all",
+  "radius": "0px"
+ },
+ "h3": {
+  "font": "Moderat, sans-serif",
+  "size": "16px",
+  "weight": "500",
+  "lh": "24px",
+  "ls": "0.16px",
+  "color": "rgb(3, 14, 40)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "transition": "all",
+  "radius": "0px"
+ },
+ "body": {
+  "font": "Moderat, sans-serif",
+  "size": "16px",
+  "weight": "500",
+  "lh": "24px",
+  "ls": "0.16px",
+  "color": "rgb(3, 14, 40)",
+  "bg": "rgb(254, 253, 253)",
+  "transition": "all",
+  "radius": "0px"
+ },
+ "p": {
+  "font": "Gelica, serif",
+  "size": "32px",
+  "weight": "500",
+  "lh": "40px",
+  "ls": "0.16px",
+  "color": "rgb(255, 255, 255)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "transition": "all",
+  "radius": "0px"
+ },
+ "a": {
+  "font": "Moderat, sans-serif",
+  "size": "16px",
+  "weight": "500",
+  "lh": "24px",
+  "ls": "0.16px",
+  "color": "rgb(3, 14, 40)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "transition": "all",
+  "radius": "0px"
+ },
+ "button": {
+  "font": "Moderat, sans-serif",
+  "size": "16px",
+  "weight": "500",
+  "lh": "24px",
+  "ls": "0.16px",
+  "color": "rgb(3, 14, 40)",
+  "bg": "rgb(176, 199, 250)",
+  "transition": "color 0.15s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.15s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.15s cubic-bezier(0.4, 0, 0.2, 1), text-decoration-color 0.15s cubic-bezier(0.4, 0, 0.2, 1), fill 0.15s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.15s cubic-bezier(0.4, 0, 0.2, 1)",
+  "radius": "4px"
+ },
+ "durations": {
+  "0.01ms": 1,
+  "0.2s": 1,
+  "0.1s": 2
+ },
+ "easings": {
+  "ease-in-out": 1,
+  "ease-out": 2
+ },
+ "vars": ":root { --oke-widget-spaceAbove: 20px; --oke-widget-spaceBelow: 50px; --oke-starRating-spaceAbove: 0; --oke-starRating-spaceBelow: 0; --oke-button-backgroundColor: #b0c7fa; --oke-button-backgroundColorHover: #b0c7fa; --oke-button-backgroundColorActive: #b0c7fa; --oke-button-textColor: #030e28; --oke-button-textColorHover: #030e28; --oke-button-textColorActive: #030e28; --oke-button-borderColor: #fff; --oke-button-borderColorHover: #fff; --oke-button-borderColorActive: #fff; --oke-button-borderRadius: 4px; --oke-button-borderWidth: 1px; --oke-button-fontWeight: 700; --oke-button-fontSize: var(--oke-text-regular,14px); --oke-button-fontFamily: inherit; --oke-border-color: #f7f7f8; --oke-border-width: 1px; --oke-text-primaryColor: #030e28; --oke-text-secondaryColor: #7c7f85; --oke-text-small: 12px; --oke-text-regular: 14px; --oke-text-large: 20px; --oke-text-fontFamily: inherit; --oke-avatar-size: undefined; --oke-avatar-backgroundColor: undefined; --oke-avatar-placeholderTextColor: undefined; --oke-highlightColor: #030e28; --oke-shadingColor: #f7f7f8; --oke-productImageSize: 48px; --oke-attributeBar-shadingColor: #9a9db1; --oke-attributeBar-borderColor: undefined; --oke-attributeBar-backgroundColor: #d3d4dd; --oke-attributeBar-markerColor: #b0c7fa; --oke-filter-backgroundColor: #fff; --oke-filter-backgroundColorActive: #b0c7fa; --oke-filter-borderColor: #b0c7fa; --oke-filter-borderColorActive: #b0c7fa; --oke-filter-textColor: #b0c7fa; --oke-filter-textColorActive: #030e28; --oke-filter-borderRadius: 100px; --oke-filter-searchHighlightColor: #b2f9e9; --oke-mediaGrid-chevronColor: #676986; --oke-stars-foregroundColor: #ffd303; --oke-stars-backgroundColor: #e5e5e5; --oke-stars-borderWidth: 0; } :root { --rc-color: #040404; --rc-active-bg: #efefef; --rc-active-color: #000000; }",
+ "title": "Fable | Fable Pets | Innovative Pet Gear That Solves Real Problems",
+ "sections": [
+  {
+   "tag": "DIV",
+   "cls": "shopify-section shopify-section-vue hero_main_wrapper",
+   "h": 600,
+   "pad": "0px"
+  },
+  {
+   "tag": "SECTION",
+   "cls": "relative hero_main hero-video-section h-600",
+   "h": 600,
+   "pad": "0px"
+  },
+  {
+   "tag": "DIV",
+   "cls": "shopify-section shopify-section-vue",
+   "h": 1130,
+   "pad": "0px"
+  },
+  {
+   "tag": "SECTION",
+   "cls": "relative pt-6 800:px-16 800:pt-3 800:pb-10",
+   "h": 1130,
+   "pad": "12px 64px 40px"
+  },
+  {
+   "tag": "DIV",
+   "cls": "shopify-section shopify-section-vue",
+   "h": 300,
+   "pad": "0px"
+  },
+  {
+   "tag": "SECTION",
+   "cls": "w-full bg-green-200 800:pt-16 800:pb-20 800:px-5 1000:px-16",
+   "h": 300,
+   "pad": "64px 64px 80px"
+  },
+  {
+   "tag": "DIV",
+   "cls": "shopify-section shopify-section-vue",
+   "h": 400,
+   "pad": "0px"
+  },
+  {
+   "tag": "SECTION",
+   "cls": "pt-10 pb-4 800:py-2 px-6 800:px-3.5",
+   "h": 400,
+   "pad": "8px 14px"
+  },
+  {
+   "tag": "DIV",
+   "cls": "shopify-section shopify-section-vue",
+   "h": 657,
+   "pad": "0px"
+  },
+  {
+   "tag": "SECTION",
+   "cls": "relative w-full h-451 600:h-657",
+   "h": 657,
+   "pad": "0px"
+  },
+  {
+   "tag": "DIV",
+   "cls": "shopify-section shopify-section-vue",
+   "h": 818,
+   "pad": "0px"
+  },
+  {
+   "tag": "SECTION",
+   "cls": "w-full bg-green-200 px-6 800:px-10 1000:px-16 testimonial_ma",
+   "h": 818,
+   "pad": "0px 64px 80px"
+  },
+  {
+   "tag": "DIV",
+   "cls": "shopify-section shopify-section-vue",
+   "h": 2238,
+   "pad": "0px"
+  },
+  {
+   "tag": "SECTION",
+   "cls": "relative px-10 1000:px-16",
+   "h": 765,
+   "pad": "0px 64px"
+  },
+  {
+   "tag": "SECTION",
+   "cls": "relative px-10 1000:px-16",
+   "h": 765,
+   "pad": "0px 64px"
+  },
+  {
+   "tag": "DIV",
+   "cls": "shopify-section shopify-section-vue",
+   "h": 540,
+   "pad": "0px"
+  }
+ ]
+}

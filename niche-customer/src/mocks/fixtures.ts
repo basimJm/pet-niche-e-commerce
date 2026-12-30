@@ -4,82 +4,100 @@ type S = components['schemas'];
 
 /** Mock data lives only in this folder; it is imported only when APP_ENV is `mock`. */
 
-const svg = (hue: number, label: string) =>
-  `data:image/svg+xml;utf8,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800"><rect width="800" height="800" fill="hsl(${hue} 55% 82%)"/><circle cx="400" cy="360" r="190" fill="hsl(${hue} 50% 62%)"/><text x="400" y="650" font-size="56" text-anchor="middle" fill="hsl(${hue} 40% 25%)" font-family="sans-serif">${label}</text></svg>`,
-  )}`;
+const PHOTOS = '/mock/photos';
 
-export const image = (id: string, hue: number, label: string): S['ImageMedia'] => {
-  const url = svg(hue, label);
-  return { id, kind: 'image', width: 800, height: 800, urls: { thumb: url, medium: url, large: url } };
-};
+/** Local sample photo in three sizes. `second` is the hover photo (API gap: the card has no second image, see STATUS "Shared requests"). */
+export const photo = (id: string, name: string, second?: string): S['ImageMedia'] => ({
+  id,
+  kind: 'image',
+  width: 1200,
+  height: 1500,
+  urls: {
+    thumb: `${PHOTOS}/${name}@480.webp`,
+    medium: `${PHOTOS}/${name}@900.webp`,
+    large: `${PHOTOS}/${name}.webp`,
+    ...(second ? { hover: `${PHOTOS}/${second}@900.webp` } : {}),
+  },
+});
 
-/** slug, Arabic name, English name, price in fils, hue, category index (0 dogs, 1 cats, 2 birds) */
-const names: [string, string, string, number, number, number][] = [
-  ['dog-food', 'علف كلاب بالدجاج', 'Chicken dog food', 18500, 20, 0],
-  ['cat-tree', 'شجرة تسلّق للقطط', 'Cat climbing tree', 42000, 15, 1],
-  ['leash', 'رباط كلب مريح', 'Comfort dog leash', 6500, 25, 0],
-  ['bird-cage', 'قفص طيور واسع', 'Spacious bird cage', 31000, 30, 2],
-  ['fish-tank', 'حوض أسماك صغير', 'Small fish tank', 27500, 40, 2],
-  ['cat-toy', 'لعبة قطط تفاعلية', 'Interactive cat toy', 4500, 55, 1],
-  ['bed', 'سرير ناعم للحيوانات', 'Soft pet bed', 22000, 65, 0],
-  ['bowl', 'وعاء طعام ستانلس', 'Steel food bowl', 3500, 80, 1],
-  ['dog-collar', 'طوق كلب جلدي', 'Leather dog collar', 7500, 100, 0],
-  ['cat-food', 'علف قطط بالسلمون', 'Salmon cat food', 16500, 120, 1],
-  ['bird-seed', 'بذور طيور مشكلة', 'Mixed bird seed', 5200, 140, 2],
-  ['dog-toy', 'عظمة مطاطية للكلاب', 'Rubber dog bone', 3900, 160, 0],
-  ['cat-litter', 'رمل قطط ناعم', 'Fine cat litter', 8800, 180, 1],
-  ['bird-perch', 'عود جلوس للطيور', 'Bird perch', 2800, 200, 2],
-  ['dog-coat', 'معطف شتوي للكلاب', 'Winter dog coat', 15500, 220, 0],
-  ['cat-bed', 'سرير قطط دائري', 'Round cat bed', 12500, 240, 1],
-  ['dog-shampoo', 'شامبو كلاب لطيف', 'Gentle dog shampoo', 6100, 260, 0],
-  ['cat-scratcher', 'خدّاشة قطط كرتون', 'Cardboard cat scratcher', 4200, 280, 1],
-  ['bird-toy', 'لعبة طيور بجرس', 'Bird bell toy', 2400, 300, 2],
-  ['dog-bowl', 'وعاء ماء متنقل', 'Travel water bowl', 4800, 320, 0],
-  ['cat-carrier', 'حقيبة نقل للقطط', 'Cat carrier', 24500, 340, 1],
-  ['dog-treats', 'مكافآت تدريب للكلاب', 'Dog training treats', 3300, 10, 0],
-  ['fish-food', 'طعام أسماك مجفف', 'Dried fish food', 2100, 50, 2],
-  ['cat-brush', 'فرشاة قطط', 'Cat grooming brush', 3600, 90, 1],
-].map((row) => row as [string, string, string, number, number, number]);
+/** slug, Arabic name, English name, price in fils, category index (1-8), photo base name (suffix -1 and -2 are the two views) */
+const names: [string, string, string, number, number, string][] = [
+  ['dog-food', 'علف كلاب بالدجاج', 'Chicken dog food', 18500, 1, 'dog-food-kibble'],
+  ['cat-tree', 'شجرة تسلّق للقطط', 'Cat climbing tree', 42000, 6, 'cat-tree'],
+  ['leash', 'رباط كلب برتقالي', 'Comfort dog leash', 6500, 5, 'red-leash'],
+  ['dog-food-raw', 'طعام كلاب طازج', 'Fresh dog food', 21000, 1, 'dog-food-raw'],
+  ['cat-bowl', 'وعاء قطط سيراميك', 'Ceramic cat bowl', 3900, 7, 'cat-bowl-ceramic'],
+  ['cat-toy', 'عصا لعب للقطط', 'Cat wand toy', 4500, 4, 'cat-wand-toy'],
+  ['bed', 'سرير كلاب من القش', 'Woven dog bed', 22000, 6, 'dog-bed-wicker'],
+  ['cat-food', 'علف قطط بالسلمون', 'Salmon cat food', 16500, 2, 'cat-food-kibble'],
+  ['dog-collar', 'طوق كلب جلدي', 'Leather dog collar', 7500, 5, 'leather-collar'],
+  ['cat-treats', 'مكافآت قطط مقرمشة', 'Crunchy cat treats', 2900, 3, 'cat-treats'],
+  ['dog-toy', 'عظمة مطاطية للكلاب', 'Rubber dog bone', 3900, 4, 'dog-rubber-bone'],
+  ['dog-bed', 'سرير كلاب مريح', 'Cloud dog bed', 31000, 6, 'dog-bed-blue'],
+  ['cat-ball', 'كرة لعب للقطط', 'Cat play ball', 2600, 4, 'cat-ball-toy'],
+  ['dog-plush', 'دمية قطنية للكلاب', 'Plush dog toy', 3400, 4, 'dog-plush-toy'],
+  ['harness', 'حزام صدر مبطّن', 'Padded dog harness', 11500, 5, 'blue-harness'],
+  ['cat-bed', 'سرير قطط دائري', 'Round cat bed', 12500, 6, 'cat-bed-plush'],
+  ['dog-grooming', 'مقص تجميل للكلاب', 'Grooming scissors', 6100, 8, 'grooming-trim'],
+  ['cat-bed-wicker', 'سلة نوم للقطط', 'Woven cat basket', 14500, 6, 'cat-bed-wicker'],
+  ['dog-rope', 'لعبة حبل للكلاب', 'Rope dog toy', 3200, 4, 'dog-rope-toy'],
+  ['dog-bowl', 'وعاء ماء متنقل', 'Travel water bowl', 4800, 7, 'travel-bowl'],
+  ['dog-collar-red', 'طوق كلب أحمر', 'Red dog collar', 5200, 5, 'red-collar'],
+  ['dog-treats', 'بسكويت للكلاب', 'Dog biscuits', 3300, 3, 'dog-biscuits'],
+  ['dog-treat-pouch', 'عظام الجبن والبيكون', 'Cheese and bacon bones', 4100, 3, 'dog-treat-pouch'],
+];
 
-export const products: S['CustomerProductCard'][] = names.map(([slug, ar, en, price, hue, category], index) => ({
+const baseOf = (slug: string) => names.find((n) => n[0] === slug)?.[5] as string;
+const cardImage = (id: string, base: string) => photo(id, `${base}-1`, `${base}-2`);
+
+export const products: S['CustomerProductCard'][] = names.map(([slug, ar, en, price, category, base], index) => ({
   id: `mock-product-${index + 1}`,
   slug,
   name: { ar, en },
-  categoryId: `mock-category-${category + 1}`,
+  categoryId: `mock-category-${category}`,
   inStock: index !== 5,
   price,
   salePrice: index % 3 === 0 ? Math.round(price * 0.85) : price,
   onSale: index % 3 === 0,
   rating: { average: 4 + (index % 2) * 0.5, count: 12 + index * 3 },
-  image: image(`mock-image-${index + 1}`, hue, en),
+  image: cardImage(`mock-image-${index + 1}`, base),
 }));
 
+const category = (n: number, slug: string, ar: string, en: string, textAr: string, textEn: string, file: string): S['CustomerCategory'] => ({
+  id: `mock-category-${n}`,
+  slug,
+  name: { ar, en },
+  description: { ar: textAr, en: textEn },
+  image: photo(`mock-cat-${n}`, file),
+});
+
 export const categories: S['CustomerCategory'][] = [
-  { id: 'mock-category-1', slug: 'dogs', name: { ar: 'كلاب', en: 'Dogs' }, description: { ar: 'كل ما يخص الكلاب', en: 'Everything for dogs' }, image: image('mock-cat-1', 18, 'Dogs') },
-  { id: 'mock-category-2', slug: 'cats', name: { ar: 'قطط', en: 'Cats' }, description: { ar: 'كل ما يخص القطط', en: 'Everything for cats' }, image: image('mock-cat-2', 200, 'Cats') },
-  { id: 'mock-category-3', slug: 'birds', name: { ar: 'طيور', en: 'Birds' }, description: { ar: 'مستلزمات الطيور', en: 'Bird supplies' }, image: image('mock-cat-3', 90, 'Birds') },
+  category(1, 'dogs', 'طعام الكلاب', 'Dog food', 'طعام جاف وطازج للكلاب', 'Dry and fresh food for dogs', 'category-dog-food'),
+  category(2, 'cats', 'طعام القطط', 'Cat food', 'وجبات متوازنة للقطط', 'Balanced meals for cats', 'category-cat-food'),
+  category(3, 'treats', 'مكافآت', 'Treats', 'مكافآت لذيذة للتدريب', 'Tasty rewards for training', 'category-treats'),
+  category(4, 'toys', 'ألعاب', 'Toys', 'ألعاب للّعب والحركة', 'Toys for play and movement', 'category-toys'),
+  category(5, 'walks', 'للتمشية', 'Walks', 'أطواق وأحزمة وأربطة', 'Collars, harnesses and leashes', 'category-leashes-collars'),
+  category(6, 'beds', 'أسرّة وراحة', 'Beds and rest', 'أماكن نوم دافئة', 'Warm places to sleep', 'category-beds'),
+  category(7, 'bowls', 'أوعية', 'Bowls', 'أوعية طعام وماء', 'Food and water bowls', 'category-bowls'),
+  category(8, 'grooming', 'عناية وتجميل', 'Grooming', 'أدوات العناية بالفرو', 'Tools for a happy coat', 'category-grooming'),
 ];
 
 export const banners: S['CustomerBanner'][] = [
   {
     id: 'mock-banner-1',
-    title: { ar: 'خصم على أعلاف الكلاب', en: 'Savings on dog food' },
-    subtitle: { ar: 'لفترة محدودة', en: 'For a limited time' },
-    image: image('mock-banner-image-1', 30, 'Sale'),
+    title: { ar: 'كل ما يحبه رفيقك', en: 'Everything your companion loves' },
+    subtitle: { ar: 'طعام وألعاب وراحة مختارة بعناية، تصلك حتى باب البيت.', en: 'Food, toys and comfort picked with care, delivered to your door.' },
+    image: photo('mock-banner-image-1', 'hero-dog-sofa'),
     ctaLabel: { ar: 'تسوّق الآن', en: 'Shop now' },
     ctaLink: '/products',
   },
 ];
 
-const hueOf = (slug: string) => names.find((n) => n[0] === slug)?.[4] as number;
-
 export const productDetail = (idOrSlug: string): S['CustomerProduct'] | null => {
   const card = products.find((p) => p.slug === idOrSlug || p.id === idOrSlug);
   if (!card) return null;
-  const slug = card.slug;
-  const hue = hueOf(slug);
-  const extra = (n: number) => image(`${card.id}-img-${n}`, (hue + 40 * n) % 360, card.name.en);
+  const base = baseOf(card.slug);
+  const view = (n: number) => photo(`${card.id}-img-${n}`, `${base}-${n}`);
   return {
     id: card.id,
     slug: card.slug,
@@ -98,11 +116,11 @@ export const productDetail = (idOrSlug: string): S['CustomerProduct'] | null => 
     rating: card.rating,
     isRecommended: false,
     seo: { title: card.name, description: card.name, keywords: { ar: [], en: [] } },
-    images: [card.image as S['ImageMedia'], extra(1), extra(2)],
+    images: [view(1), view(2), photo(`${card.id}-img-3`, card.slug.startsWith('cat') ? 'hero-cat-window' : 'hero-dog-sofa-alt')],
     video: null,
     variants: [
       { id: `${card.id}-v1`, sku: null, color: { name: { ar: 'بني', en: 'Brown' }, hex: '#8b5a2b' }, size: 'M', inStock: card.inStock, images: [] },
-      { id: `${card.id}-v2`, sku: null, color: { name: { ar: 'رمادي', en: 'Grey' }, hex: '#808080' }, size: 'L', inStock: card.inStock, images: [extra(3)] },
+      { id: `${card.id}-v2`, sku: null, color: { name: { ar: 'رمادي', en: 'Grey' }, hex: '#808080' }, size: 'L', inStock: card.inStock, images: [view(2)] },
       { id: `${card.id}-v3`, sku: null, color: { name: { ar: 'رمادي', en: 'Grey' }, hex: '#808080' }, size: 'XL', inStock: false, images: [] },
     ],
     createdAt: '2026-01-01T00:00:00.000Z',

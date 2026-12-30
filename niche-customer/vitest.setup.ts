@@ -17,6 +17,16 @@ vi.mock('./src/infrastructure/mock-loader', async (importOriginal) => {
   } as typeof actual;
 });
 
+// jsdom has neither; the Reveal component from @niche/ui needs both.
+Object.assign(globalThis, {
+  matchMedia: (query: string) => ({ matches: false, media: query, addEventListener: () => {}, removeEventListener: () => {} }),
+  IntersectionObserver: class {
+    observe() {}
+    disconnect() {}
+    unobserve() {}
+  },
+});
+
 beforeEach(() => {
   nav.pathname = '/en';
   nav.params = {};

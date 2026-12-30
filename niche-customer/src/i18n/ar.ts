@@ -9,14 +9,17 @@ export const ar: Shape<typeof en> = {
     home: 'الرئيسية', shop: 'المتجر', cart: 'السلة', account: 'حسابي', main: 'القائمة الرئيسية', mobile: 'تنقل سريع', wishlist: 'المفضلة',
     notifications: 'الإشعارات', login: 'تسجيل الدخول', orders: 'الطلبات', search: 'بحث', menu: 'القائمة',
   },
-  home: { bestSellers: 'الأكثر مبيعاً', newArrivals: 'وصل حديثاً', recommended: 'مختارات لك', shopNow: 'تسوّق الآن', categories: 'تسوّق حسب الحيوان', seeAll: 'عرض الكل', heroTitle: 'كل ما يحبه حيوانك الأليف', heroSubtitle: 'طعام وألعاب وراحة، مختارة بعناية.' },
+  home: { bestSellers: 'الأكثر مبيعاً', newArrivals: 'وصل حديثاً', recommended: 'مختارات لك', shopNow: 'تسوّق الآن', categories: 'تسوّق حسب الحيوان', seeAll: 'عرض الكل', heroTitle: 'كل ما يحبه حيوانك الأليف', heroSubtitle: 'طعام وألعاب وراحة، مختارة بعناية.', heroEyebrow: 'مستلزمات الحيوانات، بعناية', browse: 'استكشف الأقسام', shopByCategory: 'تسوّق حسب القسم', viewAll: 'عرض الكل',
+    valueDeliveryTitle: 'يصلك حتى الباب', valueDeliveryText: 'توصيل سريع في أنحاء المملكة.', valueCodTitle: 'الدفع عند الاستلام', valueCodText: 'ادفع نقداً عند التسليم، دون بطاقة.',
+    valueQualityTitle: 'مختارة بعناية', valueQualityText: 'طعام وألعاب وراحة نثق بها لحيواناتنا نحن.', },
   product: {
     addToCart: 'أضف إلى السلة', outOfStock: 'نفدت الكمية', from: 'ابتداءً من {price}', buyNow: 'اشترِ الآن', quantity: 'الكمية', variants: 'الخيارات', chooseVariant: 'اختر خياراً',
     added: 'تمت الإضافة إلى السلة', description: 'الوصف', related: 'قد يعجبك أيضاً', gallery: 'صور المنتج', image: 'صورة {n} من {total}', inStock: 'متوفر',
     lowStock: 'بقيت كمية قليلة', reviews: 'التقييمات', noReviews: 'لا توجد تقييمات بعد', reviewsCount: '{count} تقييم', sortNewest: 'الأحدث', sortHighest: 'الأعلى تقييماً', sortLowest: 'الأقل تقييماً',
     allRatings: 'كل التقييمات', stars: '{n} نجوم', loadMore: 'المزيد من التقييمات', save: 'أضف إلى المفضلة', unsave: 'أزل من المفضلة', saved: 'تمت الإضافة إلى المفضلة', unsaved: 'تمت الإزالة من المفضلة',
     unavailable: 'غير متوفر', maxQuantity: 'يمكنك إضافة حتى {max} من هذا المنتج', sale: 'تخفيض', rating: 'التقييم {average} من 5', writeReview: 'اكتب تقييماً', editReview: 'عدّل تقييمك',
-    yourRating: 'تقييمك', yourComment: 'تعليقك', submitReview: 'احفظ التقييم', reviewSaved: 'شكراً، تم حفظ تقييمك', verified: 'عملية شراء موثقة',
+    yourRating: 'تقييمك', yourComment: 'تعليقك', submitReview: 'احفظ التقييم', reviewSaved: 'شكراً، تم حفظ تقييمك', verified: 'عملية شراء موثقة', perkDelivery: 'توصيل سريع', perkCod: 'الدفع عند الاستلام', perkQuality: 'مختارة بعناية', delivery: 'التوصيل والدفع',
+    deliveryText: 'نوصل إلى باب بيتك. ادفع نقداً عند وصول طلبك.',
   },
   catalog: {
     title: 'كل المنتجات', category: 'الفئة', results: '{count} منتج', sort: 'ترتيب حسب', sortNewest: 'الأحدث', sortPriceAsc: 'السعر: من الأقل إلى الأعلى', sortPriceDesc: 'السعر: من الأعلى إلى الأقل',
@@ -40,7 +43,7 @@ export const ar: Shape<typeof en> = {
     title: 'سلتك', empty: 'سلتك فارغة', emptyText: 'أضف ما سيحبه حيوانك الأليف.', continue: 'تابع التسوق', remove: 'إزالة', removed: 'تمت الإزالة من السلة', clear: 'إفراغ السلة',
     cleared: 'أصبحت سلتك فارغة', quantity: 'كمية {name}', increase: 'زيادة الكمية', decrease: 'إنقاص الكمية', subtotal: 'المجموع الفرعي', delivery: 'التوصيل', deliveryAtCheckout: 'يُحسب عند إتمام الطلب',
     total: 'الإجمالي', checkout: 'إتمام الطلب', summary: 'ملخص الطلب', issueOutOfStock: 'نفدت الكمية', issueLimited: 'المتاح {max} فقط', issueUnavailable: 'لم يعد متوفراً', fix: 'عالج العناصر المظللة للمتابعة',
-    minOrder: 'الحد الأدنى للطلب {amount}', items: '{count} عناصر', itemsOne: 'عنصر واحد', updated: 'تم تحديث السلة', open: 'افتح السلة',
+    minOrder: 'الحد الأدنى للطلب {amount}', items: '{count} عناصر', itemsOne: 'عنصر واحد', updated: 'تم تحديث السلة', open: 'افتح السلة', drawerTitle: 'سلتك', viewCart: 'عرض السلة', drawerEmpty: 'لا شيء هنا بعد', justAdded: 'أُضيف للتو',
   },
   checkout: {
     title: 'إتمام الطلب', address: 'عنوان التوصيل', chooseAddress: 'اختر عنواناً', newAddress: 'أضف عنواناً جديداً', payment: 'الدفع', cod: 'الدفع عند الاستلام', codText: 'ادفع للسائق عند وصول طلبك.',
@@ -69,6 +72,7 @@ export const ar: Shape<typeof en> = {
     title: 'الإشعارات', empty: 'لا توجد إشعارات', emptyText: 'ستظهر هنا تحديثات الطلبات والعروض.', markAll: 'تعليم الكل كمقروء', unread: '{count} غير مقروء', markRead: 'تعليم كمقروء', allRead: 'لا جديد',
   },
   reviews: { title: 'تقييماتي', empty: 'لا توجد تقييمات بعد', emptyText: 'قيّم المنتجات التي اشتريتها لمساعدة غيرك من محبي الحيوانات.', edit: 'تعديل', forProduct: 'تقييم {name}', unavailable: 'هذا المنتج لم يعد متاحاً' },
+  chrome: { announcement: 'الدفع عند الاستلام، يصلك حتى الباب', brandHome: '{name}: الرئيسية', close: 'إغلاق', },
   pages: { title: 'معلومات', notFound: 'الصفحة غير موجودة', footer: 'معلومات', unsafeLink: 'تمت إزالة الرابط' },
   footer: { rights: 'جميع الحقوق محفوظة', shop: 'المتجر', help: 'مساعدة', tagline: 'كل ما تحتاجه لحيواناتك الأليفة.' },
   states: {

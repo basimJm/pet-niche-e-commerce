@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import type { Locale } from '@niche/core';
-import { Button, StateMessage } from '@niche/ui';
+import { Button, Icon, StateMessage } from '@niche/ui';
 import { translate } from '@/i18n';
 import { errorMessage } from '../../application/errors';
 import { defaultVariant, galleryFor, quantityOptions, variantLabel } from '../../domain/product';
@@ -11,6 +11,7 @@ import type { Product } from '../../domain/types';
 import { settings } from '../../infrastructure/settings';
 import { money } from '../view-models';
 import { useAuth, useCart, useToast } from '../providers/AppProviders';
+import { useCartDrawer } from '../cart/drawer-store';
 import { WishlistButton } from '../WishlistButton';
 import { Gallery } from './Gallery';
 import { Stars } from './Stars';
@@ -22,6 +23,8 @@ export function ProductPurchase({ product, locale, maxQuantity = settings.quanti
   const auth = useAuth();
   const cart = useCart();
   const toast = useToast();
+  const drawer = useCartDrawer();
+  const [added, setAdded] = useState(false);
   const [variantId, setVariantId] = useState(defaultVariant(product)?.id ?? null);
   const [quantity, setQuantity] = useState(1);
   const [error, setError] = useState<string | null>(null);
@@ -40,9 +43,12 @@ export function ProductPurchase({ product, locale, maxQuantity = settings.quanti
     if (auth.status !== 'authed') return needLogin();
     setPending('cart');
     setError(null);
+    setAdded(false);
     try {
       await cart.add(product.id, picked.id, quantity);
       toast(t('product.added'));
+      setAdded(true);
+      drawer.show();
     } catch (e) {
       setError(errorMessage(locale, e));
     } finally {
@@ -109,17 +115,33 @@ export function ProductPurchase({ product, locale, maxQuantity = settings.quanti
             ) : null}
             <div className="detail__actions">
               <Button variant="primary" disabled={!canBuy || pending !== null || cart.busy} onClick={addToCart}>
-                {t('product.addToCart')}
+                {added ? <Icon name="check" size={18} /> : null}
+                {added ? t('cart.justAdded') : t('product.addToCart')}
               </Button>
               <Button disabled={!canBuy || pending !== null} onClick={buyNow}>
                 {t('product.buyNow')}
               </Button>
             </div>
+            <p className="ui-visually-hidden" role="status">
+              {added ? t('product.added') : ''}
+            </p>
             {!variant && product.variants.length > 0 ? <p className="ui-muted">{t('product.chooseVariant')}</p> : null}
           </>
         ) : (
           <StateMessage kind="empty" title={t('product.outOfStock')} />
         )}
+        <ul className="perks">
+          {(['Delivery', 'Cod', 'Quality'] as const).map((key) => (
+            <li key={key}>
+              <Icon name={key === 'Delivery' ? 'truck' : key === 'Cod' ? 'tag' : 'shield'} size={20} />
+              <span>{t(`product.perk${key}`)}</span>
+            </li>
+          ))}
+        </ul>
+        <details className="accordion">
+          <summary>{t('product.delivery')}</summary>
+          <p>{t('product.deliveryText')}</p>
+        </details>
       </div>
     </article>
   );
