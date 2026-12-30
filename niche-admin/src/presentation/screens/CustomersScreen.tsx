@@ -83,7 +83,7 @@ export function CustomerDetailScreen({ id }: { id: string }) {
               actions={
                 <>
                   <StatusBadge status={customer.status} />
-                  <Button data-danger={blocked ? undefined : true} onClick={() => setDialog(true)}>
+                  <Button variant={blocked ? undefined : 'danger'} onClick={() => setDialog(true)}>
                     {t(blocked ? 'admin.customers.unblock' : 'admin.customers.block')}
                   </Button>
                 </>

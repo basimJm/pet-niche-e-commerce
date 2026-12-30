@@ -16,6 +16,8 @@ export interface Column<T> {
   /** API sort key; makes the header a sort button. */
   sort?: string;
   render: (row: T) => ReactNode;
+  /** Right-aligned tabular figures (mirrored in RTL). */
+  numeric?: boolean;
 }
 
 export interface FilterSpec {
@@ -50,7 +52,8 @@ export interface DataTableProps<T> {
   columns: Column<T>[];
   rowKey: (row: T) => string;
   sort: string | null;
-  onSort: (key: string) => void;
+  /** Without a handler the headers are plain text (read-only tables). */
+  onSort?: (key: string) => void;
   actions?: (row: T) => ReactNode;
   caption: string;
   busy?: boolean;
@@ -66,8 +69,8 @@ export function DataTable<T>({ rows, columns, rowKey, sort, onSort, actions, cap
         <thead>
           <tr>
             {columns.map((column) => (
-              <th key={column.key} scope="col" aria-sort={column.sort ? sortDirection(sort, column.sort) : undefined}>
-                {column.sort ? (
+              <th key={column.key} scope="col" data-num={column.numeric || undefined} aria-sort={column.sort && onSort ? sortDirection(sort, column.sort) : undefined}>
+                {column.sort && onSort ? (
                   <button type="button" className="link-button" aria-label={t('admin.common.sortBy', { column: t(column.header) })} onClick={() => onSort(column.sort as string)}>
                     {t(column.header)}
                     <span aria-hidden="true">{sortDirection(sort, column.sort) === 'ascending' ? ' ▲' : sortDirection(sort, column.sort) === 'descending' ? ' ▼' : ''}</span>
@@ -84,7 +87,9 @@ export function DataTable<T>({ rows, columns, rowKey, sort, onSort, actions, cap
           {rows.map((row) => (
             <tr key={rowKey(row)}>
               {columns.map((column) => (
-                <td key={column.key}>{column.render(row)}</td>
+                <td key={column.key} data-num={column.numeric || undefined}>
+                  {column.render(row)}
+                </td>
               ))}
               {actions ? <td className="table__actions">{actions(row)}</td> : null}
             </tr>

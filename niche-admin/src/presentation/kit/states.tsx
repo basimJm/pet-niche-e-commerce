@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { isApiError, NetworkError } from '@niche/core';
-import { Button, Skeleton, StateMessage } from '@niche/ui';
+import { Button, Skeleton, StateMessage, Tag } from '@niche/ui';
 import type { ReactNode } from 'react';
 import { useLocale } from '../context';
 
@@ -52,17 +52,20 @@ export function AsyncView<T>({ state, children, rows }: { state: { status: strin
   return <LoadingState rows={rows} />;
 }
 
-export function PageHeader({ title, back, actions, level = 1 }: { title: string; back?: { href: string; label: string }; actions?: ReactNode; level?: 1 | 2 }) {
+export function PageHeader({ title, back, actions, meta, level = 1 }: { title: string; back?: { href: string; label: string }; actions?: ReactNode; meta?: ReactNode; level?: 1 | 2 }) {
   const Heading = `h${level}` as const;
   return (
     <header className="page-head">
-      <div>
+      <div className="page-head__main">
         {back ? (
           <Link className="page-head__back" href={back.href}>
             {back.label}
           </Link>
         ) : null}
-        <Heading>{title}</Heading>
+        <div className="page-head__title">
+          <Heading>{title}</Heading>
+          {meta}
+        </div>
       </div>
       {actions ? <div className="page-head__actions">{actions}</div> : null}
     </header>
@@ -71,10 +74,13 @@ export function PageHeader({ title, back, actions, level = 1 }: { title: string;
 
 export type Tone = 'neutral' | 'good' | 'warn' | 'bad' | 'info';
 
+const TAG_TONE = { neutral: 'neutral', good: 'success', warn: 'warning', bad: 'danger', info: 'info' } as const;
+
+/** Status pill: the domain tones map onto the shared Tag; the dot keeps the state readable without colour alone. */
 export function Badge({ tone = 'neutral', children }: { tone?: Tone; children: ReactNode }) {
   return (
-    <span className="badge" data-tone={tone}>
+    <Tag tone={TAG_TONE[tone]} dot>
       {children}
-    </span>
+    </Tag>
   );
 }

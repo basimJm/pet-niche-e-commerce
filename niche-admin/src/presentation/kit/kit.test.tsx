@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { ApiError, NetworkError } from '@niche/core';
@@ -6,7 +6,7 @@ import type { AdminGateway } from '../../application/ports';
 import { adminGateway } from '../../infrastructure/api';
 import { renderApp } from '../../testing/render';
 import { useToast } from '../context';
-import { BarList, LineChart, scale } from './Charts';
+import { BarList, LineChart, scale, Sparkline, sparkPoints } from './Charts';
 import { DataList, DataTable, type Column } from './DataTable';
 import { FormDialog } from './Form';
 import { Modal } from './Modal';
@@ -232,7 +232,7 @@ describe('states and toasts', () => {
     expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
     expect(screen.getByText('Custom')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/en');
-    expect(screen.getByText('fine')).toHaveAttribute('data-tone', 'good');
+    expect(screen.getByText('fine')).toHaveAttribute('data-tone', 'success');
   });
 
   it('AsyncView and useAsync load, fail, reload and ignore stale results', async () => {
@@ -290,11 +290,20 @@ describe('charts and range', () => {
     expect(scale([5], 1, 0)).toEqual([[300, 172]]);
   });
 
+  it('draws sparklines between min and max, flat or single values mid-height, and nothing for fewer than two points', () => {
+    expect(sparkPoints([0, 10])).toEqual([[0, 26], [100, 2]]);
+    expect(sparkPoints([4, 4])).toEqual([[0, 14], [100, 14]]);
+    expect(sparkPoints([4])).toEqual([[50, 14]]);
+    expect(render(<Sparkline values={[1]} />).container.querySelector('svg')).toBeNull();
+    expect(render(<Sparkline values={[1, 3, 2]} />).container.querySelector('.spark__line')).not.toBeNull();
+  });
+
   it('renders line and bar charts with a data table', async () => {
     await renderApp(
       <>
         <LineChart title="Revenue" tableLabel="Data" format={(v) => `${v} JOD`} series={[{ name: 'A', tone: 0, points: [{ label: 'd1', value: 1 }, { label: 'd2', value: 2 }] }, { name: 'B', tone: 1, points: [{ label: 'd1', value: 3 }] }]} />
         <LineChart title="None" tableLabel="Data" format={String} series={[]} />
+        <LineChart title="One" tableLabel="Data" format={String} series={[{ name: 'S', tone: 0, points: [{ label: 'd1', value: 1 }] }]} />
         <BarList title="Top" format={String} points={[{ label: 'x', value: 4 }, { label: 'y', value: 2 }]}>
           <p>extra</p>
         </BarList>

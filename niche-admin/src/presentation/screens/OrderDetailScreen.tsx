@@ -12,6 +12,7 @@ import { Modal } from '../kit/Modal';
 import { useOptions } from '../kit/options';
 import { AsyncView, Badge, PageHeader, useErrorText } from '../kit/states';
 import { useAsync } from '../kit/useAsync';
+import { Thumb } from './crud';
 import { StatusBadge } from './OrdersScreen';
 
 type S = AdminComponents['schemas'];
@@ -136,28 +137,37 @@ function SwitchDialog({ order, onDone, onClose }: { order: Order; onDone: () => 
 function Items({ order }: { order: Order }) {
   const { t, text, money: format } = useLocale();
   return (
-    <section className="panel panel--wide" aria-labelledby="order-items">
+    <section className="panel" aria-labelledby="order-items">
       <h2 id="order-items">{t('admin.orders.items')}</h2>
       <div className="table-wrap" tabIndex={0} role="region" aria-label={t('admin.orders.items')}>
         <table className="table">
           <thead>
             <tr>
               <th scope="col">{t('admin.orders.item')}</th>
-              <th scope="col">{t('admin.orders.qty')}</th>
-              <th scope="col">{t('admin.orders.price')}</th>
-              <th scope="col">{t('admin.orders.supplierCost')}</th>
+              <th scope="col" data-num="true">{t('admin.orders.qty')}</th>
+              <th scope="col" data-num="true">{t('admin.orders.price')}</th>
+              <th scope="col" data-num="true">{t('admin.orders.supplierCost')}</th>
             </tr>
           </thead>
           <tbody>
             {order.items.map((item) => (
               <tr key={item.id}>
                 <td>
-                  {text(item.name)}
-                  {item.variantLabel?.sku ? <small className="muted"> <bdi>{item.variantLabel.sku}</bdi></small> : null}
+                  <div className="item">
+                    <Thumb media={item.image} />
+                    <div className="cell-stack">
+                      <span>{text(item.name)}</span>
+                      <small className="muted">
+                        {item.variantLabel?.sku ? <bdi>{item.variantLabel.sku}</bdi> : null}
+                        {item.variantLabel?.sku ? ' · ' : null}
+                        {item.stockHeld ? t('admin.orders.stockHeld') : t('admin.orders.stockFree')}
+                      </small>
+                    </div>
+                  </div>
                 </td>
-                <td className="num">{item.quantity}</td>
-                <td className="num">{format(item.salePrice)}</td>
-                <td className="num">{format(item.supplierCost)}</td>
+                <td data-num="true">{item.quantity}</td>
+                <td data-num="true">{format(item.salePrice)}</td>
+                <td data-num="true">{format(item.supplierCost)}</td>
               </tr>
             ))}
           </tbody>
@@ -183,7 +193,7 @@ function Money({ order }: { order: Order }) {
       <h2 id="order-money">{t('admin.orders.money')}</h2>
       <dl className="facts">
         {rows.map(([label, value]) => (
-          <div key={label} className="facts__row">
+          <div key={label} className="facts__row" data-strong={label === 'admin.common.total' || undefined}>
             <dt>{t(label)}</dt>
             <dd className="num">{format(value)}</dd>
           </div>
@@ -249,9 +259,9 @@ function Delivery({ order, companies }: { order: Order; companies: Option[] }) {
 function Timeline({ order }: { order: Order }) {
   const { t, date } = useLocale();
   return (
-    <section className="panel panel--wide" aria-labelledby="order-timeline">
+    <section className="panel" aria-labelledby="order-timeline">
       <h2 id="order-timeline">{t('admin.orders.timeline')}</h2>
-      <ol className="timeline">
+      <ol className="ui-timeline">
         {[...order.timeline].reverse().map((entry) => (
           <li key={entry.id}>
             <span>
@@ -345,16 +355,11 @@ export function OrderView({ order, reload }: { order: Order; reload: () => void 
   const flow = FLOW[order.status];
   return (
     <div className="stack">
-      <div className="detail">
-        <section className="panel panel--wide" aria-labelledby="order-actions">
+      <div className="order-layout">
+        <div className="order-side">
+        <section className="panel" aria-labelledby="order-actions">
           <h2 id="order-actions">{t('admin.orders.actions')}</h2>
           <dl className="facts">
-            <div className="facts__row">
-              <dt>{t('admin.common.status')}</dt>
-              <dd>
-                <StatusBadge status={order.status} />
-              </dd>
-            </div>
             <div className="facts__row">
               <dt>{t('admin.orders.customer')}</dt>
               <dd>
@@ -379,7 +384,7 @@ export function OrderView({ order, reload }: { order: Order; reload: () => void 
           </dl>
           <div className="actions">
             {flow.map((action) => (
-              <Button key={action.to} variant={action.tone === 'primary' ? 'primary' : undefined} data-danger={action.tone === 'danger' || undefined} onClick={() => setDialog({ kind: 'transition', action })}>
+              <Button key={action.to} variant={action.tone === 'primary' ? 'primary' : action.tone === 'danger' ? 'danger' : undefined} onClick={() => setDialog({ kind: 'transition', action })}>
                 {t('admin.orders.moveTo', { status: t(`admin.status.${action.to}` as MessageKey) })}
               </Button>
             ))}
@@ -412,9 +417,12 @@ export function OrderView({ order, reload }: { order: Order; reload: () => void 
         <Money order={order} />
         <Delivery order={order} companies={companies} />
         <Refunds order={order} />
-        <Notes order={order} reload={reload} />
-        <Items order={order} />
-        <Timeline order={order} />
+        </div>
+        <div className="order-main">
+          <Items order={order} />
+          <Timeline order={order} />
+          <Notes order={order} reload={reload} />
+        </div>
       </div>
       {dialog?.kind === 'transition' ? (
         <FormDialog
@@ -486,7 +494,11 @@ export function OrderDetailScreen({ id }: { id: string }) {
   const state = useAsync(() => gateway.get<Order>(`/orders/${id}`), [id]);
   return (
     <>
-      <PageHeader title={state.data?.orderNumber ?? id} back={{ href: href('/orders'), label: t('admin.nav.orders') }} />
+      <PageHeader
+        title={state.data?.orderNumber ?? id}
+        back={{ href: href('/orders'), label: t('admin.nav.orders') }}
+        meta={state.data ? <StatusBadge status={state.data.status} /> : undefined}
+      />
       <AsyncView state={state} rows={8}>
         {(order) => <OrderView order={order} reload={state.reload} />}
       </AsyncView>

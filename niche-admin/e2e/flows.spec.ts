@@ -70,7 +70,7 @@ test('sidebar navigates and switches language', async ({ page, context }) => {
     await expect(async () => {
       const toggle = page.getByRole('button', { name: menu });
       if ((await toggle.isVisible()) && (await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click();
-      await expect(page.getByRole('link', { name: link })).toBeVisible({ timeout: 1000 });
+      await expect(page.getByRole('link', { name: link, exact: true })).toBeVisible({ timeout: 1000 });
     }).toPass();
   };
   await reveal('Orders', 'Menu');

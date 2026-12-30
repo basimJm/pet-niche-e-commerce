@@ -269,7 +269,7 @@ function ProductEditor({ product, reload }: { product: Product | null; reload: (
               </Button>
             ))}
             {product.status === 'draft' ? (
-              <Button data-danger onClick={() => setDialog({ kind: 'delete' })}>
+              <Button variant="danger" onClick={() => setDialog({ kind: 'delete' })}>
                 {t('admin.common.delete')}
               </Button>
             ) : null}

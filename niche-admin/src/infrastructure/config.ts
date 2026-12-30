@@ -14,6 +14,7 @@ export const ui = {
   pageSize: 20,
   maxUploadBytes: 5 * 1024 * 1024,
   recentDays: 30,
+  recentOrders: 6,
   maxChartRows: 8,
   optionsLimit: 100,
   versionPollMs: 60_000,

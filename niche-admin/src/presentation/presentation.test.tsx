@@ -7,7 +7,7 @@ import { navigationMock } from '../testing/navigation';
 import { renderApp } from '../testing/render';
 import { AdminFrame, currentSection } from './AdminShell';
 import { LoginForm } from './LoginForm';
-import { DashboardScreen } from './screens/DashboardScreen';
+import { Attention, DashboardScreen, RecentOrders } from './screens/DashboardScreen';
 
 describe('navigation', () => {
   it('has unique ids and a translation in both languages for every item', () => {
@@ -48,8 +48,50 @@ describe('AdminFrame (route guard and shell)', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
       expect(screen.getByRole('button', { name: 'Menu' })).toHaveAttribute('aria-expanded', 'true');
     });
+    fireEvent.click(document.querySelector('.shell__scrim') as HTMLElement);
+    expect(screen.getByRole('button', { name: 'Menu' })).toHaveAttribute('aria-expanded', 'false');
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
     await waitFor(() => expect(navigationMock.router.replace).toHaveBeenCalledWith('/en/login'));
+  });
+
+  it('opens the command palette with Ctrl+K, filters, moves, opens a section and closes with Escape', async () => {
+    navigationMock.pathname = '/en';
+    await renderApp(<AdminFrame brand={defaultBrand}>child</AdminFrame>);
+    await screen.findByText('child');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.keyDown(document, { key: 'x' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.keyDown(document, { key: 'k', ctrlKey: true });
+    const box = screen.getByRole('combobox');
+    expect(screen.getAllByRole('option')).toHaveLength(NAVIGATION.length);
+    fireEvent.change(box, { target: { value: 'ord' } });
+    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Orders']);
+    fireEvent.keyDown(box, { key: 'ArrowDown' });
+    fireEvent.keyDown(box, { key: 'ArrowUp' });
+    fireEvent.keyDown(box, { key: 'x' });
+    fireEvent.keyDown(box, { key: 'Tab' });
+    fireEvent.keyDown(box, { key: 'Enter' });
+    expect(navigationMock.router.push).toHaveBeenCalledWith('/en/orders');
+    expect(screen.queryByRole('dialog')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: /Search or jump to/ }));
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'zzz' } });
+    expect(screen.getByText('Nothing matches')).toBeInTheDocument();
+    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Enter' });
+    expect(navigationMock.router.push).toHaveBeenCalledTimes(1);
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: '' } });
+    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowDown' });
+    fireEvent.mouseEnter(screen.getAllByRole('option')[2] as HTMLElement);
+    fireEvent.click(screen.getAllByRole('option')[2] as HTMLElement);
+    expect(navigationMock.router.push).toHaveBeenCalledTimes(2);
+    fireEvent.click(screen.getByRole('button', { name: /Search or jump to/ }));
+    fireEvent.mouseDown(screen.getByRole('dialog'));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Search or jump to/ }));
+    fireEvent.mouseDown(document.querySelector('.palette-backdrop') as HTMLElement);
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('renders in Arabic', async () => {
@@ -75,6 +117,27 @@ describe('LoginForm', () => {
   it('skips the form when a session already exists', async () => {
     await renderApp(<LoginForm />);
     await waitFor(() => expect(navigationMock.router.replace).toHaveBeenCalledWith('/en'));
+  });
+});
+
+describe('dashboard blocks', () => {
+  const cards = (pending: number, supplier: number, delivery: number) =>
+    ({ revenue: 0, netProfit: 0, orders: { total: 1, delivered: 0, pending, inDelivery: 0 }, pendingSupplierPayments: { count: supplier, amount: 5000 }, pendingDeliverySettlements: { count: delivery, net: 7000 } }) as unknown as Parameters<typeof Attention>[0]['cards'];
+
+  it('lists what needs attention, or says all is clear', async () => {
+    const view = await renderApp(<Attention cards={cards(2, 1, 1)} />);
+    expect(screen.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['/en/orders?status=NEW', '/en/finance', '/en/finance']);
+    view.unmount();
+    await renderApp(<Attention cards={cards(0, 0, 0)} />);
+    expect(screen.getByText('Nothing needs your attention')).toBeInTheDocument();
+  });
+
+  it('shows recent orders, an empty state, and an error', async () => {
+    const view = await renderApp(<RecentOrders />);
+    expect((await screen.findAllByRole('row')).length).toBeGreaterThan(1);
+    view.unmount();
+    await renderApp(<RecentOrders />, { scenario: 'empty' });
+    expect(await screen.findByText('Nothing here yet')).toBeInTheDocument();
   });
 });
 
