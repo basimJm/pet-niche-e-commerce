@@ -73,7 +73,7 @@ export function transition(store: Store, order: Order, body: Body): Response {
   if (to === 'DELIVERY_FAILED' && attempt) Object.assign(attempt, { outcome: 'FAILED', endedAt: iso(0), cost: body.cost ?? attempt.cost });
   if (to === 'SUPPLIER_ASSIGNED') for (const supplier of order.suppliers) supplier.status = 'ASSIGNED';
   if (to === 'RETURNED' && order.status === 'REFUNDED') order.refundedReturnUsed = true;
-  if (['CANCELLED', 'REJECTED', 'RETURNED'].includes(to)) for (const item of order.items) item.stockHeld = false;
+  if (['CANCELLED', 'REJECTED', 'RETURNED'].includes(to)) for (const item of order.items) { item.stockHeld = false; item.stockReserved = false; }
   setStatus(order, to, { reason: body.reason ?? null });
   return ok(order);
 }

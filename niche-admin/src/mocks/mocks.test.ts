@@ -220,6 +220,9 @@ describe('catalog', () => {
     const extra = await post(`/admin/products/${id}/variants`, { quantity: 4, size: 'L' });
     const variantId = extra.body.data.variants[2].id;
     expect((await patch(`/admin/products/${id}/variants/${variantId}`, { quantity: 9 })).body.data.totalQuantity).toBe(14);
+    const byAvailable = (await patch(`/admin/products/${id}/variants/${variantId}`, { available: 4 })).body.data.variants[2];
+    expect([byAvailable.available, byAvailable.quantity, byAvailable.reserved]).toEqual([4, 4, 0]);
+    expect((await patch(`/admin/products/${id}/variants/${variantId}`, { size: 'XL' })).body.data.variants[2]).toMatchObject({ size: 'XL', available: 4 });
     expect((await patch(`/admin/products/${id}/variants/nope`, {})).status).toBe(404);
     expect((await del(`/admin/products/${id}/variants/${variantId}`)).status).toBe(200);
     expect((await del(`/admin/products/${id}/variants/nope`)).status).toBe(404);

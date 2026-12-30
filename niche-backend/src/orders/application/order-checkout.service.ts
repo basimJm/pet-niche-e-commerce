@@ -70,7 +70,15 @@ export class OrderCheckoutService {
         const order = await this.build(customerId, input, orderNumber, now);
         const created = await this.repo.create(order);
         await this.products.adjustStock(
-          created.items.map((item) => ({ productId: item.fulfillProductId, variantId: item.fulfillVariantId, delta: -item.quantity })),
+          created.items.map((item) => ({
+            productId: item.fulfillProductId,
+            variantId: item.fulfillVariantId,
+            delta: -item.quantity,
+            reservedDelta: item.quantity,
+            type: 'reserve' as const,
+            itemId: item.id,
+          })),
+          { orderId: created.id, actor: { type: 'customer', id: customerId } },
         );
         if (!input.buyNow) await this.cart.clear(customerId);
         await this.outbox.append(ORDER_CONFIRMED_EVENT, created.id, { orderId: created.id, orderNumber: created.orderNumber });
@@ -79,11 +87,10 @@ export class OrderCheckoutService {
         return created;
       });
     } catch (error) {
-      // A parallel request with the same key committed first: return its order instead of failing.
-      if ((error as { code?: number }).code === 11000) {
-        const replayed = await this.replayOf(customerId, idempotencyKey, requestHash);
-        if (replayed) return replayed;
-      }
+      // A parallel request with the same key committed first (it may even have taken the last unit,
+      // so this one can fail with any error): return its order instead of failing.
+      const replayed = await this.replayOf(customerId, idempotencyKey, requestHash).catch(() => null);
+      if (replayed) return replayed;
       throw error;
     }
   }
@@ -174,6 +181,7 @@ export class OrderCheckoutService {
       supplierId: product.supplierId,
       supplierCost: product.supplierCost,
       stockHeld: true,
+      stockReserved: true,
       switches: [],
     };
   }

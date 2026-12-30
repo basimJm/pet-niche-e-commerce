@@ -7,6 +7,7 @@ import type { PageRequest, SortSpec } from '../../shared/application/pagination.
 import { AppError, type ErrorDetail } from '../../shared/domain/app-error.js';
 import { slugify } from '../../shared/domain/slug.js';
 import { PUBLIC_STATUSES, type Product, type ProductStatus } from '../domain/product.js';
+import type { StockActor, StockMovement, StockMovementType } from '../domain/stock-movement.js';
 import { discountProblems, publishProblems } from '../domain/rules.js';
 import {
   ProductRepository,
@@ -17,6 +18,7 @@ import {
   type VariantPatch,
 } from './product.repository.js';
 import { ProductChangeNotifier } from './product-change-notifier.js';
+import { StockLedger } from './stock-ledger.js';
 import { SupplierDirectory } from './supplier-directory.js';
 
 export type ProductDraft = Omit<NewProduct, 'slug' | 'status'> & { slug?: string; status?: ProductStatus };
@@ -36,6 +38,7 @@ export class ProductService {
     private readonly suppliers: SupplierDirectory,
     private readonly media: MediaService,
     private readonly notifier: ProductChangeNotifier,
+    private readonly ledger: StockLedger,
     @Inject(UNIT_OF_WORK) private readonly uow: UnitOfWork,
   ) {}
 
@@ -217,18 +220,44 @@ export class ProductService {
     return updated;
   }
 
-  async updateVariant(id: string, variantId: string, patch: VariantPatch): Promise<Product> {
+  /** An edit of `quantity` (the available count) is recorded in the stock ledger; reserved is never edited here. */
+  async updateVariant(id: string, variantId: string, patch: VariantPatch, actor: StockActor = { type: 'admin' }): Promise<Product> {
     const current = await this.get(id);
     if (!current.variants.some((v) => v.id === variantId)) throw new AppError('RESOURCE_NOT_FOUND');
     if (patch.imageIds) this.assertLimits(current.mediaIds, [{ imageIds: patch.imageIds }]);
-    const updated = await this.changing(id, () => this.repo.updateVariant(id, variantId, patch));
+    const updated = await this.changing(id, async () => {
+      // Read inside the transaction: a concurrent order change makes the update retry, so before/after stay exact.
+      const before = patch.quantity === undefined ? undefined : (await this.repo.findById(id))?.variants.find((v) => v.id === variantId);
+      const result = await this.repo.updateVariant(id, variantId, patch);
+      if (result && before && patch.quantity !== undefined && patch.quantity !== before.quantity) {
+        await this.ledger.record([
+          {
+            type: 'admin_adjust',
+            productId: id,
+            variantId,
+            quantity: Math.abs(patch.quantity - before.quantity),
+            availableDelta: patch.quantity - before.quantity,
+            reservedDelta: 0,
+            availableBefore: before.quantity,
+            availableAfter: patch.quantity,
+            reservedBefore: before.reserved,
+            reservedAfter: before.reserved,
+            actor,
+            at: new Date(),
+          },
+        ]);
+      }
+      return result;
+    });
     if (!updated) throw new AppError('RESOURCE_NOT_FOUND');
     return updated;
   }
 
   async removeVariant(id: string, variantId: string): Promise<Product> {
     const current = await this.get(id);
-    if (!current.variants.some((v) => v.id === variantId)) throw new AppError('RESOURCE_NOT_FOUND');
+    const variant = current.variants.find((v) => v.id === variantId);
+    if (!variant) throw new AppError('RESOURCE_NOT_FOUND');
+    if (variant.reserved > 0) throw new AppError('RESOURCE_IN_USE');
     if (current.variants.length === 1) {
       throw new AppError('PRODUCT_INCOMPLETE', { details: [{ field: 'variants', rule: 'arrayMinSize' }] });
     }
@@ -238,22 +267,46 @@ export class ProductService {
   }
 
   /**
-   * Changes variant stock for orders. Decrements are conditional (`INSUFFICIENT_STOCK` instead of
-   * going below zero). Each change queues a search sync, so call it inside the order's transaction.
+   * Changes variant stock for orders and records every change in the stock ledger. Decrements are
+   * conditional (`INSUFFICIENT_STOCK` instead of going below zero) for both the available and the
+   * reserved count. Each change of the available count queues a search sync, so call it inside the
+   * order's transaction.
    */
-  async adjustStock(changes: { productId: string; variantId: string; delta: number }[]): Promise<void> {
+  async adjustStock(
+    changes: { productId: string; variantId: string; delta: number; reservedDelta?: number; type?: StockMovementType; itemId?: string }[],
+    context: { orderId?: string; actor: StockActor; reason?: string },
+    now = new Date(),
+  ): Promise<void> {
     await this.uow.run(async () => {
-      for (const { productId, variantId, delta } of changes) {
-        if (!(await this.repo.adjustVariantStock(productId, variantId, delta))) {
-          if (delta < 0) {
-            const product = await this.repo.findById(productId);
-            const available = product?.variants.find((v) => v.id === variantId)?.quantity ?? 0;
-            throw new AppError('INSUFFICIENT_STOCK', { params: { available } });
-          }
-          throw new AppError('RESOURCE_NOT_FOUND');
+      const movements: StockMovement[] = [];
+      for (const { productId, variantId, delta, reservedDelta = 0, type, itemId } of changes) {
+        const levels = await this.repo.adjustVariantStock(productId, variantId, delta, reservedDelta);
+        if (!levels) {
+          const product = await this.repo.findById(productId);
+          const variant = product?.variants.find((v) => v.id === variantId);
+          if (!variant) throw new AppError('RESOURCE_NOT_FOUND');
+          throw new AppError('INSUFFICIENT_STOCK', { params: { available: variant.quantity } });
         }
-        await this.notifier.productChanged(productId);
+        movements.push({
+          type: type ?? (delta < 0 ? 'reserve' : 'restock'),
+          productId,
+          variantId,
+          orderId: context.orderId,
+          itemId,
+          quantity: Math.max(Math.abs(delta), Math.abs(reservedDelta)),
+          availableDelta: delta,
+          reservedDelta,
+          availableBefore: levels.before.available,
+          availableAfter: levels.after.available,
+          reservedBefore: levels.before.reserved,
+          reservedAfter: levels.after.reserved,
+          actor: context.actor,
+          reason: context.reason,
+          at: now,
+        });
+        if (delta !== 0) await this.notifier.productChanged(productId);
       }
+      await this.ledger.record(movements);
     });
   }
 

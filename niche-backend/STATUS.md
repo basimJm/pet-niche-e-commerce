@@ -27,5 +27,23 @@ Reviewed customer/admin auth, cookies, CORS, rate limits, validation, mass assig
 ## Orders: delivery area (task 9)
 Admin order list, detail and every action response also carry `deliveryAreaName` and `deliveryCityName` (`{ ar, en } | null`, from the order's address snapshot).
 
+## Stock and reliability hardening (task 10)
+Audit (before the work) and result per item. "Done" is updated as each slice lands.
+
+| # | Item | Exists? | Gap | Slice |
+|---|---|---|---|---|
+| 1 | MongoDB production | Only two README lines ("at least 3 members", `mongodump --oplog`) | No scripts, no auth/keyfile/bind/systemd doc, no tested restore, wrong three-member wording | Done: `scripts/mongo-backup.sh`, `mongo-restore.sh`, `mongo-restore-rehearsal.sh` (run locally, passes), PRODUCTION.md |
+| 2 | Reservation per variant | No: only `variant.quantity`, decremented at checkout, restored on cancel via `item.stockHeld` | No `reserved`, no ledger, no migration | Done (slice 2) |
+| 3 | Race tests | Partial (last item, cancel vs reject) | 50 concurrent confirmations, reserved invariants | Done: `test/stock-races.e2e-spec.ts` (two users/last item, 50 concurrent confirmations on 20 units through the use case because the HTTP order limit is per IP, cancel vs admin confirm with ledger check) |
+| 4 | Transactions | Checkout, stock, cart, outbox and idempotency record share one `MongoUnitOfWork` transaction (driver retries transient errors) | No injected-failure test | Done: injected `TransientTransactionError` retried (one order, one ledger row, one event); permanent failure rolls back order, stock, ledger, outbox, key and cart |
+| 5 | Outbox | Unique `_id`, same-transaction append, dispatcher, `requeueStuck` sweeper, exponential retries, idempotent consumers, `GET /admin/outbox/failed`, `POST /admin/outbox/retry`, admin email on permanent failure | No e2e for Redis-down/crash recovery; jobId carries an attempt suffix | Done: e2e for publisher failure then recovery, stale `dispatching` requeue, failed list and retry (repeat-safe). jobId suffix kept (see Decisions). The revalidation publisher has no failure email (not required, not added) |
+| 6 | Idempotency | Key required, unique `{customerId,key}`, request hash, `IDEMPOTENCY_KEY_REUSED`, sequential replay test | No concurrent same-key test; a duplicate losing the last item may get 409 instead of the first order | Fixed: a failed confirm now returns the order of an existing key record; e2e with 8 and 6 concurrent same-key requests (also on the last unit), changed body, missing key, per-customer keys |
+
+### Decisions (for the owner)
+- MongoDB restore needs an auth-less restore node because `--oplogReplay` cannot be combined with namespace filters and the archive carries the users; documented in PRODUCTION.md.
+- Reservations: "confirm order" means the customer checkout (reserve), not the admin CONFIRMED status. `variant.quantity` stays the published available count; `available` and `reserved` are additive. DELIVERED consumes the reservation but keeps `stockHeld` so a later return can restock. RETURNED from DELIVERY_FAILED without restock writes the reservation off (safest). Legacy items without `stockReserved` behave as before until `npm run migrate:reservations` (idempotent) is run. Admin edits `available` as an absolute set (ledger row `admin_adjust`); removing a variant with reserved units is 409 `RESOURCE_IN_USE`. The ledger is readable at `GET /admin/stock-movements`.
+- Outbox BullMQ jobId keeps an attempt suffix (`order-event-<id>-<attempts>`) so retries are not deduplicated by BullMQ; event id stays unique in Mongo.
+- Not tested here: a real off-server copy (rclone/R2), systemd, docker (not installed), a production-sized dump, GitHub Actions.
+
 ## Next
 Owner asks: commit, push `server`, open a PR. Then start the customer and admin apps from [../docs/api/index.md](../docs/api/index.md).

@@ -76,6 +76,8 @@ export class VariantPatchDto {
   @ApiPropertyOptional({ type: ColorDto, nullable: true }) @IsOptional() @ValidateNested() @Type(() => ColorDto) color?: ColorDto | null;
   @ApiPropertyOptional({ nullable: true }) @IsOptional() @IsString() @MaxLength(30) size?: string | null;
   @ApiPropertyOptional({ minimum: 0 }) @IsOptional() @IsInt() @Min(0) @Max(1_000_000) quantity?: number;
+  @ApiPropertyOptional({ minimum: 0, description: 'Alias of `quantity`: the available count. Wins when both are sent. `reserved` cannot be edited.' })
+  @IsOptional() @IsInt() @Min(0) @Max(1_000_000) available?: number;
   @ApiPropertyOptional({ type: [String] }) @IsOptional() @IsArray() @IsMongoId({ each: true }) imageIds?: string[];
 }
 

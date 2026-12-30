@@ -39,6 +39,8 @@ export function adminProductView(product: Product, media: MediaLookup, now = new
       color: v.color ?? null,
       size: v.size ?? null,
       quantity: v.quantity,
+      available: v.quantity,
+      reserved: v.reserved,
       imageIds: v.imageIds,
     })),
     createdAt: product.createdAt.toISOString(),

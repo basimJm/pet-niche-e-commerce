@@ -79,3 +79,24 @@ Every transition, including the customer cancel, is one conditional update on th
 1. **Switch in `SUPPLIER_ASSIGNED`.** A switch is also allowed while the order is `SUPPLIER_ASSIGNED`; the status stays `SUPPLIER_ASSIGNED`. This is the usual case when a supplier declines.
 2. **Stock restore on `CANCELLED`/`REJECTED`.** On by default per item. The admin can turn it off per item with `restockItems: { "<itemId>": false }`. For items whose supplier is `DECLINED` the default is off (send `true` to restore). Restoring happens once: an item is no longer "held" afterwards.
 3. **Customer-facing status never goes backwards after a switch.** The order stores the highest main-flow step the customer has seen. If the customer saw `PREPARING`, a switch that moves the internal status back to `SUPPLIER_ASSIGNED` still shows `PREPARING` and sends no status notification. Explicit admin corrections (`correct-status`) are exempt: they restore the earlier displayed status and notify only when `notify: true`. Side states (`CANCELLED`, `DELIVERY_FAILED`, ...) are always shown as they are.
+
+## 11.9 Stock reservation
+
+Every variant has two counts: `available` (what the storefront and search sell from; stored and returned as `quantity` too) and `reserved` (held for orders that are not delivered yet). Neither is ever negative. Every change writes a row in the stock ledger (`stock_movements`: type, order, item, variant, quantity, available/reserved before and after, actor, time) inside the same transaction.
+
+| Event | available | reserved | Ledger type |
+| --- | --- | --- | --- |
+| Customer confirms the order (conditional on `available >= quantity`, else `409 INSUFFICIENT_STOCK`) | -q | +q | `reserve` |
+| `DELIVERED` | - | -q | `consume` |
+| `CANCELLED` / `REJECTED` with restock (default) | +q | -q | `release` |
+| `CANCELLED` / `REJECTED` without restock (`restockItems[item]=false`, or a declined supplier) | - | -q | `writeoff` |
+| `DELIVERY_FAILED` | - | - | nothing changes: it stays reserved until a retry or the return |
+| `RETURNED` from `DELIVERY_FAILED` with `restock` | +q | -q | `release` |
+| `RETURNED` from `DELIVERY_FAILED` without `restock` | - | -q | `writeoff` |
+| `RETURNED` after delivery with `restock` | +q | - | `restock` |
+| `RETURNED` after delivery without `restock` | - | - | nothing |
+| Supplier switch | old variant as for a cancel (`release`, or `writeoff` when not restoring); new variant -q | new variant +q | `reserve` |
+| `correct-status` | both deltas of the undone change are inverted | | `correction`; refused with `409 CORRECTION_NOT_SAFE` when a guard fails |
+| Admin edits `available` | set to the new value | unchanged | `admin_adjust` |
+
+Admin order items carry `stockReserved`: true while the item sits in `reserved`. The admin edits `available` only (`PATCH /admin/products/:id/variants/:variantId` with `available`, or its alias `quantity`); `reserved` is rejected, and a variant with reserved units cannot be removed (`409 RESOURCE_IN_USE`). Orders created before reservations are converted by `npm run migrate:reservations` (idempotent; it also recomputes `reserved` from the open orders).
