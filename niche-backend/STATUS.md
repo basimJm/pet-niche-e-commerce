@@ -27,5 +27,21 @@ Reviewed customer/admin auth, cookies, CORS, rate limits, validation, mass assig
 ## Orders: delivery area (task 9)
 Admin order list, detail and every action response also carry `deliveryAreaName` and `deliveryCityName` (`{ ar, en } | null`, from the order's address snapshot).
 
+## Stock and reliability hardening (task 10)
+Audit (before the work) and result per item. "Done" is updated as each slice lands.
+
+| # | Item | Exists? | Gap | Slice |
+|---|---|---|---|---|
+| 1 | MongoDB production | Only two README lines ("at least 3 members", `mongodump --oplog`) | No scripts, no auth/keyfile/bind/systemd doc, no tested restore, wrong three-member wording | Done: `scripts/mongo-backup.sh`, `mongo-restore.sh`, `mongo-restore-rehearsal.sh` (run locally, passes), PRODUCTION.md |
+| 2 | Reservation per variant | No: only `variant.quantity`, decremented at checkout, restored on cancel via `item.stockHeld` | No `reserved`, no ledger, no migration | Pending |
+| 3 | Race tests | Partial (last item, cancel vs reject) | 50 concurrent confirmations, reserved invariants | Pending |
+| 4 | Transactions | Checkout, stock, cart, outbox and idempotency record share one `MongoUnitOfWork` transaction (driver retries transient errors) | No injected-failure test | Pending |
+| 5 | Outbox | Unique `_id`, same-transaction append, dispatcher, `requeueStuck` sweeper, exponential retries, idempotent consumers, `GET /admin/outbox/failed`, `POST /admin/outbox/retry`, admin email on permanent failure | No e2e for Redis-down/crash recovery; jobId carries an attempt suffix | Pending |
+| 6 | Idempotency | Key required, unique `{customerId,key}`, request hash, `IDEMPOTENCY_KEY_REUSED`, sequential replay test | No concurrent same-key test; a duplicate losing the last item may get 409 instead of the first order | Pending |
+
+### Decisions (for the owner)
+- MongoDB restore needs an auth-less restore node because `--oplogReplay` cannot be combined with namespace filters and the archive carries the users; documented in PRODUCTION.md.
+- Not tested here: a real off-server copy (rclone/R2), systemd, docker (not installed), a production-sized dump, GitHub Actions.
+
 ## Next
 Owner asks: commit, push `server`, open a PR. Then start the customer and admin apps from [../docs/api/index.md](../docs/api/index.md).
