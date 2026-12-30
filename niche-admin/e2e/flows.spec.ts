@@ -76,7 +76,9 @@ test('sidebar navigates and switches language', async ({ page, context }) => {
     }).toPass();
   };
   await reveal('Orders', 'Menu');
-  if (await page.locator('.shell__scrim[data-open]').count()) await page.locator('.shell__scrim').click();
+  // The open drawer covers the centre of the scrim, so close it with the keyboard and wait until it is gone.
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.shell__scrim[data-open]')).toHaveCount(0);
   await page.getByRole('link', { name: 'العربية' }).click();
   await expect(page).toHaveURL(/\/ar$/);
   await reveal('الطلبات', 'القائمة');

@@ -33,7 +33,7 @@ export function AdminShell({ brand, children }: { brand: BrandConfig; children: 
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         setPalette(true);
-      }
+      } else if (event.key === 'Escape') setMenu(false);
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);

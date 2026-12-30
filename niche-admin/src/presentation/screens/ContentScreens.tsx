@@ -166,7 +166,7 @@ export function PageEditorScreen({ slug }: { slug: string }) {
       {(page) => (
         <>
           <PageHeader title={t(`admin.pages.slug.${page.slug}`)} back={{ href: href('/pages'), label: t('admin.nav.pages') }} />
-          <div className="form-page">
+          <div className="panel panel--form">
             <InlineForm
               key={page.updatedAt ?? 'new'}
               fields={PAGE_FIELDS}

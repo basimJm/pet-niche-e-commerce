@@ -15,6 +15,7 @@ export const ui = {
   maxUploadBytes: 5 * 1024 * 1024,
   recentDays: 30,
   recentOrders: 6,
+  orderChips: ['NEW', 'CONFIRMED', 'PREPARING', 'ON_DELIVERY', 'DELIVERED', 'CANCELLED'],
   maxChartRows: 8,
   optionsLimit: 100,
   versionPollMs: 60_000,

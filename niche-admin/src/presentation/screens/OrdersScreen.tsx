@@ -5,6 +5,7 @@ import { ORDER_STATUSES, statusTone, type OrderStatus } from '../../domain/order
 import type { MessageKey } from '@/i18n';
 import { useLocale } from '../context';
 import type { Column } from '../kit/DataTable';
+import { ui } from '../../infrastructure/config';
 import { DataList } from '../kit/DataTable';
 import { Badge, PageHeader } from '../kit/states';
 
@@ -57,6 +58,7 @@ export function OrdersScreen({ fixed, level = 1 }: { fixed?: Record<string, stri
         sort="-createdAt"
         searchable
         fixed={fixed}
+        chips={fixed ? undefined : { filter: 'status', values: ui.orderChips }}
         filters={[{ name: 'status', label: 'admin.common.status', options: ORDER_STATUSES.map((status) => ({ value: status, label: t(`admin.status.${status}` as MessageKey) })) }]}
       />
     </>

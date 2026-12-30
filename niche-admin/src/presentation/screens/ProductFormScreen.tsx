@@ -224,7 +224,7 @@ function ProductEditor({ product, reload }: { product: Product | null; reload: (
           void form.submit(mode, save);
         }}
       >
-        <section className="panel" aria-label={t('admin.products.details')}>
+        <section className="panel field-grid" aria-label={t('admin.products.details')}>
           <FormFields fields={fields} form={form} mode={mode} />
         </section>
         <section className="panel" aria-labelledby="video-title">

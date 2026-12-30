@@ -12,12 +12,13 @@
 :is(.link-button, .icon-button, .table-wrap, .toolbar select, .toolbar input, .field input, .field select, .field textarea):focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 
 
-.toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); margin-block-end: var(--space-4); }
-.toolbar label { display: grid; gap: var(--space-1); font-size: var(--font-size-sm); }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block-end: var(--space-3); }
+.toolbar label { display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-sm); color: var(--color-muted); }
+.toolbar select { color: var(--color-text); }
 .toolbar input, .toolbar select, .field input:not([type='checkbox']), .field select, .field textarea, .login input, .inline-form input, .inline-form select {
   padding: var(--space-2) var(--space-3); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); color: inherit; font: inherit; min-height: 2.25rem; max-width: 100%;
 }
-.toolbar__search { flex: 1 1 14rem; }
+.toolbar__search { flex: 1 1 14rem; max-width: 24rem; }
 .toolbar__search input { width: 100%; }
 
 .table-wrap { overflow-x: auto; border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-card); }
@@ -34,7 +35,7 @@
 .table td a:hover { text-decoration: underline; }
 .cell-stack { display: grid; gap: 0; line-height: 1.3; }
 .item { display: flex; align-items: center; gap: var(--space-3); padding-block: var(--space-2); }
-.table th .link-button { color: inherit; text-decoration: none; padding: 0; }
+.table th .link-button { color: inherit; text-decoration: none; padding: 0; text-transform: inherit; letter-spacing: inherit; font-weight: inherit; font-size: inherit; }
 .table__actions { display: flex; flex-wrap: nowrap; justify-content: flex-end; gap: var(--space-2); }
 .table__actions .ui-button, .actions .ui-button { padding-block: var(--space-1); }
 .num { font-variant-numeric: tabular-nums; }
@@ -52,7 +53,7 @@
 .field__error { color: var(--color-danger); font-size: var(--font-size-sm); margin: 0; }
 .field [aria-invalid='true'] { border-color: var(--color-danger); }
 .field__md-bar { display: flex; justify-content: space-between; align-items: center; }
-.field__md textarea { width: 100%; font-family: ui-monospace, monospace; }
+.field__md textarea { width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .markdown { padding: var(--space-3); border: var(--border-width) dashed var(--color-border); border-radius: var(--radius-md); min-height: 8rem; overflow-wrap: anywhere; }
 .markdown :is(h1, h2, h3) { margin-block: var(--space-3) var(--space-2); font-size: var(--font-size-lg); }
 
@@ -209,3 +210,40 @@
 .item .cell-stack small { white-space: normal; }
 /* Keeps Tag text AA on tinted page backgrounds (ui request: darker tag inks). */
 .ui-tag[data-tone='success'] { color: color-mix(in srgb, var(--color-success, #157347) 80%, var(--color-text)); }
+
+.shell__main > .panel, .shell__main > section, .shell__main > .toolbar { margin-block-end: var(--space-4); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-end: var(--space-3); }
+.chip { min-height: 2rem; padding: 0 var(--space-3); border: var(--border-width) solid var(--color-border); border-radius: 999px; background: var(--color-surface); color: var(--color-text); font: inherit; font-size: var(--font-size-sm); cursor: pointer; transition: background-color var(--motion-fast) var(--ease-out); }
+.chip:hover { background: var(--color-surface-2); }
+.chip[aria-pressed='true'] { background: var(--color-accent-soft); border-color: transparent; color: var(--color-accent-ink); font-weight: 600; }
+.chip:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--space-3); margin: var(--space-3) 0 var(--space-4); }
+.card { background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: var(--space-3) var(--space-4); display: grid; gap: var(--space-1); align-content: start; }
+.card dt { color: var(--color-muted); font-size: var(--font-size-sm); }
+.card dd { margin: 0; font-size: var(--font-size-lg); font-weight: 650; font-variant-numeric: tabular-nums; }
+.card small { display: block; color: var(--color-muted); font-size: var(--font-size-xs); font-weight: 400; }
+.detail { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--space-4); align-items: start; }
+.detail > .panel { margin: 0; }
+section > h2 { font-size: var(--font-size-md); font-weight: 650; margin: var(--space-5) 0 var(--space-3); }
+.panel__head > h2, .panel > h2 { margin-block: 0 var(--space-3); }
+.panel__head > h2 { margin: 0; }
+.field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-4); align-content: start; }
+.field-grid > .field { grid-column: 1 / -1; align-content: start; }
+.field-grid > .field:is([data-kind='text'], [data-kind='select'], [data-kind='money'], [data-kind='number'], [data-kind='datetime']) { grid-column: auto; }
+@media (min-width: 64rem) {
+  .form-page { grid-template-columns: minmax(0, 1fr) 22rem; grid-template-rows: auto auto 1fr; align-items: start; }
+  .form-page > .panel:first-child { grid-column: 1; grid-row: 1 / span 3; }
+  .form-page > .panel:not(:first-child) { grid-column: 2; }
+  .form-page > :is(.form-actions, .field__error) { grid-column: 1; grid-row: 4; }
+}
+@media (max-width: 40rem) {
+  .field-grid { grid-template-columns: minmax(0, 1fr); }
+  .field-grid > .field { grid-column: 1; }
+}
+.toolbar__filter { display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-sm); color: var(--color-muted); }
+.toolbar__filter select { padding: var(--space-2) var(--space-3); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-text); font: inherit; min-height: 2.25rem; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+.panel--form { max-width: 56rem; }
+.field[data-kind='checkbox'] { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.field[data-kind='checkbox'] > :not(label):not(input) { flex-basis: 100%; }
+.field[data-kind='checkbox'] input { order: -1; inline-size: 1.125rem; block-size: 1.125rem; accent-color: var(--color-accent); }
