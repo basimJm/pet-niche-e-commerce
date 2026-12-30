@@ -1,0 +1,57 @@
+/* Direction "meadow": calm oat, forest and clay. The customer store. Editorial, photo-led, soft corners. */
+[data-direction='meadow'] {
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 28px;
+  --border-width: 1px;
+  --font-display: var(--font-display-latin, Georgia), 'Times New Roman', serif;
+  --display-weight: 500;
+  --display-tracking: -0.02em;
+  --card-media-ratio: 4 / 5;
+  --shadow-card: 0 1px 2px rgb(31 42 36 / 0.04);
+  --shadow-lift: 0 28px 48px -20px rgb(31 42 36 / 0.35);
+  --shadow-pop: 0 18px 50px -12px rgb(31 42 36 / 0.3);
+}
+[data-direction='meadow'][data-theme='light'] {
+  --color-bg: #f5f0e6;
+  --color-surface: #fbf8f2;
+  --color-surface-2: #ebe4d4;
+  --color-surface-3: #dfd6c2;
+  --color-text: #1d2a22;
+  --color-muted: #5a665e;
+  --color-primary: #24402f;
+  --color-on-primary: #f8f4ea;
+  --color-accent: #9c4521;
+  --color-accent-soft: #f0d9c6;
+  --color-accent-ink: #8f3a16;
+  --color-sage: #cfdac4;
+  --color-border: #ddd3bf;
+  --color-focus: #1b5fd1;
+  --color-danger: #b3261e;
+  --color-success: #186a3b;
+  --color-warning: #8a5a00;
+  --color-info: #1f5a8a;
+  --color-overlay: rgb(20 28 23 / 0.5);
+}
+[data-direction='meadow'][data-theme='dark'] {
+  --color-bg: #121815;
+  --color-surface: #1a221d;
+  --color-surface-2: #232d26;
+  --color-surface-3: #2e3a32;
+  --color-text: #efe9dc;
+  --color-muted: #b2bbb1;
+  --color-primary: #cfe0c4;
+  --color-on-primary: #14201a;
+  --color-accent: #e8956c;
+  --color-accent-soft: #3a2a20;
+  --color-accent-ink: #f0a47f;
+  --color-sage: #2c3b30;
+  --color-border: #33403a;
+  --color-focus: #8ab4ff;
+  --color-danger: #ff8a80;
+  --color-success: #7ddc9f;
+  --color-warning: #f0c36a;
+  --color-info: #8cc2f0;
+  --color-overlay: rgb(0 0 0 / 0.62);
+}
