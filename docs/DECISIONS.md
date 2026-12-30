@@ -71,3 +71,15 @@ Decisions taken autonomously (owner's standing instruction). Each entry: the que
 - Question: how to replace the poor first UI without breaking the working logic, API client and tests.
 - Chosen: two directions in `packages/ui` (`meadow` customer, `console` admin), written in [design-system.md](design-system.md). Fonts: Fraunces and Noto Serif Arabic for customer display, Inter and IBM Plex Sans Arabic for body. Direction is fixed per app (`createPreferencesScript`); users only choose light or dark. Direction `hearth` is removed. Only the orchestrator edits `packages/ui`; app agents request additions.
 - Why: calm editorial store and dense neutral admin need different density, radius and type. Alternative: one direction with theme variants. Change: edit `theme-*.css` and `docs/design-system.md`, or pass another direction to `createPreferencesScript`.
+
+## D-16 Perf harness judges the median of 3 runs
+- Chosen: `test:perf` discards a warm-up run and uses the median of 3; budgets (LCP < 2.5s, CLS < 0.1, score 90+) are unchanged.
+- Why: single cold runs were flaky on shared CI hardware. Alternative: loosen budgets. Change: the run count in each app's perf script.
+
+## D-17 Admin orders list uses quick filter chips, no bulk actions
+- Chosen: status chips instead of tabs; no bulk actions because the API has no bulk endpoint.
+- Why: matches the API. Alternative: add a bulk endpoint on the server first. Change: add the endpoint, regenerate the client, then add row selection.
+
+## D-18 Open UI kit and API requests
+- Pending: `ProductCard` `priority` prop, second card image field (hover uses mock `urls.hover`), low-stock endpoint for the dashboard, admin Timeline/PageHeader/Tag/chart/dense-button additions, stale `brand.fonts` in `packages/core`.
+- Why deferred: none block the redesign. Change: add to `packages/ui` via a `shared/` PR; route API items to the server agent.
