@@ -1346,6 +1346,8 @@ export interface components {
                 } | null;
                 size: string | null;
                 quantity: number;
+                available: number;
+                reserved: number;
                 imageIds: components["schemas"]["Id"][];
             }[];
             createdAt: components["schemas"]["IsoDateTime"];
@@ -1549,6 +1551,7 @@ export interface components {
             supplierId: components["schemas"]["Id"];
             supplierCost: components["schemas"]["Money"];
             stockHeld: boolean;
+            stockReserved: boolean;
             switches: components["schemas"]["AdminOrderItemSwitch"][];
         };
         AdminOrderAddress: {
@@ -1684,6 +1687,29 @@ export interface components {
             max: number;
             description: string;
             updatedAt: components["schemas"]["IsoDateTime"] | null;
+        };
+        AdminStockMovement: {
+            id: components["schemas"]["Id"];
+            /** @enum {string} */
+            type: "reserve" | "release" | "consume" | "writeoff" | "restock" | "correction" | "admin_adjust";
+            productId: components["schemas"]["Id"];
+            variantId: components["schemas"]["Id"];
+            orderId: components["schemas"]["Id"] | null;
+            itemId: components["schemas"]["Id"] | null;
+            quantity: number;
+            availableDelta: number;
+            reservedDelta: number;
+            availableBefore: number;
+            availableAfter: number;
+            reservedBefore: number;
+            reservedAfter: number;
+            actor: {
+                /** @enum {string} */
+                type: "customer" | "admin" | "system";
+                id: components["schemas"]["Id"] | null;
+            };
+            reason: string | null;
+            at: components["schemas"]["IsoDateTime"];
         };
         AdminCity: {
             id: components["schemas"]["Id"];

@@ -2,7 +2,7 @@ import type { PageRequest, SortSpec } from '../../shared/application/pagination.
 import type { Discount, Product, ProductStatus, Seo, Variant, VariantColor } from '../domain/product.js';
 import type { LocalizedText } from '../../shared/domain/localized-text.js';
 
-export type NewVariant = Omit<Variant, 'id'>;
+export type NewVariant = Omit<Variant, 'id' | 'reserved'>;
 export type NewProduct = Omit<Product, 'id' | 'createdAt' | 'updatedAt' | 'variants' | 'ratingAverage' | 'ratingCount'> & { variants: NewVariant[] };
 
 /** `null` clears an optional value. */
@@ -20,6 +20,11 @@ export interface ProductPatch {
   seo?: Seo;
   mediaIds?: string[];
   videoId?: string | null;
+}
+
+export interface StockLevels {
+  before: { available: number; reserved: number };
+  after: { available: number; reserved: number };
 }
 
 export interface VariantPatch {
@@ -62,10 +67,11 @@ export abstract class ProductRepository {
   abstract updateVariant(id: string, variantId: string, patch: VariantPatch): Promise<Product | null>;
   abstract removeVariant(id: string, variantId: string): Promise<Product | null>;
   /**
-   * Adds `delta` to a variant's quantity. A negative delta only applies when enough stock is left
-   * (single conditional update, never below zero). Returns false when it did not apply.
+   * Adds `delta` to a variant's available quantity and `reservedDelta` to its reserved quantity in ONE
+   * conditional update: a negative change only applies when enough is left, so neither goes below zero.
+   * Returns the values before and after, or null when it did not apply.
    */
-  abstract adjustVariantStock(id: string, variantId: string, delta: number): Promise<boolean>;
+  abstract adjustVariantStock(id: string, variantId: string, delta: number, reservedDelta?: number): Promise<StockLevels | null>;
   abstract delete(id: string): Promise<boolean>;
   abstract setRating(id: string, average: number, count: number): Promise<Product | null>;
   abstract findByIds(ids: string[]): Promise<Product[]>;

@@ -3622,6 +3622,154 @@
         ]
       }
     },
+    "/api/v1/admin/stock-movements": {
+      "get": {
+        "operationId": "AdminStockMovementsController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Capped by PAGINATION_MAX_LIMIT.",
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Comma list; `-` = descending.",
+            "schema": {
+              "example": "-createdAt",
+              "type": "string"
+            }
+          },
+          {
+            "name": "variantId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "productId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orderId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "reserve",
+                "release",
+                "consume",
+                "writeoff",
+                "restock",
+                "correction",
+                "admin_adjust"
+              ]
+            }
+          },
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ar",
+                "en"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AdminStockMovement"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PageMeta"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "meta",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. The code and message are in the error body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Stock ledger: every change of a variant's available/reserved quantity, newest first. Filter by variant, product, order or type.",
+        "tags": [
+          "Admin / Stock"
+        ]
+      }
+    },
     "/api/v1/admin/media": {
       "post": {
         "description": "Type is detected from the file content. Images are optimized to WebP at several sizes. Attach the returned `id` to a product or category; unattached files are removed after MEDIA_ORPHAN_TTL_HOURS.",
@@ -10494,6 +10642,11 @@
             "type": "number",
             "minimum": 0
           },
+          "available": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Alias of `quantity`: the available count. Wins when both are sent. `reserved` cannot be edited."
+          },
           "imageIds": {
             "type": "array",
             "items": {
@@ -12711,6 +12864,12 @@
                 "quantity": {
                   "type": "integer"
                 },
+                "available": {
+                  "type": "integer"
+                },
+                "reserved": {
+                  "type": "integer"
+                },
                 "imageIds": {
                   "type": "array",
                   "items": {
@@ -12724,6 +12883,8 @@
                 "color",
                 "size",
                 "quantity",
+                "available",
+                "reserved",
                 "imageIds"
               ],
               "additionalProperties": false
@@ -13647,6 +13808,9 @@
           "stockHeld": {
             "type": "boolean"
           },
+          "stockReserved": {
+            "type": "boolean"
+          },
           "switches": {
             "type": "array",
             "items": {
@@ -13668,6 +13832,7 @@
           "supplierId",
           "supplierCost",
           "stockHeld",
+          "stockReserved",
           "switches"
         ],
         "additionalProperties": false
@@ -14313,6 +14478,121 @@
           "max",
           "description",
           "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "AdminStockMovement": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "reserve",
+              "release",
+              "consume",
+              "writeoff",
+              "restock",
+              "correction",
+              "admin_adjust"
+            ]
+          },
+          "productId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "variantId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "orderId": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Id"
+              }
+            ]
+          },
+          "itemId": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Id"
+              }
+            ]
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "availableDelta": {
+            "type": "integer"
+          },
+          "reservedDelta": {
+            "type": "integer"
+          },
+          "availableBefore": {
+            "type": "integer"
+          },
+          "availableAfter": {
+            "type": "integer"
+          },
+          "reservedBefore": {
+            "type": "integer"
+          },
+          "reservedAfter": {
+            "type": "integer"
+          },
+          "actor": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "customer",
+                  "admin",
+                  "system"
+                ]
+              },
+              "id": {
+                "nullable": true,
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Id"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          },
+          "reason": {
+            "nullable": true,
+            "type": "string"
+          },
+          "at": {
+            "$ref": "#/components/schemas/IsoDateTime"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "productId",
+          "variantId",
+          "orderId",
+          "itemId",
+          "quantity",
+          "availableDelta",
+          "reservedDelta",
+          "availableBefore",
+          "availableAfter",
+          "reservedBefore",
+          "reservedAfter",
+          "actor",
+          "reason",
+          "at"
         ],
         "additionalProperties": false
       },

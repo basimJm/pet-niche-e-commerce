@@ -425,6 +425,23 @@ export interface paths {
         patch: operations["AdminProductsController_updateVariant"];
         trace?: never;
     };
+    "/api/v1/admin/stock-movements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stock ledger: every change of a variant's available/reserved quantity, newest first. Filter by variant, product, order or type. */
+        get: operations["AdminStockMovementsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/media": {
         parameters: {
             query?: never;
@@ -1473,6 +1490,8 @@ export interface components {
             color?: components["schemas"]["ColorDto"] | null;
             size?: Record<string, never> | null;
             quantity?: number;
+            /** @description Alias of `quantity`: the available count. Wins when both are sent. `reserved` cannot be edited. */
+            available?: number;
             imageIds?: string[];
         };
         HideReviewDto: {
@@ -2039,6 +2058,8 @@ export interface components {
                 } | null;
                 size: string | null;
                 quantity: number;
+                available: number;
+                reserved: number;
                 imageIds: components["schemas"]["Id"][];
             }[];
             createdAt: components["schemas"]["IsoDateTime"];
@@ -2242,6 +2263,7 @@ export interface components {
             supplierId: components["schemas"]["Id"];
             supplierCost: components["schemas"]["Money"];
             stockHeld: boolean;
+            stockReserved: boolean;
             switches: components["schemas"]["AdminOrderItemSwitch"][];
         };
         AdminOrderAddress: {
@@ -2377,6 +2399,29 @@ export interface components {
             max: number;
             description: string;
             updatedAt: components["schemas"]["IsoDateTime"] | null;
+        };
+        AdminStockMovement: {
+            id: components["schemas"]["Id"];
+            /** @enum {string} */
+            type: "reserve" | "release" | "consume" | "writeoff" | "restock" | "correction" | "admin_adjust";
+            productId: components["schemas"]["Id"];
+            variantId: components["schemas"]["Id"];
+            orderId: components["schemas"]["Id"] | null;
+            itemId: components["schemas"]["Id"] | null;
+            quantity: number;
+            availableDelta: number;
+            reservedDelta: number;
+            availableBefore: number;
+            availableAfter: number;
+            reservedBefore: number;
+            reservedAfter: number;
+            actor: {
+                /** @enum {string} */
+                type: "customer" | "admin" | "system";
+                id: components["schemas"]["Id"] | null;
+            };
+            reason: string | null;
+            at: components["schemas"]["IsoDateTime"];
         };
         AdminCity: {
             id: components["schemas"]["Id"];
@@ -4360,6 +4405,53 @@ export interface operations {
                         success: true;
                         data: components["schemas"]["AdminProduct"];
                         meta: Record<string, never>;
+                        message: string;
+                    };
+                };
+            };
+            /** @description Error. The code and message are in the error body. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    AdminStockMovementsController_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                /** @description Capped by PAGINATION_MAX_LIMIT. */
+                limit?: number;
+                /** @description Comma list; `-` = descending. */
+                sort?: string;
+                variantId?: string;
+                productId?: string;
+                orderId?: string;
+                type?: "reserve" | "release" | "consume" | "writeoff" | "restock" | "correction" | "admin_adjust";
+            };
+            header?: {
+                "Accept-Language"?: "ar" | "en";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        success: true;
+                        data: components["schemas"]["AdminStockMovement"][];
+                        meta: components["schemas"]["PageMeta"];
                         message: string;
                     };
                 };

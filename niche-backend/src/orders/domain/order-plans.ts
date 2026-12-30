@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import type { StockMovementType } from '../../products/domain/stock-movement.js';
 import { AppError } from '../../shared/domain/app-error.js';
 import {
   activeRefundTotal,
@@ -60,9 +61,20 @@ const supplierStatusOf = (order: Pick<Order, 'suppliers'>, supplierId: string) =
 export const currentAttempt = (order: Pick<Order, 'deliveryAttempts'>): DeliveryAttempt | undefined =>
   [...order.deliveryAttempts].reverse().find((a) => !a.voided);
 
+const stockChange = (item: OrderItem, type: StockMovementType, delta: number, reservedDelta: number): StockChange => ({
+  productId: item.fulfillProductId,
+  variantId: item.fulfillVariantId,
+  delta,
+  reservedDelta,
+  type,
+  itemId: item.id,
+});
+
 /**
- * Gives stock back for items still held. `restore` decides per item; when it says no the item is
- * left alone, unless `closeUnrestored` (final states) which also forgets the hold.
+ * Ends the hold on items. `restore` decides per item whether the units go back to available; when it says
+ * no, a reserved item is written off (reserved drops, available stays) and, for `closeUnrestored`
+ * (final states), the hold is forgotten. A delivered item has no reservation left, so only a restore
+ * does anything for it.
  */
 function release(
   items: OrderItem[],
@@ -72,11 +84,13 @@ function release(
   const stock: StockChange[] = [];
   const next = items.map((item) => {
     if (!item.stockHeld) return item;
+    const reserved = item.stockReserved === true;
     if (restore(item)) {
-      stock.push({ productId: item.fulfillProductId, variantId: item.fulfillVariantId, delta: item.quantity });
-      return { ...item, stockHeld: false };
+      stock.push(stockChange(item, reserved ? 'release' : 'restock', item.quantity, reserved ? -item.quantity : 0));
+      return { ...item, stockHeld: false, stockReserved: false };
     }
-    return closeUnrestored ? { ...item, stockHeld: false } : item;
+    if (reserved) stock.push(stockChange(item, 'writeoff', 0, -item.quantity));
+    return { ...item, stockHeld: closeUnrestored ? false : item.stockHeld, stockReserved: false };
   });
   return { items: next, stock };
 }
@@ -128,8 +142,16 @@ export function planStatusChange(order: Order, to: OrderStatus, input: StatusInp
       if (!personName || !personPhone) throw missing(...(personName ? [] : ['personName']), ...(personPhone ? [] : ['personPhone']));
       return { ...base, changes: { status: to, deliveryAttempts: updateAttempt(order, { personName, personPhone }) } };
     }
-    case 'DELIVERED':
-      return { ...base, changes: { status: to, deliveredAt: now, deliveryAttempts: updateAttempt(order, { outcome: 'DELIVERED', endedAt: now }) } };
+    case 'DELIVERED': {
+      // Delivery uses up the reservation; the item stays "held" so a later return can still restock it.
+      const stock = order.items.filter((i) => i.stockReserved === true).map((i) => stockChange(i, 'consume', 0, -i.quantity));
+      const items = order.items.map((i) => (i.stockReserved === true ? { ...i, stockReserved: false } : i));
+      return {
+        ...base,
+        stock,
+        changes: { status: to, items, deliveredAt: now, deliveryAttempts: updateAttempt(order, { outcome: 'DELIVERED', endedAt: now }) },
+      };
+    }
     case 'DELIVERY_FAILED':
       return {
         ...base,
@@ -212,13 +234,17 @@ export function planSwitch(order: Order, replacements: Replacement[], adminId: s
     if (!replacement) return item;
     if (!item.stockHeld) throw invalid('items');
     const oldDeclined = supplierStatusOf(order, item.supplierId) === 'DECLINED';
+    const reserved = item.stockReserved === true;
     if (replacement.restoreOldStock ?? !oldDeclined) {
-      stock.push({ productId: item.fulfillProductId, variantId: item.fulfillVariantId, delta: item.quantity });
+      stock.push(stockChange(item, reserved ? 'release' : 'restock', item.quantity, reserved ? -item.quantity : 0));
+    } else if (reserved) {
+      stock.push(stockChange(item, 'writeoff', 0, -item.quantity));
     }
-    stock.push({ productId: replacement.productId, variantId: replacement.variantId, delta: -item.quantity });
+    stock.push({ productId: replacement.productId, variantId: replacement.variantId, delta: -item.quantity, reservedDelta: item.quantity, type: 'reserve', itemId: item.id });
     touched.add(replacement.supplierId);
     return {
       ...item,
+      stockReserved: true,
       fulfillProductId: replacement.productId,
       fulfillVariantId: replacement.variantId,
       supplierId: replacement.supplierId,
@@ -276,7 +302,7 @@ export function planCorrection(order: Order, reason: string, notifyCustomer: boo
     reason,
     corrects: last.id,
     notifyCustomer,
-    stock: stock.map((s) => ({ ...s, delta: -s.delta })),
+    stock: stock.map((s) => ({ ...s, delta: s.delta === 0 ? 0 : -s.delta, reservedDelta: (s.reservedDelta ?? 0) === 0 ? 0 : -(s.reservedDelta ?? 0), type: 'correction' as const })),
     changes: {
       ...restored,
       deliveryAttempts: keep(restored.deliveryAttempts, order.deliveryAttempts),

@@ -26,6 +26,7 @@ export class VariantDoc {
   @Prop({ type: ColorSchema }) color?: ColorDoc;
   @Prop() size?: string;
   @Prop({ required: true, min: 0, default: 0 }) quantity!: number;
+  @Prop({ required: true, min: 0, default: 0 }) reserved!: number;
   @Prop({ type: [String], default: [] }) imageIds!: string[];
 }
 const VariantSchema = SchemaFactory.createForClass(VariantDoc);

@@ -86,7 +86,7 @@ function buildOrder(index: number, status: OrderStatus, store: Pick<Store, 'prod
       variantLabel: { sku: variant.sku, size: variant.size }, imageId: product.mediaIds[0] as string, image: product.images[0] as S['ImageMedia'],
       quantity: slot + 1, originalPrice: product.price, salePrice: product.salePrice, fulfillProductId: product.id,
       fulfillVariantId: variant.id, supplierId: product.supplierId as string, supplierCost: product.supplierCost,
-      stockHeld: !['CANCELLED', 'REJECTED'].includes(status), switches: [],
+      stockHeld: !['CANCELLED', 'REJECTED'].includes(status), stockReserved: !['CANCELLED', 'REJECTED'].includes(status), switches: [],
     };
   });
   const subtotal = items.reduce((sum, item) => sum + item.salePrice * item.quantity, 0);
@@ -154,7 +154,7 @@ export function createStore(scenario: MockScenario = 'ok'): Store {
       salePrice: discounted ? Math.round(price * 0.85) : price, isRecommended: index === 0,
       seo: { title: text(ar, en), description: text(`${ar} وصف`, `${en} description`), keywords: { ar: [ar], en: [en] } },
       mediaIds: [image.id], images: [image], video: null, totalQuantity: quantity,
-      variants: [{ id: `variant-${index + 1}-1`, sku: `SKU-${index + 1}`, color: index % 2 === 1 ? { name: text('بني', 'Brown'), hex: '#8b5a2b' } : null, size: 'M', quantity, imageIds: [] }],
+      variants: [{ id: `variant-${index + 1}-1`, sku: `SKU-${index + 1}`, color: index % 2 === 1 ? { name: text('بني', 'Brown'), hex: '#8b5a2b' } : null, size: 'M', quantity, available: quantity, reserved: 0, imageIds: [] }],
       createdAt: iso(40 - index), updatedAt: iso(5),
     };
   }));
