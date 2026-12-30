@@ -1688,6 +1688,29 @@ export interface components {
             description: string;
             updatedAt: components["schemas"]["IsoDateTime"] | null;
         };
+        AdminStockMovement: {
+            id: components["schemas"]["Id"];
+            /** @enum {string} */
+            type: "reserve" | "release" | "consume" | "writeoff" | "restock" | "correction" | "admin_adjust";
+            productId: components["schemas"]["Id"];
+            variantId: components["schemas"]["Id"];
+            orderId: components["schemas"]["Id"] | null;
+            itemId: components["schemas"]["Id"] | null;
+            quantity: number;
+            availableDelta: number;
+            reservedDelta: number;
+            availableBefore: number;
+            availableAfter: number;
+            reservedBefore: number;
+            reservedAfter: number;
+            actor: {
+                /** @enum {string} */
+                type: "customer" | "admin" | "system";
+                id: components["schemas"]["Id"] | null;
+            };
+            reason: string | null;
+            at: components["schemas"]["IsoDateTime"];
+        };
         AdminCity: {
             id: components["schemas"]["Id"];
             name: components["schemas"]["LocalizedText"];
