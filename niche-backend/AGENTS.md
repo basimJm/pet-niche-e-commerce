@@ -58,3 +58,5 @@ Images: no R2 is needed. The seed uploads generated 800x800 solid-colour PNGs th
 Business rule: [../docs/business.md](../docs/business.md) (one section). Design: [../docs/architecture.md](../docs/architecture.md). Contracts: [../docs/api/index.md](../docs/api/index.md). Status: [STATUS.md](STATUS.md).
 
 MongoDB backup and restore (production): `scripts/mongo-backup.sh`, `scripts/mongo-restore.sh`, rehearsal `npm run mongo:restore-rehearsal` (throwaway mongods on 27090/27091 under `.data/restore-rehearsal`, needs local mongod/mongosh/mongodump/mongorestore, about 3 minutes). Details in [PRODUCTION.md](PRODUCTION.md).
+
+Stock reservations: `npm run migrate:reservations` (idempotent; initialises `variants.reserved`, flags legacy order items, recomputes reserved from open orders). E2E helper `test/support/shop.ts` (`bootShop()`) builds a clean shop fixture.

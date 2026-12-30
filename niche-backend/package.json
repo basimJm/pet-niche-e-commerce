@@ -22,6 +22,7 @@
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "test:contract": "CONTRACT_COVERAGE_STRICT=1 vitest run --config ./vitest.config.e2e.ts",
     "search:reindex": "nest build && node dist/search-reindex.js",
+    "migrate:reservations": "nest build && node dist/migrate-reservations.js",
     "seed:admin": "nest build && node dist/seed-admin.js",
     "seed:dev": "nest build && node dist/seed-dev.js",
     "mongo:restore-rehearsal": "scripts/mongo-restore-rehearsal.sh",

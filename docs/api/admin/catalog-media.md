@@ -52,7 +52,7 @@ Admin product object (internal fields included):
   "price": 10000, "supplierCost": 6000, "salePrice": 8500, "discountActive": true,
   "discount": { "type": "percentage", "value": 15, "startsAt": null, "endsAt": "2026-06-30T20:59:59.000Z" },
   "isRecommended": false, "mediaIds": ["665f..."], "images": [], "video": null,
-  "variants": [{ "id": "665f...", "sku": "W-1", "color": null, "size": "M", "quantity": 5, "imageIds": [] }] }
+  "variants": [{ "id": "665f...", "sku": "W-1", "color": null, "size": "M", "quantity": 5, "available": 5, "reserved": 0, "imageIds": [] }] }
 ```
 
 Statuses: `draft`, `active`, `out_of_stock`, `archived`. Price and supplier cost are per product, in fils. A percentage discount is 1-99 and is rounded half up to a whole fil; a fixed discount must be below the price; `endsAt` must follow `startsAt`; both dates are optional.
@@ -66,6 +66,8 @@ Statuses: `draft`, `active`, `out_of_stock`, `archived`. Price and supplier cost
 | DELETE | `/admin/products/:id` | Only drafts; otherwise archive it (`409 RESOURCE_IN_USE`). Releases its media. |
 | POST | `/admin/products/:id/variants` | `{ "sku"?, "color"?, "size"?, "quantity", "imageIds"? }` -> `201` with the product. |
 | PATCH / DELETE | `/admin/products/:id/variants/:variantId` | A product always keeps at least one variant. |
+
+`quantity` and `available` are the same number (units to sell now); `reserved` is the number held for open orders (read only). Send `available` (or `quantity`) in a variant `PATCH` to change stock; `reserved` is rejected. See [order-state-machine.md](../order-state-machine.md) section 11.9.
 
 Variant `imageIds` must be part of the product `mediaIds`; removing a gallery image that a variant uses fails with `422 CATALOG_REFERENCE_INVALID`.
 

@@ -39,6 +39,7 @@ interface RawProduct {
     color?: { name: Product['name']; hex?: string | null } | null;
     size?: string | null;
     quantity: number;
+    reserved?: number;
     imageIds: string[];
   }[];
   createdAt: Date;
@@ -80,6 +81,7 @@ export function toDomain(raw: RawProduct): Product {
       color: v.color ? { name: { ar: v.color.name.ar, en: v.color.name.en }, hex: v.color.hex ?? undefined } : undefined,
       size: v.size ?? undefined,
       quantity: v.quantity,
+      reserved: v.reserved ?? 0,
       imageIds: v.imageIds ?? [],
     })),
     createdAt: raw.createdAt,
@@ -241,16 +243,23 @@ export class MongoProductRepository extends ProductRepository {
     return raw ? toDomain(raw) : null;
   }
 
-  async adjustVariantStock(id: string, variantId: string, delta: number) {
-    if (!isValidObjectId(id) || !isValidObjectId(variantId)) return false;
+  async adjustVariantStock(id: string, variantId: string, delta: number, reservedDelta = 0) {
+    if (!isValidObjectId(id) || !isValidObjectId(variantId)) return null;
     const variant: Record<string, unknown> = { _id: oid(variantId) };
     if (delta < 0) variant.quantity = { $gte: -delta };
-    const result = await this.model.updateOne(
-      { _id: id, variants: { $elemMatch: variant } },
-      { $inc: { 'variants.$[v].quantity': delta } },
-      { arrayFilters: [{ 'v._id': oid(variantId) }], session: currentSession() },
-    );
-    return result.modifiedCount === 1;
+    if (reservedDelta < 0) variant.reserved = { $gte: -reservedDelta };
+    const before = await this.model
+      .findOneAndUpdate(
+        { _id: id, variants: { $elemMatch: variant } },
+        { $inc: { 'variants.$[v].quantity': delta, 'variants.$[v].reserved': reservedDelta } },
+        { returnDocument: 'before', arrayFilters: [{ 'v._id': oid(variantId) }], session: currentSession() },
+      )
+      .lean<RawProduct>();
+    const level = before?.variants.find((v) => v._id.toString() === variantId);
+    if (!level) return null;
+    const available = level.quantity;
+    const reserved = level.reserved ?? 0;
+    return { before: { available, reserved }, after: { available: available + delta, reserved: reserved + reservedDelta } };
   }
 
   async removeVariant(id: string, variantId: string) {

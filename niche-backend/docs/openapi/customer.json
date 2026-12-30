@@ -7388,6 +7388,12 @@
                 "quantity": {
                   "type": "integer"
                 },
+                "available": {
+                  "type": "integer"
+                },
+                "reserved": {
+                  "type": "integer"
+                },
                 "imageIds": {
                   "type": "array",
                   "items": {
@@ -7401,6 +7407,8 @@
                 "color",
                 "size",
                 "quantity",
+                "available",
+                "reserved",
                 "imageIds"
               ],
               "additionalProperties": false
@@ -8324,6 +8332,9 @@
           "stockHeld": {
             "type": "boolean"
           },
+          "stockReserved": {
+            "type": "boolean"
+          },
           "switches": {
             "type": "array",
             "items": {
@@ -8345,6 +8356,7 @@
           "supplierId",
           "supplierCost",
           "stockHeld",
+          "stockReserved",
           "switches"
         ],
         "additionalProperties": false

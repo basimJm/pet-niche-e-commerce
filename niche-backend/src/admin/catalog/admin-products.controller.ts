@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AdminAuthGuard } from '../../auth/guards.js';
+import type { Admin } from '../../admins/domain/admin.js';
+import { AdminAuthGuard, CurrentAdmin } from '../../auth/guards.js';
 import { productMediaIds } from '../../customer/catalog/customer-views.js';
 import { MediaService } from '../../media/application/media.service.js';
 import type { ProductDraft } from '../../products/application/product.service.js';
@@ -148,8 +149,10 @@ export class AdminProductsController {
   @Patch(':id/variants/:variantId')
   @ApiData(AdminProduct)
   @ApiOperation({ summary: 'Update a variant (attributes, quantity, images). `null` clears sku, color or size.' })
-  async updateVariant(@Param() { id, variantId }: VariantParams, @Body() dto: VariantPatchDto) {
-    return ok(await this.view(await this.products.updateVariant(id, variantId, dto as VariantPatch)));
+  async updateVariant(@CurrentAdmin() admin: Admin, @Param() { id, variantId }: VariantParams, @Body() dto: VariantPatchDto) {
+    const { available, ...patch } = dto;
+    const change: VariantPatch = { ...(patch as VariantPatch), ...((available ?? patch.quantity) === undefined ? {} : { quantity: available ?? patch.quantity }) };
+    return ok(await this.view(await this.products.updateVariant(id, variantId, change, { type: 'admin', id: admin.id })));
   }
 
   @Delete(':id/variants/:variantId')

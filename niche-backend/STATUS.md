@@ -33,7 +33,7 @@ Audit (before the work) and result per item. "Done" is updated as each slice lan
 | # | Item | Exists? | Gap | Slice |
 |---|---|---|---|---|
 | 1 | MongoDB production | Only two README lines ("at least 3 members", `mongodump --oplog`) | No scripts, no auth/keyfile/bind/systemd doc, no tested restore, wrong three-member wording | Done: `scripts/mongo-backup.sh`, `mongo-restore.sh`, `mongo-restore-rehearsal.sh` (run locally, passes), PRODUCTION.md |
-| 2 | Reservation per variant | No: only `variant.quantity`, decremented at checkout, restored on cancel via `item.stockHeld` | No `reserved`, no ledger, no migration | Pending |
+| 2 | Reservation per variant | No: only `variant.quantity`, decremented at checkout, restored on cancel via `item.stockHeld` | No `reserved`, no ledger, no migration | Done (slice 2) |
 | 3 | Race tests | Partial (last item, cancel vs reject) | 50 concurrent confirmations, reserved invariants | Pending |
 | 4 | Transactions | Checkout, stock, cart, outbox and idempotency record share one `MongoUnitOfWork` transaction (driver retries transient errors) | No injected-failure test | Pending |
 | 5 | Outbox | Unique `_id`, same-transaction append, dispatcher, `requeueStuck` sweeper, exponential retries, idempotent consumers, `GET /admin/outbox/failed`, `POST /admin/outbox/retry`, admin email on permanent failure | No e2e for Redis-down/crash recovery; jobId carries an attempt suffix | Pending |
@@ -41,6 +41,8 @@ Audit (before the work) and result per item. "Done" is updated as each slice lan
 
 ### Decisions (for the owner)
 - MongoDB restore needs an auth-less restore node because `--oplogReplay` cannot be combined with namespace filters and the archive carries the users; documented in PRODUCTION.md.
+- Reservations: "confirm order" means the customer checkout (reserve), not the admin CONFIRMED status. `variant.quantity` stays the published available count; `available` and `reserved` are additive. DELIVERED consumes the reservation but keeps `stockHeld` so a later return can restock. RETURNED from DELIVERY_FAILED without restock writes the reservation off (safest). Legacy items without `stockReserved` behave as before until `npm run migrate:reservations` (idempotent) is run. Admin edits `available` as an absolute set (ledger row `admin_adjust`); removing a variant with reserved units is 409 `RESOURCE_IN_USE`. The ledger (`stock_movements`) has no admin endpoint yet.
+- Outbox BullMQ jobId keeps an attempt suffix (`order-event-<id>-<attempts>`) so retries are not deduplicated by BullMQ; event id stays unique in Mongo.
 - Not tested here: a real off-server copy (rclone/R2), systemd, docker (not installed), a production-sized dump, GitHub Actions.
 
 ## Next

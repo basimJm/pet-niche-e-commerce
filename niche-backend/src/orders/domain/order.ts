@@ -1,3 +1,4 @@
+import type { StockMovementType } from '../../products/domain/stock-movement.js';
 import type { LocalizedText } from '../../shared/domain/localized-text.js';
 import type { OrderStatus, SupplierStatus } from './order-status.js';
 
@@ -31,6 +32,11 @@ export interface OrderItem {
   supplierCost: number;
   /** True while this item's quantity is still taken out of stock; makes restoring happen once. */
   stockHeld: boolean;
+  /**
+   * True while the quantity sits in the variant's `reserved` count (from confirmation until delivered,
+   * cancelled or returned). Missing on orders created before reservations; read as false.
+   */
+  stockReserved?: boolean;
   switches: ItemSwitch[];
 }
 
@@ -86,10 +92,15 @@ export type ReturnKind = 'AFTER_DELIVERY' | 'DELIVERY_FAILED';
 
 export type Actor = { type: 'customer' | 'admin' | 'system'; id?: string };
 
+/** One change of a variant's stock: `delta` moves the available count, `reservedDelta` the reserved count. */
 export interface StockChange {
   productId: string;
   variantId: string;
   delta: number;
+  /** Defaults to 0; stored timelines from before reservations have none. */
+  reservedDelta?: number;
+  type?: StockMovementType;
+  itemId?: string;
 }
 
 /** Everything a status-changing action may touch, so a correction can put it back. */

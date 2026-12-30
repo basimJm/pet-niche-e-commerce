@@ -10494,6 +10494,11 @@
             "type": "number",
             "minimum": 0
           },
+          "available": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Alias of `quantity`: the available count. Wins when both are sent. `reserved` cannot be edited."
+          },
           "imageIds": {
             "type": "array",
             "items": {
@@ -12711,6 +12716,12 @@
                 "quantity": {
                   "type": "integer"
                 },
+                "available": {
+                  "type": "integer"
+                },
+                "reserved": {
+                  "type": "integer"
+                },
                 "imageIds": {
                   "type": "array",
                   "items": {
@@ -12724,6 +12735,8 @@
                 "color",
                 "size",
                 "quantity",
+                "available",
+                "reserved",
                 "imageIds"
               ],
               "additionalProperties": false
@@ -13647,6 +13660,9 @@
           "stockHeld": {
             "type": "boolean"
           },
+          "stockReserved": {
+            "type": "boolean"
+          },
           "switches": {
             "type": "array",
             "items": {
@@ -13668,6 +13684,7 @@
           "supplierId",
           "supplierCost",
           "stockHeld",
+          "stockReserved",
           "switches"
         ],
         "additionalProperties": false
