@@ -123,7 +123,7 @@ for (const locale of LOCALES) {
       await expect(qty).toHaveText(/1/);
       await page.getByRole('link', { name: text(locale, 'cart.checkout') }).click();
       await expect(page).toHaveURL(new RegExp(`/${locale}/checkout`));
-      await expect(page.getByText(text(locale, 'checkout.cod'))).toBeVisible();
+      await expect(page.locator('main').getByText(text(locale, 'checkout.cod'))).toBeVisible();
       const place = page.getByRole('button', { name: text(locale, 'checkout.place') });
       await expect(place).toBeEnabled();
       await place.click();
@@ -144,10 +144,22 @@ for (const locale of LOCALES) {
       await expect(page.getByRole('button', { name: text(locale, 'checkout.place') })).toBeEnabled();
     });
 
+    test('adding to the cart confirms on the button and opens the cart drawer', async ({ page }) => {
+      await signIn(page, locale, `/${locale}/products/dog-food`);
+      await page.getByRole('button', { name: text(locale, 'product.addToCart') }).click();
+      const drawer = page.getByRole('dialog', { name: text(locale, 'cart.drawerTitle') });
+      await expect(drawer.getByRole('link', { name: text(locale, 'cart.checkout') })).toBeVisible();
+      await expect(page.getByRole('button', { name: text(locale, 'cart.justAdded') })).toBeVisible();
+      await drawer.getByRole('button', { name: text(locale, 'chrome.close') }).click();
+      await expect(drawer).toBeHidden();
+    });
+
     test('the wishlist heart saves and removes products and the list follows', async ({ page }) => {
       await signIn(page, locale, `/${locale}/products/dog-food`);
-      await page.getByRole('button', { name: text(locale, 'product.save') }).first().click();
-      await expect(page.getByRole('button', { name: text(locale, 'product.unsave') }).first()).toBeVisible();
+      const heart = page.locator('.detail__head').getByRole('button');
+      await expect(heart).toHaveAccessibleName(text(locale, 'product.save'));
+      await heart.click();
+      await expect(heart).toHaveAccessibleName(text(locale, 'product.unsave'));
       await page.goto(`/${locale}/wishlist`);
       await expect(page.locator('.grid__item')).toHaveCount(2);
       await page.getByRole('button', { name: text(locale, 'wishlist.remove') }).first().click();

@@ -27,7 +27,7 @@ describe('catalog gateway (mock data through the real client)', () => {
 
   it('loads every home list and the catalog page', async () => {
     expect((await gateway.banners())[0]?.title.en).toBeTruthy();
-    expect((await gateway.categories()).length).toBe(3);
+    expect((await gateway.categories()).length).toBe(8);
     expect((await gateway.bestSellers()).length).toBeGreaterThan(0);
     expect((await gateway.newArrivals()).length).toBeGreaterThan(0);
     expect((await gateway.recommended()).length).toBeGreaterThan(0);

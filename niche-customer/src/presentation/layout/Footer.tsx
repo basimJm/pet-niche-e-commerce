@@ -5,13 +5,13 @@ import type { PageLink } from '../../domain/types';
 import { AppLink } from '@/presentation/links';
 
 export function Footer({ locale, brand, pages }: { locale: Locale; brand: BrandConfig; pages: PageLink[] }) {
+  const name = localized(brand.name, locale);
   return (
     <footer className="footer">
       <Container>
         <div className="footer__grid">
-          <div>
-            <p className="footer__brand">{localized(brand.name, locale)}</p>
-            <p>{translate(locale, 'footer.tagline')}</p>
+          <div className="footer__intro">
+            <p className="footer__tagline">{translate(locale, 'footer.tagline')}</p>
           </div>
           <nav aria-label={translate(locale, 'pages.footer')}>
             <p className="footer__heading">{translate(locale, 'footer.help')}</p>
@@ -31,8 +31,9 @@ export function Footer({ locale, brand, pages }: { locale: Locale; brand: BrandC
             </ul>
           </nav>
         </div>
+        <p className="footer__mark" aria-hidden="true" data-text={name} />
         <p className="footer__legal">
-          © {new Date().getFullYear()} {localized(brand.name, locale)}. {translate(locale, 'footer.rights')}
+          © {new Date().getFullYear()} {name}. {translate(locale, 'footer.rights')}
         </p>
       </Container>
     </footer>

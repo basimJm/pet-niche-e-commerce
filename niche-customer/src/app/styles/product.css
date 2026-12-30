@@ -1,0 +1,105 @@
+/* Product page: big gallery, sticky buy box. */
+.detail {
+  gap: var(--space-6) var(--space-8);
+}
+@media (min-width: 56rem) {
+  .detail {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+  .detail__info {
+    position: sticky;
+    inset-block-start: 6rem;
+  }
+  .gallery {
+    grid-template-columns: 5rem 1fr;
+    align-items: start;
+  }
+  .gallery__stage {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .gallery__thumbs {
+    grid-column: 1;
+    grid-row: 1;
+    flex-direction: column;
+    overflow: visible;
+  }
+}
+.gallery__stage {
+  aspect-ratio: 4 / 5;
+  border: 0;
+  border-radius: var(--radius-md);
+}
+.gallery__thumbs button {
+  width: 5rem;
+  height: 6.25rem;
+  border-width: 1px;
+}
+.gallery__thumbs button[aria-pressed='true'] {
+  border: 2px solid var(--color-primary);
+}
+.detail__head h1 {
+  font-size: var(--font-size-3xl);
+}
+.detail__price {
+  font-family: var(--font-body);
+  font-size: var(--font-size-2xl);
+}
+.detail__actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+.detail__actions .ui-button {
+  min-height: 3.25rem;
+}
+.perks {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-4) 0 0;
+  list-style: none;
+  border-top: var(--border-width) solid var(--color-border);
+  color: var(--color-muted);
+}
+.perks li {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+}
+.perks svg {
+  color: var(--color-primary);
+}
+.accordion {
+  border-block: var(--border-width) solid var(--color-border);
+  padding-block: var(--space-3);
+}
+.accordion summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.accordion p {
+  margin: var(--space-3) 0 0;
+  color: var(--color-muted);
+}
+
+.detail__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.detail__rating {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+.stars {
+  color: var(--color-accent-ink);
+}
+.stars__on {
+  fill: currentColor;
+}
+.stars__off {
+  opacity: 0.4;
+}

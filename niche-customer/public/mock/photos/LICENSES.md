@@ -64,3 +64,7 @@ Not sourced: true branded packshots of food bags (Unsplash has almost none); foo
 | red-leash-2.webp | https://unsplash.com/photos/a-happy-golden-retriever-sits-on-a-textured-surface-outdoors-cIt9PKJZ6X0 | Helena Lopes | 185 | 1067x1600 |
 | travel-bowl-1.webp | https://unsplash.com/photos/corgi-drinking-water-from-an-orange-bowl-outdoors-oNRyw2qv0zg | Marine Vec | 180 | 1200x1600 |
 | travel-bowl-2.webp | https://unsplash.com/photos/a-husky-dog-eating-out-of-a-metal-bowl-MZYuAp-nIqM | Xingchen Yan | 150 | 1067x1600 |
+
+## Derived sizes
+
+Files named `<name>@480.webp` and `<name>@900.webp` are resized copies of `<name>.webp` (same photo, same licence) used for card thumbnails and medium images.

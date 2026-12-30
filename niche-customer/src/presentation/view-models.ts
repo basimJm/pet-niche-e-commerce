@@ -1,7 +1,7 @@
 import { formatDate, formatMoney, type Locale } from '@niche/core';
 import { translate } from '@/i18n';
 import type { ProductCardProps } from '@niche/ui';
-import { imageUrl } from '../domain/media';
+import { hoverImageUrl, imageUrl } from '../domain/media';
 import type { ProductCard } from '../domain/types';
 import { config } from '../infrastructure/config';
 import { AppLink } from './links';
@@ -19,6 +19,7 @@ export function toCardProps(card: ProductCard, locale: Locale): ProductCardProps
     href: productPath(locale, card.slug),
     name: card.name[locale],
     imageUrl: imageUrl(card.image),
+    secondImageUrl: hoverImageUrl(card.image),
     imageAlt: card.name[locale],
     price: money(card.salePrice, locale),
     originalPrice: card.onSale ? money(card.price, locale) : null,

@@ -7,3 +7,8 @@ export function imageUrl(media: Media | null | undefined, size: ImageSize = 'med
   if (!media || media.kind !== 'image') return null;
   return media.urls[size] ?? Object.values(media.urls)[0] ?? null;
 }
+
+/** Optional second photo shown on hover. The API's variant map is open, so `hover` is used when present (see STATUS "Shared requests"). */
+export function hoverImageUrl(media: Media | null | undefined): string | null {
+  return media && media.kind === 'image' ? (media.urls.hover ?? null) : null;
+}
