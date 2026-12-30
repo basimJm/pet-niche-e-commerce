@@ -1,7 +1,7 @@
 import { MongoServerError } from 'mongodb';
 import { OrderCheckoutService } from '../src/orders/application/order-checkout.service.js';
 import { Outbox } from '../src/shared/application/outbox.js';
-import { OutboxDispatcher, OutboxPublishers } from '../src/shared/infrastructure/outbox/outbox-dispatcher.js';
+import { OutboxPublishers } from '../src/shared/infrastructure/outbox/outbox-dispatcher.js';
 import { A, C, bootShop, type Customer, type Shop } from './support/shop.js';
 
 describe('stock races, transactions, outbox recovery and idempotency (e2e)', () => {
@@ -131,47 +131,51 @@ describe('stock races, transactions, outbox recovery and idempotency (e2e)', () 
   });
 
   describe('outbox recovery', () => {
+    const outboxEvents = () => shop.db.collection('outbox_events');
+    /** An event of a type no publisher handles, so the background dispatcher cannot change its outcome. */
+    const insertEvent = async (status: string, statusChangedAt: Date) =>
+      (await outboxEvents().insertOne({ type: 'test.unhandled', aggregateId: 'x', payload: {}, status, attempts: 1, nextAttemptAt: new Date(Date.now() + 3_600_000), statusChangedAt, claimToken: null, lastError: null, createdAt: new Date() })).insertedId;
+
     it('events stay pending while the publisher fails and are delivered after recovery', async () => {
-      const dispatcher = shop.app.get(OutboxDispatcher);
       const publisher = shop.app.get(OutboxPublishers).for('order.confirmed')!;
       const real = publisher.publish.bind(publisher);
       let down = true;
-      vi.spyOn(publisher, 'publish').mockImplementation(async (batch) => {
+      const spy = vi.spyOn(publisher, 'publish').mockImplementation(async (batch) => {
         if (down) throw new Error('redis down');
         return real(batch);
       });
       const p = await shop.product({ variants: [{ quantity: 3 }] });
       const id = (await shop.buyNow(alice.token, alice.addressId, key(), p).expect(201)).body.data.id as string;
-      await dispatcher.tick();
-      const first = (await events({ aggregateId: id, type: 'order.confirmed' }))[0]!;
-      expect(first.status).toBe('pending');
+      const current = async () => (await events({ aggregateId: id, type: 'order.confirmed' }))[0] as unknown as { status: string; attempts: number };
+      // wait until the dispatcher has tried (and failed) to publish it at least once
+      expect(await shop.waitFor(async () => spy.mock.calls.length > 0, 80)).toBe(true);
+      expect(['pending', 'dispatching']).toContain((await current()).status);
       down = false;
-      expect(await shop.waitFor(async () => ['dispatched', 'processed'].includes(((await events({ aggregateId: id, type: 'order.confirmed' }))[0] as unknown as { status: string }).status))).toBe(true);
+      expect(await shop.waitFor(async () => ['dispatched', 'processed'].includes((await current()).status), 80)).toBe(true);
     });
 
     it('an event stuck in dispatching (process died mid-publish) is requeued by the sweeper', async () => {
-      const outbox = shop.app.get(Outbox);
-      const p = await shop.product({ variants: [{ quantity: 3 }] });
-      const id = (await shop.buyNow(alice.token, alice.addressId, key(), p).expect(201)).body.data.id as string;
-      await shop.waitFor(async () => (await events({ aggregateId: id, type: 'order.confirmed' }))[0]!.status !== 'pending');
       const old = new Date(Date.now() - 3_600_000);
-      await shop.db.collection('outbox_events').updateOne({ aggregateId: id, type: 'order.confirmed' }, { $set: { status: 'dispatching', statusChangedAt: old } });
-      const moved = await outbox.requeueStuck(new Date(Date.now() - 60_000), new Date(), new Date());
-      expect(moved).toBeGreaterThanOrEqual(1);
-      expect((await events({ aggregateId: id, type: 'order.confirmed' }))[0]!.status).toBe('pending');
+      const _id = await insertEvent('dispatching', old);
+      // the running dispatcher's sweep must pick it up: its status timestamp moves forward
+      expect(await shop.waitFor(async () => ((await outboxEvents().findOne({ _id }))!.statusChangedAt as Date) > old, 80)).toBe(true);
+      expect((await outboxEvents().findOne({ _id }))!.status).not.toBe('failed');
+      // and the sweep itself, called directly, only touches events older than the cut-off
+      const fresh = await insertEvent('dispatching', new Date());
+      await shop.app.get(Outbox).requeueStuck(new Date(Date.now() - 3_600_000), new Date(0), new Date());
+      expect((await outboxEvents().findOne({ _id: fresh }))!.status).toBe('dispatching');
     });
 
     it('failed events are listed for the admin and can be retried', async () => {
-      const p = await shop.product({ variants: [{ quantity: 3 }] });
-      const id = (await shop.buyNow(alice.token, alice.addressId, key(), p).expect(201)).body.data.id as string;
-      const event = (await events({ aggregateId: id, type: 'order.confirmed' }))[0]!;
-      await shop.waitFor(async () => (await events({ _id: event._id }))[0]!.status !== 'pending');
-      await shop.db.collection('outbox_events').updateOne({ _id: event._id }, { $set: { status: 'failed', lastError: 'boom', statusChangedAt: new Date() } });
-      const listed = await shop.admin(shop.http().get(`${A}/outbox/failed`)).expect(200);
-      expect(listed.body.data.map((e: { id: string }) => e.id)).toContain(event._id.toString());
-      const retried = await shop.admin(shop.http().post(`${A}/outbox/retry`)).send({ ids: [event._id.toString()] }).expect(201);
+      const _id = await insertEvent('failed', new Date());
+      await outboxEvents().updateOne({ _id }, { $set: { lastError: 'boom' } });
+      const id = _id.toString();
+      const listed = await shop.admin(shop.http().get(`${A}/outbox/failed`).query({ limit: 100 })).expect(200);
+      const found = listed.body.data.find((e: { id: string }) => e.id === id);
+      expect(found).toMatchObject({ type: 'test.unhandled', lastError: 'boom', attempts: 1 });
+      const retried = await shop.admin(shop.http().post(`${A}/outbox/retry`)).send({ ids: [id] }).expect(201);
       expect(retried.body.data.retried).toBe(1);
-      const again = await shop.admin(shop.http().post(`${A}/outbox/retry`)).send({ ids: [event._id.toString()] }).expect(201);
+      const again = await shop.admin(shop.http().post(`${A}/outbox/retry`)).send({ ids: [id] }).expect(201);
       expect(again.body.data.retried).toBe(0);
     });
   });
