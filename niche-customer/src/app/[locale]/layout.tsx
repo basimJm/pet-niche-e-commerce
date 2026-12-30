@@ -19,9 +19,9 @@ import '../globals.css';
 // Noto Serif Arabic is not in this Next version's font list, so the serif Arabic display face is Noto Naskh Arabic (see STATUS decisions).
 // next/font needs literal options; the families follow docs/design-system.md (D-15) and are mapped to tokens in globals.css.
 const displayLatin = Fraunces({ subsets: ['latin'], variable: '--font-display-latin', display: 'swap' });
-const displayArabic = Noto_Naskh_Arabic({ subsets: ['arabic'], variable: '--font-display-arabic', display: 'swap', weight: ['500', '600', '700'] });
+const displayArabic = Noto_Naskh_Arabic({ subsets: ['arabic'], variable: '--font-display-arabic', display: 'swap', weight: ['600'] });
 const bodyLatin = Inter({ subsets: ['latin'], variable: '--font-body-latin', display: 'swap' });
-const bodyArabic = IBM_Plex_Sans_Arabic({ subsets: ['arabic'], variable: '--font-body-arabic', display: 'swap', weight: ['400', '500', '600', '700'] });
+const bodyArabic = IBM_Plex_Sans_Arabic({ subsets: ['arabic'], variable: '--font-body-arabic', display: 'swap', weight: ['400', '600'] });
 const fontClasses = [displayLatin, displayArabic, bodyLatin, bodyArabic].map((font) => font.variable).join(' ');
 
 export const dynamicParams = false;

@@ -16,7 +16,7 @@ export const en = {
     allRatings: 'All ratings', stars: '{n} stars', loadMore: 'More reviews', save: 'Save to wishlist', unsave: 'Remove from wishlist', saved: 'Saved to your wishlist', unsaved: 'Removed from your wishlist',
     unavailable: 'Unavailable', maxQuantity: 'You can add up to {max} of this item', sale: 'Sale', rating: 'Rated {average} out of 5', writeReview: 'Write a review', editReview: 'Edit your review',
     yourRating: 'Your rating', yourComment: 'Your comment', submitReview: 'Save review', reviewSaved: 'Thanks, your review is saved', verified: 'Verified purchase', perkDelivery: 'Fast delivery', perkCod: 'Cash on delivery', perkQuality: 'Picked with care', delivery: 'Delivery and payment',
-    deliveryText: 'We deliver to your door. Pay in cash when your order arrives.',
+    deliveryText: 'We deliver to your door. Pay in cash when your order arrives.', detailsTitle: 'Product details', detailSku: 'SKU', detailSize: 'Size', detailColor: 'Colour', returnsTitle: 'Returns and care', returnsText: 'Unopened items can be returned within the period in our return policy. Check the label for care and storage.', quickAdd: 'Quick add',
   },
   catalog: {
     title: 'All products', category: 'Category', results: '{count} products', sort: 'Sort by', sortNewest: 'Newest', sortPriceAsc: 'Price: low to high', sortPriceDesc: 'Price: high to low',

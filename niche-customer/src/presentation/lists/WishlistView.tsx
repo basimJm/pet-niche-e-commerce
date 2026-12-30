@@ -6,6 +6,7 @@ import { translate } from '@/i18n';
 import { Pager } from '../Pager';
 import { useLoad } from '../hooks/useLoad';
 import { Async, ListSkeleton } from '../states/Async';
+import { PageHeading } from '../PageHeading';
 import { useLocale, useServices, useWishlist, useToast } from '../providers/AppProviders';
 import { errorMessage } from '../../application/errors';
 import { toCardProps } from '../view-models';
@@ -32,7 +33,7 @@ export function WishlistView({ pageSize }: { pageSize: number }) {
 
   return (
     <section className="section">
-      <h1 className="section__title">{t('wishlist.title')}</h1>
+      <PageHeading title={t('wishlist.title')} />
       <Async state={state} retry={retry} skeleton={<ListSkeleton />}>
         {(data) =>
           data.items.length === 0 ? (

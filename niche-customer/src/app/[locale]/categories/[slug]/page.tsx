@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { PageHeading } from '@/presentation/PageHeading';
 import { isLocale } from '@niche/core';
 import { translate } from '@/i18n';
 import { loadCatalogPage } from '../../../../application/catalog';
@@ -45,9 +46,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
           __html: jsonLdScript(breadcrumbJsonLd(crumbs.map((c) => ({ name: c.name, url: `${config.siteUrl}${c.href ?? path}` })))),
         }}
       />
-      <Breadcrumb locale={locale} items={crumbs} />
-      <h1 className="section__title">{category.name[locale]}</h1>
-      {category.description?.[locale] ? <p className="ui-muted">{category.description[locale]}</p> : null}
+      <PageHeading title={category.name[locale]} lead={category.description?.[locale]} back={<Breadcrumb locale={locale} items={crumbs} />} />
       {data.status === 'ok' ? (
         <CatalogView locale={locale} path={path} filters={filters} items={data.data.result.items} meta={data.data.result.meta} categories={data.data.categories} activeCategorySlug={slug} />
       ) : (

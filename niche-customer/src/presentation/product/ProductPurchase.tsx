@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Locale } from '@niche/core';
 import { Button, Icon, StateMessage } from '@niche/ui';
 import { translate } from '@/i18n';
@@ -25,6 +25,8 @@ export function ProductPurchase({ product, locale, maxQuantity = settings.quanti
   const toast = useToast();
   const drawer = useCartDrawer();
   const [added, setAdded] = useState(false);
+  const actionsRef = useRef<HTMLDivElement>(null);
+  const [barVisible, setBarVisible] = useState(false);
   const [variantId, setVariantId] = useState(defaultVariant(product)?.id ?? null);
   const [quantity, setQuantity] = useState(1);
   const [error, setError] = useState<string | null>(null);
@@ -34,6 +36,15 @@ export function ProductPurchase({ product, locale, maxQuantity = settings.quanti
   const canBuy = product.inStock && variant !== null && variant.inStock;
   const name = product.name[locale];
   const t = (key: Parameters<typeof translate>[1], params?: Record<string, string | number>) => translate(locale, key, params);
+
+  // The phone buy bar appears once the main buttons have scrolled out of view.
+  useEffect(() => {
+    const node = actionsRef.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(([entry]) => setBarVisible(!(entry as IntersectionObserverEntry).isIntersecting));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [product.inStock]);
 
   const needLogin = () => {
     router.push(`/${locale}/login?next=${encodeURIComponent(pathname)}`);
@@ -113,7 +124,7 @@ export function ProductPurchase({ product, locale, maxQuantity = settings.quanti
                 {error}
               </p>
             ) : null}
-            <div className="detail__actions">
+            <div className="detail__actions" ref={actionsRef}>
               <Button variant="primary" disabled={!canBuy || pending !== null || cart.busy} onClick={addToCart}>
                 {added ? <Icon name="check" size={18} /> : null}
                 {added ? t('cart.justAdded') : t('product.addToCart')}
@@ -138,11 +149,34 @@ export function ProductPurchase({ product, locale, maxQuantity = settings.quanti
             </li>
           ))}
         </ul>
+        <details className="accordion" open>
+          <summary>{t('product.detailsTitle')}</summary>
+          <dl className="specs">
+            {variant ? <div><dt>{t('product.detailSku')}</dt><dd dir="ltr">{variant.sku}</dd></div> : null}
+            {variant?.size ? <div><dt>{t('product.detailSize')}</dt><dd>{variant.size}</dd></div> : null}
+            {variant?.color ? <div><dt>{t('product.detailColor')}</dt><dd>{variant.color.name[locale]}</dd></div> : null}
+          </dl>
+        </details>
         <details className="accordion">
           <summary>{t('product.delivery')}</summary>
           <p>{t('product.deliveryText')}</p>
         </details>
+        <details className="accordion">
+          <summary>{t('product.returnsTitle')}</summary>
+          <p>{t('product.returnsText')}</p>
+        </details>
       </div>
+      {canBuy ? (
+        <div className="buybar" data-visible={barVisible} aria-hidden={!barVisible} inert={!barVisible}>
+          <div className="buybar__info">
+            <strong>{name}</strong>
+            <span className="ui-price">{money(product.salePrice, locale)}</span>
+          </div>
+          <Button variant="primary" disabled={pending !== null || cart.busy} onClick={addToCart}>
+            {t('product.quickAdd')}
+          </Button>
+        </div>
+      ) : null}
     </article>
   );
 }

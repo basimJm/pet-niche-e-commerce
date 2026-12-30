@@ -103,3 +103,23 @@
 .stars__off {
   opacity: 0.4;
 }
+
+.specs {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-block-start: var(--space-3);
+}
+.specs div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  font-size: var(--font-size-sm);
+}
+.specs dt {
+  color: var(--color-muted);
+}
+.specs dd {
+  margin: 0;
+  font-weight: 600;
+}

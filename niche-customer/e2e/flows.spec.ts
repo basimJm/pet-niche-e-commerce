@@ -272,3 +272,18 @@ test('private pages are not indexed and the cart is never cached by the browser'
   await expect(page).toHaveURL(/login/);
   expect(await page.locator('meta[name="robots"]').getAttribute('content')).toContain('noindex');
 });
+
+test('product page: details accordion toggles and the buy bar appears after scrolling past the actions', async ({ page, isMobile }) => {
+  await signIn(page, 'en', '/en/products/dog-food');
+  const summary = page.getByText('Returns and care');
+  await summary.click();
+  await expect(page.getByText(/Unopened items can be returned/)).toBeVisible();
+  if (isMobile) {
+    const bar = page.locator('.buybar');
+    await expect(bar).toHaveAttribute('data-visible', 'false');
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect(bar).toHaveAttribute('data-visible', 'true');
+    await bar.getByRole('button', { name: 'Quick add' }).click();
+    await expect(page.locator('.toast', { hasText: text('en', 'product.added') })).toBeVisible();
+  }
+});

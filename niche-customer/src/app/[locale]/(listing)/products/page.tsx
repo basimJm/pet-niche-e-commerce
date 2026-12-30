@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { PageHeading } from '@/presentation/PageHeading';
 import { isLocale } from '@niche/core';
 import { translate } from '@/i18n';
 import { loadCatalogPage } from '../../../../application/catalog';
@@ -33,7 +34,7 @@ export default async function CatalogPage({ params, searchParams }: Props) {
 
   return (
     <section className="section">
-      <h1 className="section__title">{translate(locale, 'catalog.title')}</h1>
+      <PageHeading title={translate(locale, 'catalog.title')} />
       {data.status === 'ok' ? (
         <CatalogView locale={locale} path={path} filters={filters} items={data.data.result.items} meta={data.data.result.meta} categories={data.data.categories} />
       ) : (

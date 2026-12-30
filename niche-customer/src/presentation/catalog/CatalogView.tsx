@@ -1,5 +1,5 @@
 import type { Locale } from '@niche/core';
-import { StateMessage } from '@niche/ui';
+import { Icon, SelectField, StateMessage, TextField } from '@niche/ui';
 import { translate } from '@/i18n';
 import { filterHref, hasActiveFilters, SORTS, type CatalogFilters, type Sort } from '../../domain/catalog-query';
 import type { Category, PageMeta, ProductCard } from '../../domain/types';
@@ -56,26 +56,17 @@ export function CatalogView({ locale, path, filters, items, meta, categories = [
           ))}
         </nav>
         <details className="filters" open={hasActiveFilters(filters)}>
-          <summary>{t('catalog.filters')}</summary>
+          <summary><Icon name="filter" size={18} /> {t('catalog.filters')}</summary>
           <form method="get" action={path} className="filters__form">
             {filters.q ? <input type="hidden" name="q" value={filters.q} /> : null}
             {filters.sort !== '-createdAt' ? <input type="hidden" name="sort" value={filters.sort} /> : null}
-            <label>
-              {t('catalog.availability')}
-              <select name="availability" defaultValue={filters.availability ?? ''}>
-                <option value="">{t('catalog.all')}</option>
-                <option value="in_stock">{t('catalog.inStockOnly')}</option>
-                <option value="out_of_stock">{t('catalog.outOfStock')}</option>
-              </select>
-            </label>
-            <label>
-              {t('catalog.minPrice')}
-              <input name="minPrice" inputMode="decimal" defaultValue={filters.minPrice} dir="ltr" />
-            </label>
-            <label>
-              {t('catalog.maxPrice')}
-              <input name="maxPrice" inputMode="decimal" defaultValue={filters.maxPrice} dir="ltr" />
-            </label>
+            <SelectField label={t('catalog.availability')} name="availability" defaultValue={filters.availability ?? ''}>
+              <option value="">{t('catalog.all')}</option>
+              <option value="in_stock">{t('catalog.inStockOnly')}</option>
+              <option value="out_of_stock">{t('catalog.outOfStock')}</option>
+            </SelectField>
+            <TextField label={t('catalog.minPrice')} name="minPrice" inputMode="decimal" defaultValue={filters.minPrice} dir="ltr" />
+            <TextField label={t('catalog.maxPrice')} name="maxPrice" inputMode="decimal" defaultValue={filters.maxPrice} dir="ltr" />
             <button type="submit" className="ui-button" data-variant="primary">
               {t('catalog.apply')}
             </button>

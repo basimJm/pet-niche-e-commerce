@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { ApiError, type Locale } from '@niche/core';
 import { Button } from '@niche/ui';
 import { translate } from '@/i18n';
@@ -11,9 +11,23 @@ import type { AddressInput } from '../../domain/types';
 import { settings } from '../../infrastructure/settings';
 import { AddressForm } from '../forms/AddressForm';
 import { FormError, TextField } from '../forms/fields';
+import { PawIcon } from '../icons';
 import { useAuth, useServices, useToast } from '../providers/AppProviders';
 
 type Step = { name: 'phone' } | { name: 'code' } | { name: 'register'; token: string };
+
+/** Calm split layout: a sage brand panel (hidden on phones) next to the form card. */
+function AuthShell({ locale, children }: { locale: Locale; children: ReactNode }) {
+  return (
+    <div className="auth">
+      <div className="auth__panel" aria-hidden="true">
+        <PawIcon />
+        <span data-text={translate(locale, 'footer.tagline')} className="auth__tagline" />
+      </div>
+      {children}
+    </div>
+  );
+}
 
 /** Phone, then one-time code, then (new customers only) name and first address. */
 export function LoginFlow({ locale, next }: { locale: Locale; next: string }) {
@@ -86,6 +100,7 @@ export function LoginFlow({ locale, next }: { locale: Locale; next: string }) {
 
   if (step.name === 'phone') {
     return (
+      <AuthShell locale={locale}>
       <form className="form auth-card" onSubmit={requestCode} noValidate>
         <h1>{translate(locale, 'auth.loginTitle')}</h1>
         <p className="ui-muted">{translate(locale, 'auth.loginText')}</p>
@@ -95,11 +110,13 @@ export function LoginFlow({ locale, next }: { locale: Locale; next: string }) {
           {translate(locale, 'auth.sendCode')}
         </Button>
       </form>
+      </AuthShell>
     );
   }
 
   if (step.name === 'code') {
     return (
+      <AuthShell locale={locale}>
       <form className="form auth-card" onSubmit={verify} noValidate>
         <h1>{translate(locale, 'auth.codeTitle')}</h1>
         <p className="ui-muted">{translate(locale, 'auth.codeText', { length: settings.otpLength, phone })}</p>
@@ -115,6 +132,7 @@ export function LoginFlow({ locale, next }: { locale: Locale; next: string }) {
           <Button onClick={() => setStep({ name: 'phone' })}>{translate(locale, 'auth.changePhone')}</Button>
         </div>
       </form>
+      </AuthShell>
     );
   }
 
@@ -131,6 +149,7 @@ export function LoginFlow({ locale, next }: { locale: Locale; next: string }) {
   };
 
   return (
+    <AuthShell locale={locale}>
     <div className="auth-card">
       <h1>{translate(locale, 'auth.registerTitle')}</h1>
       <p className="ui-muted">{translate(locale, 'auth.registerText')}</p>
@@ -142,5 +161,6 @@ export function LoginFlow({ locale, next }: { locale: Locale; next: string }) {
       </div>
       <AddressForm locale={locale} mode="registration" submitLabel={translate(locale, 'auth.finish')} onSubmit={register} />
     </div>
+    </AuthShell>
   );
 }

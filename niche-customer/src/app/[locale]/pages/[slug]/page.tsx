@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { PageHeading } from '@/presentation/PageHeading';
 import { isLocale } from '@niche/core';
 import { loaded } from '../../../../application/load';
 import { createContentGateway } from '../../../../infrastructure/content-gateway';
@@ -25,7 +26,7 @@ export default async function StaticPageRoute({ params }: Props) {
   const page = result.data;
   return (
     <article className="section page">
-      <h1 className="section__title">{page.title[locale]}</h1>
+      <PageHeading title={page.title[locale]} />
       <Markdown source={page.content[locale]} />
     </article>
   );

@@ -11,6 +11,7 @@ import type { Cart, CartLine } from '../../domain/types';
 import type { LoadState } from '../hooks/useLoad';
 import { TrashIcon } from '../icons';
 import { Async, ListSkeleton } from '../states/Async';
+import { PageHeading } from '../PageHeading';
 import { useCart, useLocale, useToast } from '../providers/AppProviders';
 import { money, productPath } from '../view-models';
 import { AppLink, ButtonLink } from '@/presentation/links';
@@ -62,7 +63,7 @@ export function CartView() {
 
   return (
     <section className="section">
-      <h1 className="section__title">{t('cart.title')}</h1>
+      <PageHeading title={t('cart.title')} />
       <Async state={state} retry={() => void cart.reload()} skeleton={<ListSkeleton />}>
         {(data) =>
           data.items.length === 0 ? (
